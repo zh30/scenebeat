@@ -6,8 +6,12 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
 
-# Hashed build output never changes for a given URL.
-/assets/*
+# Hashed build output never changes for a given URL. The rules match file
+# extensions, not the whole folder: a missing path under /assets/ falls back to
+# index.html (SPA mode), and that HTML must not be cached for a year.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
   Cache-Control: public, max-age=31536000, immutable
 
 # The service worker and its entry files must always be revalidated so updates reach users.
