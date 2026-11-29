@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "validate:storyboard": "tsx scripts/validate-storyboard.ts",
     "generate:pwa-assets": "tsx scripts/generate-pwa-assets.ts",
-    "check:pwa": "tsx scripts/check-pwa-build.ts dist"
+    "check:pwa": "tsx scripts/check-pwa-build.ts dist",
+    "render:og-image": "tsx scripts/render-og-image.ts"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -38,6 +39,7 @@
     "vite": "^8.4.0",
     "vite-plugin-pwa": "2.0.0",
     "vitest": "^5.1.2",
-    "workbox-window": "^7.4.1"
+    "workbox-window": "^7.4.1",
+    "wrangler": "4.168.0"
   }
 }

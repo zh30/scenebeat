@@ -23,6 +23,7 @@ inclusion: always
 | `pnpm preview` | Serve the production build (service worker active) |
 | `pnpm validate:storyboard <file>` | Validate a storyboard file (version 1.0 or 1.1); exit 0 valid, 1 invalid or malformed JSON |
 | `pnpm generate:pwa-assets` | Regenerate `public/favicon.svg` and `public/icons/*`; writes `public/screenshots/*` placeholders only if missing. Run by hand, never by `build`; outputs are committed |
+| `pnpm render:og-image` | Render `scripts/og/og-image.html` to `public/og-image.png` (1200x630) with headless Chrome. Run by hand after editing the template; output is committed |
 | `pnpm check:pwa` | Check `dist/`: required files, precache coverage, no root-absolute URLs; exit 0 or 1. Run after `pnpm build` |
 
 ## Rules
@@ -35,6 +36,7 @@ inclusion: always
 - The service worker registers only in production builds where `serviceWorker` is supported; registration errors are ignored and the app keeps working online.
 - Saved work lives in one `localStorage` key, `scenebeat:work:v1` (written 500 ms after the last change, flushed on hide); flags use `scenebeat:offline-ready-shown:v1` and `scenebeat:install-dismissed:v1`. Storage errors never break the app.
 - Manifest, icon, and share-target URLs stay relative (`./…`); `pnpm check:pwa` rejects root-absolute URLs.
+- Open Graph / Twitter Card tags in `index.html` are the one exception: crawlers need absolute URLs, so they use `%VITE_SITE_URL%` (from the `SITE_URL` repository variable in the deploy workflow; local builds default to `https://scenebeat.zhanghe.dev/`). `og-image.png` is excluded from the precache.
 - Playback logic is a pure reducer (`src/playback/playbackReducer.ts`); the timer lives only in `usePlayback`.
 - `buildStoryboard` produces version `"1.0"`; the app shows and exports `buildEditedStoryboard` output (version `"1.1"`).
 - `validateStoryboard` takes `unknown`, never throws, and returns a list of `{ path, message }` errors (empty means valid).
@@ -49,3 +51,11 @@ inclusion: always
 - jsdom has no 2D canvas or `MediaRecorder`. `tests/setup.ts` makes `getContext` return `null`, so the app uses `fallbackMeasure` and reports video as unsupported unless a test installs fakes. It also clears `localStorage` after each test.
 - PWA tests pass fake `PwaDeps` (fake `registerSW`, `InstallEnv`, storage, `Timers`, `LaunchEnv`) instead of touching real browser APIs.
 - Test real behavior; avoid mocks except for browser APIs (`URL.createObjectURL`, `matchMedia`, timers, canvas context, `MediaRecorder`, `captureStream`, frame clock, service worker registration, install prompt, storage, launch queue).
+
+## Deployment
+
+- Cloudflare Workers static assets, configured in `wrangler.jsonc` (no Worker script, SPA fallback). Response headers live in `public/_headers`.
+- `.github/workflows/ci.yml` runs test, build and `check:pwa` on PRs and pushes to `main`.
+- `.github/workflows/deploy.yml` deploys only for `vX.Y.Z` tags on a commit in `main`, then creates a GitHub Release. Needs secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `SITE_URL`.
+- Wrangler is a pinned devDependency; pnpm's release-age policy applies, so upgrade it only to versions it accepts. `workerd`'s build script is not allowed (deploys don't need it).
+- Node version for CI is `.nvmrc`.

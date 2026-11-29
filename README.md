@@ -123,6 +123,44 @@ pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, servi
 9. Sub-path: run `pnpm exec vite preview --base /scenebeat/` and repeat steps 1 to 3 at `http://localhost:4173/scenebeat/`.
 10. iOS Safari (device or simulator): the install hint shows in the tab; after Add to Home Screen the app opens standalone, with content clear of the notch and home indicator and no overscroll bounce.
 
+## Link preview image
+
+When someone pastes the SceneBeat link into Facebook, YouTube (community posts and comments), X, LinkedIn, Slack or iMessage, the preview card uses `public/og-image.png` (1200 × 630) and the Open Graph and Twitter Card tags in `index.html`.
+
+- **Design source:** `scripts/og/og-image.html`. Edit it, then run `pnpm render:og-image` to re-render the PNG with headless Chrome (set `CHROME_PATH` if Chrome is not in the default place). The script fails if the output is not exactly 1200 × 630.
+- **Site address:** crawlers need absolute URLs, so `index.html` uses `%VITE_SITE_URL%`. The deploy workflow sets it from the `SITE_URL` repository variable (see Deployment); local builds default to `https://scenebeat.zhanghe.dev/` unless you run `VITE_SITE_URL=https://your-domain/ pnpm build`.
+- **Offline cache:** the image is left out of the service worker precache, because only crawlers need it.
+- **Checking a preview:** previews only work once the site is public. After deploying, paste the URL into the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) and click "Scrape Again"; Facebook caches previews, so do this after every image change.
+
+## Deployment (Cloudflare)
+
+SceneBeat is deployed to **Cloudflare Workers static assets** at <https://scenebeat.zhanghe.dev/> by GitHub Actions. There is no server code: `wrangler.jsonc` serves the built `dist/` folder, falls back to `index.html` for unknown paths, and `public/_headers` sets caching (the service worker and HTML are always revalidated; hashed `assets/*` are cached for a year).
+
+- **CI** (`.github/workflows/ci.yml`) runs tests, build and `pnpm check:pwa` on every pull request and push to `main`.
+- **Release** (`.github/workflows/deploy.yml`) runs when you push a version tag `vX.Y.Z` that points at a commit on `main`. It installs, tests, builds, checks the PWA output, deploys with Wrangler, and creates a GitHub Release with generated notes.
+
+To release:
+
+```sh
+git switch main && git pull
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+To redeploy an existing tag, run the "Deploy to Cloudflare" workflow from the Actions tab and enter the tag. Tags that are not `vX.Y.Z`, or that point at a commit outside `main`, fail before anything is deployed.
+
+### Repository settings needed
+
+| Kind | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API token with **Account → Workers Scripts → Edit** |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+| Variable | `SITE_URL` | Public address with a trailing slash: `https://scenebeat.zhanghe.dev/` |
+
+`SITE_URL` is used for the absolute Open Graph image URLs, so it must match the address people share.
+
+To try a deploy locally: `pnpm build && pnpm exec wrangler deploy --dry-run`.
+
 ## Storyboard JSON format
 
 SceneBeat exports version `"1.1"`. It adds one field per scene, `templateSource`, placed right after `template`: `"auto"` when SceneBeat chose the template, `"manual"` when you picked it. Version `"1.0"` files (the MVP format, with no `templateSource`) are still accepted by the validator and the hook. Everything else is the same in both versions.

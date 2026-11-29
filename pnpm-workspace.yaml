@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # workerd's postinstall only fetches the local dev runtime; deploys don't need it.
+  workerd: false
