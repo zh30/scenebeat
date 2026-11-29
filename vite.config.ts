@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import { MANIFEST } from './src/pwa/manifest.ts';
 
+// Public site address used for absolute Open Graph / Twitter Card URLs in
+// index.html (%VITE_SITE_URL%). The deploy workflow sets it from the SITE_URL
+// repository variable; local builds default to the production address.
+const siteUrl = (process.env.VITE_SITE_URL || 'https://scenebeat.zhanghe.dev/').replace(/\/?$/, '/');
+process.env.VITE_SITE_URL = siteUrl;
+
 export default defineConfig({
   // Relative base: one build works at `/` and under any sub-path.
   base: './',
@@ -21,6 +27,8 @@ export default defineConfig({
       devOptions: { enabled: false },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        // Only link-preview crawlers need the OG image; keep it out of the offline cache.
+        globIgnores: ['og-image.png'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [],

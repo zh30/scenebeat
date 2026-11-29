@@ -1,0 +1,97 @@
+name: Deploy to Cloudflare
+
+# Push a version tag that points at a commit on main, e.g.:
+#   git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag to (re)deploy, e.g. v1.0.0'
+        required: true
+
+permissions:
+  contents: write # create the GitHub Release
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, test and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      VITE_SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Check the tag is a release version on main
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Tag '$TAG' is not a release version like v1.2.3"; exit 1
+          fi
+          if ! git merge-base --is-ancestor "$(git rev-list -n 1 "$TAG")" origin/main; then
+            echo "::error::Tag '$TAG' does not point at a commit on main"; exit 1
+          fi
+          if [ -z "$VITE_SITE_URL" ]; then
+            echo "::error::Repository variable SITE_URL is not set"; exit 1
+          fi
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Check PWA output
+        run: pnpm check:pwa
+
+      - name: Deploy
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          wranglerVersion: '4.168.0'
+          # TAG is validated above as vX.Y.Z, so it is safe inside the command.
+          command: deploy --message "${{ env.TAG }}" --tag "${{ env.TAG }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "### Deployed $TAG"
+            echo ""
+            echo "- Worker URL: ${{ steps.deploy.outputs.deployment-url }}"
+            echo "- Site URL (OG tags): $VITE_SITE_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
