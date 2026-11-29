@@ -92,6 +92,7 @@ describe('MANIFEST OS integration (Requirements 14.1, 15.1, 16.1)', () => {
     expect(MANIFEST.share_target).toEqual({
       action: './',
       method: 'GET',
+      enctype: 'application/x-www-form-urlencoded',
       params: { title: 'title', text: 'text', url: 'url' },
     });
   });

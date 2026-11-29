@@ -26,6 +26,8 @@ export interface ManifestShortcut {
 export interface ManifestShareTarget {
   action: string;
   method: 'GET' | 'POST';
+  /** GET share targets still declare it; Chrome warns when it is missing. */
+  enctype: 'application/x-www-form-urlencoded' | 'multipart/form-data';
   params: { title?: string; text?: string; url?: string };
 }
 
@@ -103,6 +105,7 @@ export const MANIFEST: WebAppManifest = {
   share_target: {
     action: './',
     method: 'GET',
+    enctype: 'application/x-www-form-urlencoded',
     params: { title: 'title', text: 'text', url: 'url' },
   },
   launch_handler: { client_mode: 'focus-existing' },

@@ -21,7 +21,19 @@ describe('Cloudflare deployment', () => {
     const headers = read('public/_headers');
     expect(headers).toMatch(/\/sw\.js\n\s+Cache-Control: no-cache/);
     expect(headers).toMatch(/\/index\.html\n\s+Cache-Control: no-cache/);
-    expect(headers).toMatch(/\/assets\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/);
+    expect(headers).toMatch(/\/assets\/\*\.js\n\s+Cache-Control: public, max-age=31536000, immutable/);
+    expect(headers).toMatch(/\/assets\/\*\.css\n\s+Cache-Control: public, max-age=31536000, immutable/);
+    // A folder-wide rule would also hit the SPA fallback HTML for missing paths.
+    expect(headers).not.toMatch(/^\/assets\/\*\s*$/m);
+  });
+
+  it('gives every file Vite emits into assets/ an immutable rule', () => {
+    const headers = read('public/_headers');
+    const covered = [...headers.matchAll(/^\/assets\/\*\.(\w+)$/gm)].map((m) => m[1]);
+    const config = read('vite.config.ts');
+    // The build only emits JS and CSS into assets/ (no assetsInclude or url() assets).
+    expect(config).not.toMatch(/assetsInclude/);
+    expect(covered.sort()).toEqual(['css', 'js']);
   });
 
   it('deploys only on version tags, after tests, build and the PWA check', () => {
