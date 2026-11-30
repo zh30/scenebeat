@@ -1,5 +1,5 @@
 // Feature: scenebeat-app-layout. Layout rules checked from the text of app.css and index.html.
-// **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 4.3, 4.4, 4.7, 4.8, 4.9, 4.10, 6.3, 6.9, 8.2, 11.2, 11.4, 11.6, 13.4, 15.6, 16.1, 16.2, 16.4, 16.8**
+// **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 4.3, 4.4, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 6.3, 6.9, 8.2, 11.2, 11.4, 11.6, 13.4, 15.6, 16.1, 16.2, 16.4, 16.8**
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -136,12 +136,52 @@ describe('Column minimum widths (Req 4.7)', () => {
     expect(maxWidths[maxWidths.length - 1]).toBe('none');
   });
 
-  it('caps the wide Download content at 45rem, start-aligned (Req 4.10)', () => {
-    const exportRules = wideRules(".sb-app[data-layout='wide'] .sb-export-panel");
-    const maxWidths = exportRules.flatMap((r) => values(r, 'max-width'));
-    expect(maxWidths.length).toBeGreaterThan(0);
-    expect(maxWidths[maxWidths.length - 1]).toBe('45rem');
-    for (const r of exportRules) expect(values(r, 'margin-inline')).not.toContain('auto');
+  it('has no wide cap on the Download content; the 520px container rule stacks the format options (Req 4.10)', () => {
+    const wideExport = rulesStyling('sb-export-panel').filter(
+      (r) => !inMedia(r) && r.selectors.some((s) => s.includes("[data-layout='wide']")),
+    );
+    for (const r of wideExport) expect(values(r, 'max-width')).toEqual([]);
+
+    const stacked = rules.filter(
+      (r) =>
+        atRulesOf(r, 'container').some((a) => a.includes('520px')) &&
+        r.selectors.includes('.sb-format__options'),
+    );
+    expect(stacked.some((r) => has(r, 'grid-template-columns', /^1fr$/))).toBe(true);
+  });
+
+  describe('wide grid with the full-height Preview (Req 4.1, 4.11 to 4.13)', () => {
+    const last = (prop: string) => {
+      const all = widePanels.flatMap((r) => values(r, prop));
+      expect(all.length).toBeGreaterThan(0);
+      return all[all.length - 1];
+    };
+
+    it('places Download under Scenes and lets Preview fill both rows', () => {
+      const areas = (last('grid-template-areas').match(/'[^']*'|"[^"]*"/g) ?? []).map((row) =>
+        row.slice(1, -1).trim().replace(/\s+/g, ' '),
+      );
+      expect(areas).toEqual(['transcript preview scenes', 'transcript preview download']);
+    });
+
+    it('sizes the rows from the Scenes_Minimum, 1fr, and a fit-content Download row', () => {
+      const rows = last('grid-template-rows');
+      for (const part of ['var(--sb-scenes-min)', '1fr', 'fit-content(', 'var(--sb-download-min)', '60%']) {
+        expect(rows).toContain(part);
+      }
+    });
+
+    it('flattens .sb-column with display: contents', () => {
+      const column = wideRules(".sb-app[data-layout='wide'] .sb-column");
+      expect(column.some((r) => has(r, 'display', /^contents$/))).toBe(true);
+    });
+
+    it('gives the Preview and Download Panels their grid areas', () => {
+      const preview = wideRules(".sb-app[data-layout='wide'] .sb-panel--preview");
+      const download = wideRules(".sb-app[data-layout='wide'] .sb-panel--download");
+      expect(preview.some((r) => has(r, 'grid-area', /^preview$/))).toBe(true);
+      expect(download.some((r) => has(r, 'grid-area', /^download$/))).toBe(true);
+    });
   });
 
   describe('wide column widths derived from the template (Req 4.7 to 4.9)', () => {
@@ -278,8 +318,8 @@ describe('Column heights (Req 4.3, 4.4, 15.6)', () => {
     expect(last).toContain('1fr');
   });
 
-  it('limits the Download_Panel height only outside compact', () => {
-    const selector = ".sb-app:not([data-layout='compact']) .sb-column > .sb-panel--download";
+  it('limits the Download_Panel height only in medium', () => {
+    const selector = ".sb-app[data-layout='medium'] .sb-column > .sb-panel--download";
     const limited = base(selector);
     const maxHeights = limited.flatMap((r) => values(r, 'max-height'));
     expect(maxHeights).toHaveLength(1);

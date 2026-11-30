@@ -181,6 +181,38 @@ describe('headings, order, landmarks, and Transcript_Panel content in every mode
   });
 });
 
+describe('wide layout keeps one document order for the full-height Preview (Req 10.6)', () => {
+  const FOCUSABLE = 'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
+  const follows = (a: Node, b: Node) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+  it.each([
+    ['1440x900', WIDE],
+    ['1920x1080', { width: 1920, height: 1080 }],
+  ])('%s: Preview and Download stay in .sb-column; tab order reaches Preview, Download, then Scenes', (_name, size) => {
+    render(<App layout={fakeLayout(size).deps} />);
+    expect(frame().getAttribute('data-layout')).toBe('wide');
+
+    const column = document.querySelector('.sb-column') as HTMLElement;
+    expect([...column.children].map((el) => el.getAttribute('data-panel'))).toEqual(['preview', 'download']);
+    expect(panelOrder()).toEqual(['transcript', 'preview', 'download', 'scenes']);
+
+    const previewHeading = within(panel('preview')).getByRole('heading', { name: /Watch the preview/ });
+    const next = within(panel('preview')).getByRole('button', { name: 'Next' });
+    const firstDownload = panel('download').querySelector(FOCUSABLE) as HTMLElement;
+    expect(firstDownload).not.toBeNull();
+    const scenesHeading = within(panel('scenes')).getByRole('heading', { name: 'All scenes' });
+    const firstScenes = panel('scenes').querySelector(FOCUSABLE) as HTMLElement;
+    expect(firstScenes).not.toBeNull();
+
+    expect(follows(previewHeading, next)).toBe(true);
+    expect(follows(next, firstDownload)).toBe(true);
+    expect(follows(firstDownload, scenesHeading)).toBe(true);
+    expect(follows(scenesHeading, firstScenes)).toBe(true);
+    // No positive tabindex reorders the sequential focus order.
+    expect(document.querySelectorAll('[tabindex]:not([tabindex="0"]):not([tabindex^="-"])')).toHaveLength(0);
+  });
+});
+
 describe('start Panel in compact (Req 5.7)', () => {
   beforeEach(() => {
     vi.useFakeTimers();

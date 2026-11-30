@@ -261,7 +261,7 @@ input[type='text'],
  * Grid placement per Layout_Mode (app-layout Req 4, 5). The Layout_Selector in
  * JavaScript is the single source of the thresholds; CSS only reads
  * data-layout. The base rules are the medium layout (the jsdom default).
- *   wide:    Transcript | Preview over Download | Scenes
+ *   wide:    Transcript | Preview | Scenes over Download
  *   medium:  Transcript over Scenes | Preview over Download
  *   compact: every Panel in one cell; only the Active_Panel is visible
  */
@@ -288,12 +288,19 @@ input[type='text'],
   /* Full width, no 1600px cap (Req 2.3). Panel content box = border box - 42px. 470px keeps
      the Ratio_Options in one row (26rem) and a 16:9 stage 240px tall at 1280. The side tracks
      grow in equal shares to 360px and 434px (reached at a 1352px viewport) before the centre
-     column (Preview over Download) takes the rest. Scene_List_Width = Scenes - 50 = 332px at
-     1280 and 384px from 1352 (Req 4.7 to 4.9). */
+     column (Preview only) takes the rest. Scene_List_Width = Scenes - 50 = 332px at
+     1280 and 384px from 1352 (Req 4.7 to 4.9).
+     Rows (Req 4.11 to 4.13): the Download row takes its content height up to
+     max(10rem, min(60%, area - gap - 13rem)); the Scenes_Panel takes the rest. The
+     Transcript_Panel and the Preview_Panel span both rows. */
   grid-template-columns: minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px);
   max-width: none;
-  grid-template-rows: minmax(0, 1fr);
-  grid-template-areas: 'transcript centre scenes';
+  grid-template-rows:
+    minmax(var(--sb-scenes-min), 1fr)
+    fit-content(max(var(--sb-download-min), min(60%, 100% - var(--sb-gap) - var(--sb-scenes-min))));
+  grid-template-areas:
+    'transcript preview scenes'
+    'transcript preview download';
 }
 
 .sb-app[data-layout='compact'] .sb-panels {
@@ -315,8 +322,9 @@ input[type='text'],
  * the Download_Panel takes its content height up to what that leaves, never
  * below the Download_Minimum (10rem) or above 50% of the column. Download does
  * not flex, so the Preview gets exactly the rest whatever its content and the
- * stage fit has no size feedback loop. The limit applies only outside compact,
- * where .sb-column is display: contents and Download fills the Panel area.
+ * stage fit has no size feedback loop. The limit applies only in medium; in
+ * wide and compact .sb-column is display: contents and the grid places the
+ * Panels (in wide the Download row has its own limit).
  */
 .sb-column {
   grid-area: centre;
@@ -336,8 +344,20 @@ input[type='text'],
   flex: 0 0 auto;
 }
 
-.sb-app:not([data-layout='compact']) .sb-column > .sb-panel--download {
+.sb-app[data-layout='medium'] .sb-column > .sb-panel--download {
   max-height: max(var(--sb-download-min), min(50%, 100% - var(--sb-gap) - var(--sb-preview-need)));
+}
+
+.sb-app[data-layout='wide'] .sb-column {
+  display: contents;
+}
+
+.sb-app[data-layout='wide'] .sb-panel--preview {
+  grid-area: preview;
+}
+
+.sb-app[data-layout='wide'] .sb-panel--download {
+  grid-area: download;
 }
 
 .sb-app[data-layout='compact'] .sb-column {
@@ -1105,11 +1125,6 @@ input[type='text'],
   gap: 16px;
 }
 
-/* Wide centre column: cap the Download content, start-aligned, so the three format cards stay one row (Req 4.10). */
-.sb-app[data-layout='wide'] .sb-export-panel {
-  max-width: 45rem;
-}
-
 /* Format choice: three large radio cards. */
 .sb-format {
   min-width: 0;
@@ -1388,7 +1403,7 @@ input[type='text'],
   background: rgba(255, 122, 144, 0.08);
 }
 
-/* Narrow Panels (a side column or a phone): one format card per row. */
+/* Narrow Panels (the wide right column, a medium side column, or a phone): one format card per row (Req 4.10). */
 @container (max-width: 520px) {
   .sb-format__options {
     grid-template-columns: 1fr;
