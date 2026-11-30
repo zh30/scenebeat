@@ -3,6 +3,7 @@ import { buildStoryboard } from '../src/core/buildStoryboard';
 import { buildEditedStoryboard } from '../src/core/editedStoryboard';
 import {
   applyOverrides,
+  chooseTemplate,
   hasOverride,
   occurrenceRanks,
   overrideKey,
@@ -91,6 +92,48 @@ describe('setEditedText with text equal to the Source_Text', () => {
     const [scene] = applyOverrides([auto], ov);
     expect(scene.text).toBe('Hello world.');
     expect(scene.template).toBe('quote');
+    expect(scene.templateSource).toBe('manual');
+  });
+});
+
+describe('chooseTemplate', () => {
+  it('returns the identical overrides object when the chosen template is the shown one', () => {
+    const auto = buildStoryboard('Hello world.', NOW).scenes[0];
+    expect(auto.template).toBe('keyword-highlight');
+    const empty: SceneOverrides = {};
+    expect(chooseTemplate(empty, auto, 0, auto.template, auto.template)).toBe(empty);
+
+    const manual = setManualTemplate({}, auto, 0, 'quote');
+    expect(chooseTemplate(manual, auto, 0, 'quote', 'quote')).toBe(manual);
+  });
+
+  it('records a different template as the manual template', () => {
+    const auto = buildStoryboard('Hello world.', NOW).scenes[0];
+    const key = overrideKey(auto.text, 0);
+    const empty: SceneOverrides = {};
+    const next = chooseTemplate(empty, auto, 0, auto.template, 'big-number');
+    expect(next).not.toBe(empty);
+    expect(empty).toEqual({});
+    expect(next[key]).toEqual({ sourceText: 'Hello world.', rank: 0, manualTemplate: 'big-number' });
+    expect(applyOverrides([auto], next)[0].templateSource).toBe('manual');
+  });
+
+  it('records the automatic template when the text is unedited and the shown template differs', () => {
+    const auto = buildStoryboard('Hello world.', NOW).scenes[0];
+    const key = overrideKey(auto.text, 0);
+    const shown = setManualTemplate({}, auto, 0, 'quote');
+    expect(applyOverrides([auto], shown)[0].template).toBe('quote');
+
+    const next = chooseTemplate(shown, auto, 0, 'quote', auto.template);
+    expect(next).not.toBe(shown);
+    expect(next[key]).toEqual({
+      sourceText: 'Hello world.',
+      rank: 0,
+      manualTemplate: 'keyword-highlight',
+    });
+    expect(hasOverride(next, auto, 0)).toBe(true);
+    const [scene] = applyOverrides([auto], next);
+    expect(scene.template).toBe('keyword-highlight');
     expect(scene.templateSource).toBe('manual');
   });
 });

@@ -21,6 +21,9 @@
   --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --sb-font: 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
 
+  /* Tab_Bar height above the bottom safe-area inset (compact layout). */
+  --sb-tabbar-h: 60px;
+
   color-scheme: dark;
 }
 
@@ -36,9 +39,34 @@ body {
   background: var(--sb-bg);
   color: var(--sb-ink);
   font-family: var(--sb-font);
-  font-size: 16px;
+  font-size: 100%;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Root_Document: exactly one viewport, never scrolls, and no pull-to-refresh,
+ * bounce, or scroll chaining in any display mode, a browser tab included
+ * (app-layout Req 1.1 to 1.4). `overflow: clip` (no scroll container at all)
+ * follows `overflow: hidden` as the fallback for older browsers.
+ */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+html {
+  overflow: hidden;
+}
+
+body,
+#root {
+  overflow: hidden;
+  overflow: clip;
 }
 
 /* No font inflation in landscape; no grey tap flash (each control has its own :active). */
@@ -79,7 +107,8 @@ label,
 button,
 [role='button'],
 .sb-badge,
-.sb-editor__chip,
+.sb-chip,
+.sb-list__edited,
 .sb-ratio__option,
 .sb-format__option,
 .sb-format__sub-option,
@@ -109,43 +138,111 @@ input[type='text'],
 /* ---------- Layout ---------- */
 
 /*
- * App shell: the page paints edge to edge (viewport-fit=cover); the content is
- * padded away from the notch, rounded corners, and home indicator (Req 10.1).
- * 100vh is the fallback for browsers without dynamic viewport units (Req 10.2).
+ * App_Frame: exactly the Visible_Area (app-layout Req 2). The page paints edge
+ * to edge (viewport-fit=cover); the content is padded away from the notch,
+ * rounded corners, and home indicator. 100vh is the fallback for browsers
+ * without dynamic viewport units. While the On_Screen_Keyboard is open,
+ * useViewport writes --sb-kb-inset and --sb-vv-top so the frame fits the
+ * Visual_Viewport (Req 8.1). The frame scrolls only when the window is
+ * smaller than the App_Bar, a 120 px Panel, and the Tab_Bar (Req 11.3).
+ *
+ * Rows: App_Bar · iOS install row · Panels · Tab_Bar. The App_Bar, Panels,
+ * and Tab_Bar are placed explicitly, so the optional iOS row auto-places
+ * into row 2 and an absent row takes no space.
  */
 .sb-app {
-  --sb-pad-top: 32px;
-  --sb-pad-x: 24px;
-  --sb-pad-bottom: 40px;
-  max-width: 1200px;
-  min-height: 100vh;
-  min-height: 100dvh;
-  margin: 0 auto;
-  padding-top: max(var(--sb-pad-top), env(safe-area-inset-top, 0px));
+  --sb-kb-inset: 0px;
+  --sb-vv-top: 0px;
+  --sb-notice-h: 0px;
+  --sb-pad-x: 16px;
+  --sb-gap: 16px;
+  /* Preview_Need: 240 px stage + about 280 px of other Preview content (Req 4.3, 15). */
+  --sb-preview-need: calc(240px + 18rem);
+  /* Transcript_Need: 120 px textarea + about 341 px of other Transcript content (Req 4.4). */
+  --sb-transcript-need: calc(120px + 22rem);
+  /* Scenes_Minimum: the Scenes_Panel height kept below the Transcript_Panel (Req 4.4). */
+  --sb-scenes-min: 13rem;
+  /* Download_Minimum: the Download_Panel never gets less than this (Req 4.3). */
+  --sb-download-min: 10rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(120px, 1fr) auto;
+  width: 100%;
+  height: calc(100vh - var(--sb-kb-inset));
+  height: calc(100dvh - var(--sb-kb-inset));
+  margin: 0;
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
   padding-right: max(var(--sb-pad-x), env(safe-area-inset-right, 0px));
-  padding-bottom: max(var(--sb-pad-bottom), env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   padding-left: max(var(--sb-pad-x), env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-/* While a notice is shown, leave room so it never covers the last controls. */
-.sb-app:has(.sb-notice-area > *) {
-  padding-bottom: calc(max(var(--sb-pad-bottom), env(safe-area-inset-bottom, 0px)) + 120px);
+.sb-app[data-layout='wide'] {
+  --sb-pad-x: 24px;
+  --sb-gap: 20px;
 }
 
-/* The title copy repeated in the first card is only shown in Window Controls Overlay. */
-.sb-wco-intro {
+/* The Tab_Bar takes the bottom safe-area inset itself. */
+.sb-app[data-layout='compact'] {
+  --sb-pad-x: 12px;
+  --sb-gap: 12px;
+  padding-bottom: 0;
+}
+
+/* With the keyboard open the Tab_Bar is hidden (Req 8.2); keep a small gap above the keyboard. */
+.sb-app[data-layout='compact'][data-keyboard='open'] {
+  padding-bottom: 8px;
+}
+
+.sb-app[data-keyboard='open'] {
+  transform: translateY(var(--sb-vv-top));
+}
+
+.sb-app[data-keyboard='open'] .sb-tabbar {
   display: none;
 }
 
-.sb-header {
-  margin-bottom: 28px;
+/* ---------- App_Bar ---------- */
+
+/* Brand, the visually hidden h1, and the Install_UI; at most 56 px tall (Req 2.4, 2.5). */
+.sb-appbar {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+
+.sb-appbar h1 {
+  margin: 0;
+}
+
+.sb-appbar .sb-install {
+  margin-left: auto;
+}
+
+/* iOS Add to Home Screen instructions: a row below the App_Bar (Req 2.6). */
+.sb-ios-row,
+.sb-app > .sb-install--ios {
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.sb-ios-row .sb-install--ios,
+.sb-app > .sb-install--ios {
+  max-width: none;
 }
 
 .sb-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
+  margin: 0;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -158,66 +255,317 @@ input[type='text'],
   box-shadow: 0 0 0 4px var(--sb-accent-soft);
 }
 
-.sb-header__title {
-  margin: 0;
-  max-width: 22ch;
-  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-}
+/* ---------- Panels ---------- */
 
-.sb-header__tagline {
-  margin: 10px 0 0;
-  max-width: 60ch;
-  color: var(--sb-muted);
-}
-
-.sb-main {
+/*
+ * Grid placement per Layout_Mode (app-layout Req 4, 5). The Layout_Selector in
+ * JavaScript is the single source of the thresholds; CSS only reads
+ * data-layout. The base rules are the medium layout (the jsdom default).
+ *   wide:    Transcript | Preview over Download | Scenes
+ *   medium:  Transcript over Scenes | Preview over Download
+ *   compact: every Panel in one cell; only the Active_Panel is visible
+ */
+.sb-panels {
+  grid-row: 3;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+  /* The Transcript_Panel gets its Transcript_Need while the Scenes_Panel keeps its Scenes_Minimum (Req 4.4). */
+  grid-template-rows:
+    minmax(min(var(--sb-transcript-need), 100% - var(--sb-gap) - var(--sb-scenes-min)), 1fr)
+    minmax(0, 1fr);
+  grid-template-areas:
+    'transcript centre'
+    'scenes centre';
+  gap: var(--sb-gap);
+  width: 100%;
+  max-width: 1600px;
+  min-width: 0;
+  min-height: 0;
+  margin-inline: auto;
 }
 
+.sb-app[data-layout='wide'] .sb-panels {
+  /* Panel content box = border box - 42px. 470px keeps the Ratio_Options in one row (26rem)
+     and a 16:9 stage 240px tall at 1280; 362px gives the Scenes_Panel 320px of content.
+     1 : 1.4 : 1.2 puts the Scene_List_Width at about 401px at 1440x900 and 454px at 1600px
+     (Req 4.7 to 4.9). */
+  grid-template-columns: minmax(320px, 1fr) minmax(470px, 1.4fr) minmax(362px, 1.2fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'transcript centre scenes';
+}
+
+.sb-app[data-layout='compact'] .sb-panels {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'panel';
+}
+
+.sb-panel--transcript {
+  grid-area: transcript;
+}
+
+.sb-panel--scenes {
+  grid-area: scenes;
+}
+
+/*
+ * Centre column (Req 4.3, 15): the Preview_Panel keeps its Preview_Need first;
+ * the Download_Panel takes its content height up to what that leaves, never
+ * below the Download_Minimum (10rem) or above 50% of the column. Download does
+ * not flex, so the Preview gets exactly the rest whatever its content and the
+ * stage fit has no size feedback loop. The limit applies only outside compact,
+ * where .sb-column is display: contents and Download fills the Panel area.
+ */
 .sb-column {
-  display: grid;
-  gap: 20px;
+  grid-area: centre;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sb-gap);
+  min-width: 0;
+  min-height: 0;
 }
 
-.sb-card {
+.sb-column > .sb-panel--preview {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sb-column > .sb-panel--download {
+  flex: 0 0 auto;
+}
+
+.sb-app:not([data-layout='compact']) .sb-column > .sb-panel--download {
+  max-height: max(var(--sb-download-min), min(50%, 100% - var(--sb-gap) - var(--sb-preview-need)));
+}
+
+.sb-app[data-layout='compact'] .sb-column {
+  display: contents;
+}
+
+.sb-app[data-layout='compact'] .sb-panel {
+  grid-area: panel;
+}
+
+/*
+ * A Panel is a card. Inactive Panels in compact keep their boxes (scroll
+ * positions, editor state, measured sizes survive) but are not painted; inert
+ * removes them from the tab order (Req 5.6). No transition or animation: the
+ * Panel switch is instant, with or without reduced motion (Req 11.6).
+ * Each Panel is a size container so its content adapts to the Panel width.
+ */
+.sb-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  overflow: hidden;
+  container-type: inline-size;
   background: var(--sb-surface);
   border: 1px solid var(--sb-line);
   border-radius: var(--sb-radius);
-  padding: 20px;
 }
 
-.sb-card--input {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+.sb-panel > * {
+  flex: none;
 }
 
-.sb-card--wide {
-  grid-column: 1 / -1;
+.sb-app[data-layout='compact'] .sb-panel {
+  padding-inline: 16px;
+}
+
+.sb-panel[inert] {
+  visibility: hidden;
+}
+
+/*
+ * Scroll_Region: vertical only, contained, with room for the focus outline
+ * (4 px inline, 8 px scroll padding) and for the notices at the bottom
+ * (Req 6.9, 6.10, 9.3, 10.5).
+ */
+.sb-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  padding-inline: 4px;
+  padding-bottom: calc(20px + var(--sb-notice-h));
+}
+
+.sb-panel.sb-scroll {
+  padding-inline: 20px;
+}
+
+.sb-app[data-layout='compact'] .sb-panel.sb-scroll {
+  padding-inline: 16px;
+}
+
+/* Transcript_Panel: intro, step 1, the input filling the rest, footer (Req 2.7, 2.9, 6.1, 6.4). */
+.sb-intro {
+  margin-bottom: 16px;
+}
+
+.sb-intro__title,
+.sb-intro > p:first-child {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.sb-intro__tagline,
+.sb-intro > p + p {
+  margin: 6px 0 0;
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+}
+
+.sb-panel--transcript > .sb-transcript {
+  flex: 1 1 auto;
 }
 
 .sb-footer {
-  margin-top: 32px;
+  margin-top: 16px;
   color: var(--sb-faint);
   font-size: 0.875rem;
   text-align: center;
 }
 
-@media (max-width: 900px) {
-  .sb-app {
-    --sb-pad-top: 24px;
-    --sb-pad-x: 16px;
-    --sb-pad-bottom: 32px;
+/* Preview_Panel: the player takes the height left after step 2 and the ratio picker (Req 7.6). */
+.sb-panel--preview > .sb-player {
+  flex: 1 1 auto;
+}
+
+.sb-player {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sb-player > * {
+  flex: none;
+}
+
+/*
+ * Stage_Region: the space left for the screen. The screen is positioned
+ * absolutely, so it never feeds back into the region's measured size; the
+ * Player sets its width and height from fitStage and it stays centred
+ * (Req 7.3, 7.7).
+ */
+.sb-player > .sb-player__stage-region,
+.sb-player__stage-region {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+/*
+ * Scenes_Panel: heading and counts fixed, the rows fill the rest and scroll
+ * (Req 6.5, 6.6). The Panel itself scrolls only when it is too short even for
+ * a 120 px list (very short windows or large text, Req 11.1).
+ */
+.sb-panel--scenes {
+  padding-bottom: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sb-panel--scenes > .sb-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sb-panel--scenes .sb-list > * {
+  flex: none;
+}
+
+.sb-panel--scenes .sb-list > .sb-list__rows {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
+
+.sb-panel--scenes .sb-list__empty {
+  padding-bottom: 20px;
+}
+
+/* ---------- Tab_Bar (compact) ---------- */
+
+/* Four tabs at least 44x44 px, above the bottom safe-area inset (Req 5.1, 5.2). */
+.sb-tabbar {
+  grid-row: 4;
+  min-height: calc(var(--sb-tabbar-h) + env(safe-area-inset-bottom, 0px));
+  margin-top: 8px;
+  padding: 4px 0 env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--sb-line);
+}
+
+.sb-tabbar__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+/* State changes are colour only, never animated (Req 11.6). */
+.sb-tabbar__tab {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--sb-radius-sm);
+  background: transparent;
+  color: var(--sb-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sb-tabbar [role='tab'] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sb-tabbar__tab[aria-selected='true'] {
+  background: var(--sb-accent-soft);
+  color: var(--sb-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-tabbar__tab:hover:not([aria-selected='true']) {
+    color: var(--sb-ink);
   }
-  .sb-main {
-    grid-template-columns: 1fr;
-  }
+}
+
+.sb-tabbar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-tabbar__percent {
+  color: var(--sb-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* "New result" marker on the Download tab (Req 5.12). */
+.sb-tabbar__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sb-accent);
 }
 
 /* ---------- Step headings ---------- */
@@ -324,17 +672,18 @@ input[type='text'],
 
 .sb-transcript {
   display: flex;
-  flex: 1;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
 }
 
+/* Fills the Panel height; never below 120 px, no resize handle (app-layout Req 6.1 to 6.4). */
 .sb-transcript__textarea {
-  flex: 1;
+  flex: 1 1 auto;
   width: 100%;
-  min-height: 320px;
+  min-height: 120px;
   padding: 16px;
-  resize: vertical;
+  resize: none;
   background: var(--sb-bg);
   color: var(--sb-ink);
   border: 1px solid var(--sb-line);
@@ -377,17 +726,19 @@ input[type='text'],
 
 /*
  * The screen takes the chosen Aspect_Ratio (Req 8.5). The Player sets
- * --sb-ratio-w / --sb-ratio-h inline; the width is capped so a tall 9:16
- * screen never exceeds --sb-screen-max-h and stays centred in the card.
+ * --sb-ratio-w / --sb-ratio-h inline, and, once the Stage_Region is measured,
+ * an inline width and height from fitStage (app-layout Req 7.1 to 7.4). It is
+ * centred in the Stage_Region; the 100% width is the unmeasured fallback.
  */
 .sb-player__screen {
   --sb-ratio-w: 16;
   --sb-ratio-h: 9;
-  --sb-screen-max-h: min(62vh, 640px);
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   aspect-ratio: var(--sb-ratio-w) / var(--sb-ratio-h);
-  width: min(100%, calc(var(--sb-screen-max-h) * var(--sb-ratio-w) / var(--sb-ratio-h)));
-  margin-inline: auto;
+  width: 100%;
+  transform: translate(-50%, -50%);
   overflow: hidden;
   border-radius: var(--sb-radius-sm);
   background:
@@ -577,12 +928,11 @@ input[type='text'],
   .sb-icon-button,
   .sb-play-button,
   .sb-list__row,
-  .sb-list__select,
+  .sb-chip,
   .sb-ratio__option,
   .sb-ratio__shape,
   .sb-format__option,
-  .sb-editor__field,
-  .sb-editor__select {
+  .sb-editor__field {
     transition: none;
   }
 }
@@ -713,7 +1063,7 @@ input[type='text'],
 
 /* ---------- Step 3: export ---------- */
 
-.sb-card--row .sb-step {
+.sb-panel--download .sb-step {
   margin-bottom: 14px;
 }
 
@@ -1031,7 +1381,8 @@ input[type='text'],
   background: rgba(255, 122, 144, 0.08);
 }
 
-@media (max-width: 900px) {
+/* Narrow Panels (a side column or a phone): one format card per row. */
+@container (max-width: 520px) {
   .sb-format__options {
     grid-template-columns: 1fr;
   }
@@ -1054,19 +1405,23 @@ input[type='text'],
   font-weight: 600;
 }
 
+/* Ratio_Options: one row of compact two-line options (app-layout Req 16.1, 16.3, 16.4). */
 .sb-ratio__options {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
+/* Line 1: shape and label; line 2: the Ratio_Kind (Req 16.3). 44 px target (Req 16.6). */
 .sb-ratio__option {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'shape label' 'hint hint';
   align-items: center;
-  gap: 10px;
+  gap: 2px 6px;
   min-width: 0;
-  min-height: 56px;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 6px 8px;
   border: 1px solid var(--sb-line);
   border-radius: var(--sb-radius-sm);
   background: var(--sb-surface-2);
@@ -1092,6 +1447,7 @@ input[type='text'],
 
 /* Small outlined rectangle in the ratio's proportion (size set inline). */
 .sb-ratio__shape {
+  grid-area: shape;
   flex: none;
   border: 2px solid var(--sb-faint);
   border-radius: 3px;
@@ -1103,22 +1459,35 @@ input[type='text'],
   background: rgba(255, 138, 61, 0.2);
 }
 
+/* The label and hint join the option's grid directly in the one-row layout. */
 .sb-ratio__text {
-  display: grid;
-  min-width: 0;
+  display: contents;
 }
 
 .sb-ratio__label {
+  grid-area: label;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
+/* Shown in full, wrapping between words, never truncated (Req 16.3). */
 .sb-ratio__hint {
-  overflow: hidden;
+  grid-area: hint;
   color: var(--sb-muted);
   font-size: 0.75rem;
-  line-height: 1.35;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+/* Ratio_Platforms: visually hidden in the one-row layout, still in the accessible name (Req 16.4). */
+.sb-ratio__platforms {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
 }
 
@@ -1133,29 +1502,60 @@ input[type='text'],
   }
 }
 
-@media (max-width: 900px) {
+/* Narrow Preview_Panel: two rows of cards with the Ratio_Platforms shown and wrapping (Req 16.2, 16.5). */
+@container (width < 26rem) {
   .sb-ratio__options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .sb-ratio__hint {
+  .sb-ratio__option {
+    display: flex;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 12px;
+  }
+  .sb-ratio__text {
+    display: grid;
+    min-width: 0;
+  }
+  .sb-ratio__platforms {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
     white-space: normal;
   }
 }
 
 /* ---------- Scene list ---------- */
 
+/* List_Summary: one short line, wrapping without truncation (Req 11.1 to 11.3). */
 .sb-list__summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
-  margin-bottom: 14px;
+  gap: 4px 10px;
+  margin-bottom: 8px;
   color: var(--sb-muted);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
 
 .sb-list__total strong {
   color: var(--sb-ink);
+}
+
+/* Scenes_Header: heading, total, hint; wraps instead of squeezing (Req 11.7 to 11.9). */
+.sb-step--scenes {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.sb-step--scenes .sb-list__total {
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .sb-list__counts {
@@ -1166,7 +1566,12 @@ input[type='text'],
 .sb-list__count {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+}
+
+.sb-list__summary .sb-dot {
+  width: 6px;
+  height: 6px;
 }
 
 .sb-list__num {
@@ -1182,221 +1587,300 @@ input[type='text'],
   text-align: center;
 }
 
+/*
+ * The Scenes Scroll_Region; it fills the Scenes_Panel, so no fixed max-height
+ * (app-layout Req 6.5). It is also the size container for the row layout.
+ */
 .sb-list__rows {
   display: grid;
-  gap: 4px;
-  max-height: 420px;
+  align-content: start;
+  gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 0 4px calc(20px + var(--sb-notice-h));
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
+  container: sb-scenes / inline-size;
 }
 
-.sb-list__row {
+/*
+ * Scene_Row (li): the Row_Select_Control and the Template_Chip on the first
+ * line, the Row_Actions on a right-aligned second line, the Inline_Editor
+ * below. A one-line row is 44 + 8 = 52 px tall (Req 1.6).
+ */
+.sb-list__item {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'select chip'
+    'actions actions'
+    'editor editor';
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
+  column-gap: 4px;
+  padding: 4px 4px 4px 0;
   border: 1px solid transparent;
   border-radius: var(--sb-radius-sm);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
   transition: background-color 160ms var(--sb-ease), border-color 160ms var(--sb-ease);
 }
 
+/* Current_Scene (Req 2.2). */
+.sb-list__item[data-current] {
+  background: var(--sb-accent-soft);
+  border-color: var(--sb-accent);
+}
+
+/* The row whose Inline_Editor is open; dashed so it differs from the current row (Req 8.4). */
+.sb-list__item[data-editing] {
+  background: var(--sb-surface-2);
+  border-style: dashed;
+  border-color: var(--sb-muted);
+}
+
+.sb-list__item[data-editing][data-current] {
+  border-color: var(--sb-accent);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .sb-list__row:hover {
+  .sb-list__item:not([data-current]):not([data-editing]):hover {
     background: var(--sb-surface-2);
   }
 }
 
-.sb-list__row--current {
-  background: var(--sb-accent-soft);
-  border-color: rgba(255, 138, 61, 0.35);
+/*
+ * Row_Actions share the first line only where the text column keeps its
+ * minimum: 160 px on rows without the Edited_Marker, 104 px on edited rows
+ * (Req 5.5, 5.6, 5.11, 5.12). Computed Scene_List_Width needs: 374 px and
+ * about 422 px with a fine pointer (Template_Chip text at 0.75rem), 394 px and
+ * about 442 px with a coarse pointer (Template_Chip text at 16px). Hence 24rem
+ * and 26.5rem (fine), 25rem and 28rem (coarse).
+ */
+@media (pointer: fine), (pointer: none) {
+  @container sb-scenes (min-width: 24rem) {
+    .sb-list__item:not([data-edited]) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'select chip actions'
+        'editor editor editor';
+    }
+  }
+
+  @container sb-scenes (min-width: 26.5rem) {
+    .sb-list__item {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'select chip actions'
+        'editor editor editor';
+    }
+  }
 }
 
+@media (pointer: coarse) {
+  @container sb-scenes (min-width: 25rem) {
+    .sb-list__item:not([data-edited]) {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'select chip actions'
+        'editor editor editor';
+    }
+  }
+
+  @container sb-scenes (min-width: 28rem) {
+    .sb-list__item {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'select chip actions'
+        'editor editor editor';
+    }
+  }
+}
+
+/* Row_Select_Control: number, text, Edited_Marker (Req 1.7, 4.4). */
+.sb-list__row {
+  grid-area: select;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: var(--sb-radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--sb-ease);
+}
+
+/* --sb-muted keeps the number at 6.8:1 contrast (Req 12.6). */
 .sb-list__index {
-  color: var(--sb-faint);
+  color: var(--sb-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.sb-list__row--current .sb-list__index {
+.sb-list__item[data-current] .sb-list__index {
   color: var(--sb-accent);
   font-weight: 700;
 }
 
-.sb-list__text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /*
- * Editable rows (StoryboardList with `editor`): each <li class="sb-list__item">
- * holds the selecting .sb-list__row button and a .sb-list__editor area below
- * it, indented to line up with the scene text.
+ * At most two lines (Req 1.4); long words and URLs break anywhere (Req 1.8).
+ * `max-height` cuts the text where line-clamp is unsupported.
  */
-.sb-list__rows--editable {
-  gap: 6px;
-  max-height: 560px;
+.sb-list__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: calc(2 * 1.4em);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.4;
 }
 
-.sb-list__item {
-  border: 1px solid transparent;
-  border-radius: var(--sb-radius-sm);
-  transition: background-color 160ms var(--sb-ease), border-color 160ms var(--sb-ease);
-}
-
-.sb-list__item--current {
+/* Edited_Marker: keeps its full width (Req 4.4). */
+.sb-list__edited {
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 138, 61, 0.45);
+  border-radius: 999px;
   background: var(--sb-accent-soft);
-  border-color: rgba(255, 138, 61, 0.35);
-}
-
-.sb-list__item--editing {
-  background: var(--sb-surface-2);
-  border-color: var(--sb-faint);
-}
-
-/* Inside an item, the item carries the current highlight instead of the button. */
-.sb-list__item .sb-list__row--current {
-  background: transparent;
-  border-color: transparent;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sb-list__item .sb-list__row:hover {
-    background: rgba(255, 255, 255, 0.03);
-  }
-}
-
-.sb-list__item--editing .sb-list__text {
-  color: var(--sb-muted);
-}
-
-.sb-list__editor {
-  padding: 0 12px 10px 56px;
-}
-
-/* ---------- Scene editor (SceneEditor) ---------- */
-
-.sb-editor {
-  display: grid;
-  gap: 10px;
-}
-
-.sb-editor__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-}
-
-.sb-editor__template {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sb-editor__template-label {
-  color: var(--sb-muted);
-  font-size: 0.8125rem;
-}
-
-.sb-editor__select {
-  min-height: 44px;
-  padding: 0 36px 0 14px;
-  border: 1px solid var(--sb-line);
-  border-radius: 999px;
-  background-color: var(--sb-bg);
-  background-image:
-    linear-gradient(45deg, transparent 50%, var(--sb-muted) 50%),
-    linear-gradient(135deg, var(--sb-muted) 50%, transparent 50%);
-  background-position: right 18px center, right 13px center;
-  background-size: 5px 5px;
-  background-repeat: no-repeat;
-  color: var(--sb-ink);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  appearance: none;
-  transition: border-color 160ms var(--sb-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sb-editor__select:hover:not(:disabled) {
-    border-color: var(--sb-faint);
-  }
-}
-
-.sb-editor__select:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* The select's text takes the template colour, like the badges. */
-.sb-editor__select[data-template='big-number'] { color: var(--sb-c-big-number); }
-.sb-editor__select[data-template='keyword-highlight'] { color: var(--sb-c-keyword-highlight); }
-.sb-editor__select[data-template='quote'] { color: var(--sb-c-quote); }
-.sb-editor__select[data-template='timeline'] { color: var(--sb-c-timeline); }
-
-.sb-editor__select option {
-  background: var(--sb-surface);
-  color: var(--sb-ink);
-}
-
-.sb-editor__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
+  color: var(--sb-accent);
   font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.sb-editor__chip--auto {
-  border: 1px solid var(--sb-line);
-  color: var(--sb-muted);
+/*
+ * Template_Chip: a native select drawn as a 28 px pill inside a 44 px box; the
+ * transparent top and bottom borders are part of the hit area (Req 3.1, 3.2, 3.11).
+ */
+.sb-chip {
+  grid-area: chip;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 22px 0 10px;
+  border: 8px solid transparent;
+  border-width: 8px 2px;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 12px center, right 8px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 160ms var(--sb-ease), opacity 160ms var(--sb-ease);
 }
 
-.sb-editor__chip--edited {
-  border: 1px solid rgba(255, 138, 61, 0.45);
-  background: var(--sb-accent-soft);
-  color: var(--sb-accent);
+.sb-chip[data-template='big-number'] { color: var(--sb-c-big-number); background-color: rgba(255, 181, 71, 0.14); }
+.sb-chip[data-template='keyword-highlight'] { color: var(--sb-c-keyword-highlight); background-color: rgba(79, 209, 181, 0.14); }
+.sb-chip[data-template='quote'] { color: var(--sb-c-quote); background-color: rgba(255, 122, 144, 0.14); }
+.sb-chip[data-template='timeline'] { color: var(--sb-c-timeline); background-color: rgba(108, 180, 255, 0.14); }
+
+.sb-chip option {
+  background: var(--sb-surface);
+  color: var(--sb-ink);
 }
 
-.sb-editor__chip--edited::before {
-  content: '';
-  width: 6px;
-  height: 6px;
+/* The global :focus-visible outline, pulled in to hug the pill (Req 3.14). */
+.sb-chip:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Dimmed during a Render_Job, label kept (Req 9.2). */
+.sb-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Read-only list: the chip is a plain label inside the row button. */
+.sb-chip--static {
+  min-height: 0;
+  padding: 3px 10px;
+  border: 0;
+  background-image: none;
+  cursor: inherit;
+}
+
+/* Row_Actions: 44 px icon buttons (Req 5.7). */
+.sb-row__actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.sb-row__action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--sb-accent);
+  background: transparent;
+  color: var(--sb-muted);
+  cursor: pointer;
+  transition: background-color 160ms var(--sb-ease), opacity 160ms var(--sb-ease);
 }
 
-.sb-editor__edit-button,
-.sb-editor__reset,
-.sb-editor__save,
-.sb-editor__cancel {
-  padding: 0 14px;
-  font-size: 0.875rem;
+@media (hover: hover) and (pointer: fine) {
+  .sb-row__action:hover:not(:disabled) {
+    background: var(--sb-line);
+    color: var(--sb-ink);
+  }
 }
 
-.sb-editor__edit {
+.sb-row__action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-list__item,
+  .sb-list__row,
+  .sb-chip,
+  .sb-row__action {
+    transition: none;
+  }
+}
+
+/* No iOS zoom when the chip takes focus (Req 3.13). */
+@media (pointer: coarse) {
+  .sb-chip {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Inline scene text editor (SceneTextEditor) ---------- */
+
+.sb-editor {
   display: grid;
   gap: 8px;
 }
 
-.sb-editor__label {
-  color: var(--sb-muted);
-  font-size: 0.8125rem;
+/* The second grid line of the row, aligned with the text column. */
+.sb-list__item > .sb-editor {
+  grid-area: editor;
+  padding: 4px 4px 8px calc(2rem + 8px);
+}
+
+.sb-editor__save,
+.sb-editor__cancel {
+  padding: 0 14px;
+  font-size: 0.875rem;
 }
 
 .sb-editor__field {
@@ -1445,14 +1929,29 @@ input[type='text'],
 
 /* ---------- Error boundary & utilities ---------- */
 
+/*
+ * The error screen fits the Visible_Area and scrolls inside itself when its
+ * content is taller (app-layout Req 1.8).
+ */
 .sb-error-boundary {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 12px;
-  max-width: 420px;
-  margin: 20vh auto;
-  padding: 24px;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: max(15vh, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: center;
+}
+
+.sb-error-boundary > * {
+  max-width: 420px;
 }
 
 .sb-visually-hidden {
@@ -1477,28 +1976,6 @@ input[type='text'],
   .sb-export .sb-button {
     width: 100%;
   }
-  .sb-list__row {
-    grid-template-columns: 24px minmax(0, 1fr);
-  }
-  .sb-list__row .sb-badge {
-    grid-column: 2;
-    justify-self: start;
-  }
-  .sb-list__text {
-    white-space: normal;
-  }
-  .sb-list__editor {
-    padding: 0 10px 10px;
-  }
-  .sb-editor__controls > .sb-button {
-    flex: 1 1 auto;
-  }
-  .sb-editor__template {
-    flex: 1 1 100%;
-  }
-  .sb-editor__select {
-    flex: 1;
-  }
   .sb-export-panel__actions .sb-button,
   .sb-render__cancel {
     width: 100%;
@@ -1509,7 +1986,6 @@ input[type='text'],
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-list__item,
   .sb-format__option::before {
     transition: none;
   }
@@ -1527,29 +2003,12 @@ input[type='text'],
   select,
   .sb-transcript__textarea,
   .sb-editor__field,
-  .sb-editor__select {
+  .sb-chip {
     font-size: 16px;
   }
 }
 
-/* An inner scroller hitting its end must not drag the page with it. */
-.sb-list__rows {
-  overscroll-behavior: contain;
-}
-
-/* ---------- Header: install UI (InstallButton) ---------- */
-
-/* The Install_UI shares the brand row; title and tagline keep their layout below. */
-.sb-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 12px;
-}
-
-.sb-header > :not(.sb-brand):not(.sb-install) {
-  grid-column: 1 / -1;
-}
+/* ---------- App_Bar: install UI (InstallButton) ---------- */
 
 .sb-install {
   display: flex;
@@ -1585,15 +2044,6 @@ input[type='text'],
   color: var(--sb-muted);
   font-size: 0.8125rem;
   line-height: 1.4;
-}
-
-@media (max-width: 520px) {
-  .sb-install--ios {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    max-width: none;
-    margin-bottom: 16px;
-  }
 }
 
 /* ---------- Transcript saved note ---------- */
@@ -1634,6 +2084,11 @@ input[type='text'],
   align-items: flex-end;
   gap: 8px;
   pointer-events: none;
+}
+
+/* Compact: the notices sit above the Tab_Bar and never cover a tab (app-layout Req 9.2). */
+.sb-app[data-layout='compact'] ~ .sb-notice-area {
+  bottom: calc(var(--sb-tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
 }
 
 .sb-notice-area > * {
@@ -1803,26 +2258,15 @@ input[type='text'],
   }
 }
 
-/* ---------- Installed app (Req 10.3, 10.4) ---------- */
-
-/* Standalone only: no pull-to-refresh or bounce. A browser tab keeps its default. */
-@media (display-mode: standalone), (display-mode: window-controls-overlay) {
-  html,
-  body {
-    overscroll-behavior: none;
-  }
-}
-
-/* iOS home-screen apps report navigator.standalone instead of the display mode. */
-html.sb-standalone,
-html.sb-standalone body {
-  overscroll-behavior: none;
-}
-
 /* ---------- Window Controls Overlay (Req 11) ---------- */
 
+/*
+ * The root overscroll rules now apply in every display mode (app-layout
+ * Req 1.4), so the installed app needs no display-mode-only overscroll rule.
+ * In Window Controls Overlay the App_Bar is the Title_Bar_Region.
+ */
 @media (display-mode: window-controls-overlay) {
-  .sb-header {
+  .sb-appbar {
     position: fixed;
     top: env(titlebar-area-y, 0);
     left: env(titlebar-area-x, 0);
@@ -1832,6 +2276,7 @@ html.sb-standalone body {
     gap: 12px;
     width: env(titlebar-area-width, 100%);
     height: env(titlebar-area-height, 40px);
+    min-height: 0;
     margin: 0;
     padding: 0 12px;
     background: var(--sb-bg);
@@ -1840,57 +2285,33 @@ html.sb-standalone body {
     -webkit-app-region: drag;
   }
 
-  .sb-header button,
-  .sb-header a,
-  .sb-header select,
-  .sb-header input,
-  .sb-header [role='button'] {
+  .sb-appbar button,
+  .sb-appbar a,
+  .sb-appbar select,
+  .sb-appbar input,
+  .sb-appbar [role='button'] {
     app-region: no-drag;
     -webkit-app-region: no-drag;
   }
 
-  .sb-header .sb-brand {
+  .sb-appbar .sb-brand {
     margin: 0;
     font-size: 0.875rem;
   }
 
-  .sb-header .sb-brand__mark {
+  .sb-appbar .sb-brand__mark {
     width: 16px;
     height: 16px;
     border-radius: 5px;
     box-shadow: none;
   }
 
-  .sb-header .sb-install {
+  .sb-appbar .sb-install {
     margin-left: auto;
   }
 
-  .sb-header__title,
-  .sb-header__tagline {
-    display: none;
-  }
-
   .sb-app {
-    padding-top: calc(env(titlebar-area-height, 40px) + var(--sb-pad-top));
-  }
-
-  .sb-wco-intro {
-    display: block;
-    margin-bottom: 16px;
-  }
-
-  .sb-wco-intro__title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-  }
-
-  .sb-wco-intro__tagline {
-    margin: 6px 0 0;
-    color: var(--sb-muted);
-    font-size: 0.875rem;
+    padding-top: calc(env(titlebar-area-height, 40px) + 8px);
   }
 }
 

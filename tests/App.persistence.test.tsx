@@ -8,6 +8,8 @@ import { SAVED_WORK_KEY, serializeWork, type SavedWork } from '../src/core/saved
 import { SAMPLE_TRANSCRIPT } from '../src/data/sampleTranscript';
 import { defaultPwaDeps, type PwaDeps } from '../src/pwa/deps';
 import { createMemoryStorage, type StorageLike } from '../src/pwa/storage';
+import { defaultLayoutDeps, type LayoutDeps } from '../src/layout/deps';
+import type { ViewportSize } from '../src/core/layoutMode';
 
 const TOO_LARGE = 'This transcript is too large to save on this device';
 const UNAVAILABLE = "Your work can't be saved in this browser";
@@ -18,8 +20,8 @@ const button = (name: string) => screen.getByRole('button', { name }) as HTMLBut
 const radio = (name: string | RegExp) => screen.getByRole('radio', { name }) as HTMLInputElement;
 const templateSelect = (n: number) =>
   screen.getByRole('combobox', { name: `Template for scene ${n}` }) as HTMLSelectElement;
-const rowChip = (container: HTMLElement, n: number) =>
-  container.querySelectorAll('.sb-list__item')[n - 1]?.querySelector('.sb-editor__chip')?.textContent;
+const rowEdited = (container: HTMLElement, n: number) =>
+  container.querySelectorAll('.sb-list__item')[n - 1]?.querySelector('.sb-list__edited') != null;
 const typeText = (value: string) => fireEvent.change(textarea(), { target: { value } });
 const advance = (ms: number) =>
   act(() => {
@@ -82,8 +84,8 @@ describe('App restores Saved_Work on start (Req 13.3 to 13.6)', () => {
 
     expect(textarea().value).toBe(TRANSCRIPT);
     expect(templateSelect(2).value).toBe('quote');
-    expect(rowChip(container, 2)).toBe('Edited');
-    expect(rowChip(container, 1)).toBe('Auto');
+    expect(rowEdited(container, 2)).toBe(true);
+    expect(rowEdited(container, 1)).toBe(false);
     expect(radio(/^9:16/).checked).toBe(true);
     expect(radio('Subtitles').checked).toBe(true);
     expect(radio('WebVTT (web players and YouTube)').checked).toBe(true);
@@ -104,7 +106,7 @@ describe('App restores Saved_Work on start (Req 13.3 to 13.6)', () => {
       }),
     );
     const { container } = render(<App pwa={h.deps} />);
-    expect([1, 2, 3].map((n) => rowChip(container, n))).toEqual(['Auto', 'Auto', 'Auto']);
+    expect([1, 2, 3].map((n) => rowEdited(container, n))).toEqual([false, false, false]);
   });
 
   it('a restored "video" format falls back to the browser default without video support', () => {
@@ -287,5 +289,140 @@ describe('App storage notices (Req 13.7, 13.8)', () => {
     typeText('Hello.');
     advance(500);
     expect(screen.getAllByText(UNAVAILABLE)).toHaveLength(1);
+  });
+});
+
+// Feature: scenebeat-app-layout — layout state stays out of Saved_Work (task 7.8)
+// Requirements 5.14, 14.2
+
+interface LayoutHarness {
+  deps: LayoutDeps;
+  /** Sets the layout viewport size and fires the viewport change listeners. */
+  resize(size: ViewportSize): void;
+}
+
+function layoutHarness(initial: ViewportSize): LayoutHarness {
+  let size = { ...initial };
+  const listeners = new Set<() => void>();
+  const base = defaultLayoutDeps();
+  const deps: LayoutDeps = {
+    ...base,
+    viewport: {
+      ...base.viewport,
+      layoutSize: () => ({ ...size }),
+      onViewportChange: (f) => {
+        listeners.add(f);
+        return () => listeners.delete(f);
+      },
+    },
+  };
+  return {
+    deps,
+    resize: (next) =>
+      act(() => {
+        size = { ...next };
+        for (const f of [...listeners]) f();
+      }),
+  };
+}
+
+interface WriteLog {
+  storage: StorageLike;
+  writes: string[];
+}
+
+/** Memory storage that records every setItem and removeItem call. */
+function loggingStorage(): WriteLog {
+  const inner = createMemoryStorage();
+  const writes: string[] = [];
+  return {
+    writes,
+    storage: {
+      getItem: (k) => inner.getItem(k),
+      setItem: (k, v) => {
+        writes.push(`set:${k}`);
+        inner.setItem(k, v);
+      },
+      removeItem: (k) => {
+        writes.push(`remove:${k}`);
+        inner.removeItem(k);
+      },
+    },
+  };
+}
+
+const COMPACT = { width: 390, height: 844 };
+const MEDIUM = { width: 1024, height: 768 };
+const WIDE = { width: 1440, height: 900 };
+/** The Saved_Work keys from the scenebeat-pwa spec, in their fixed order. */
+const SAVED_WORK_KEYS = ['version', 'transcript', 'overrides', 'aspectRatio', 'exportFormat', 'subtitleFormat'];
+
+const tab = (name: string) => screen.getByRole('tab', { name }) as HTMLButtonElement;
+const appMode = (container: HTMLElement) => container.querySelector('.sb-app')?.getAttribute('data-layout');
+
+describe('App keeps layout state out of storage (Req 5.14, 14.2)', () => {
+  it('switching tabs and Layout_Modes writes nothing to storage', () => {
+    const log = loggingStorage();
+    const h = harness(log.storage);
+    const saved = serializeWork({
+      transcript: TRANSCRIPT,
+      overrides: {},
+      aspectRatio: '9:16',
+      exportFormat: 'subtitles',
+      subtitleFormat: 'vtt',
+    });
+    log.storage.setItem(SAVED_WORK_KEY, saved);
+    log.writes.length = 0;
+    const lh = layoutHarness(COMPACT);
+
+    const { container } = render(<App pwa={h.deps} layout={lh.deps} />);
+    advance(2000);
+    expect(appMode(container)).toBe('compact');
+
+    for (const name of ['Transcript', 'Scenes', 'Download', 'Preview']) {
+      fireEvent.click(tab(name));
+      expect(tab(name).getAttribute('aria-selected')).toBe('true');
+      advance(600);
+    }
+    lh.resize(WIDE);
+    expect(appMode(container)).toBe('wide');
+    advance(600);
+    lh.resize(MEDIUM);
+    expect(appMode(container)).toBe('medium');
+    advance(600);
+    lh.resize(COMPACT);
+    expect(appMode(container)).toBe('compact');
+    fireEvent.click(tab('Scenes'));
+    advance(2000);
+    h.hide();
+
+    expect(log.writes.filter((w) => w.startsWith('set:'))).toEqual([]);
+    expect(log.writes.filter((w) => w.startsWith('remove:'))).toEqual([]);
+    expect(stored(log.storage)).toBe(saved);
+  });
+
+  it('Saved_Work written after layout changes has the same keys as before this spec', () => {
+    const h = harness();
+    const lh = layoutHarness(COMPACT);
+    render(<App pwa={h.deps} layout={lh.deps} />);
+
+    fireEvent.click(tab('Transcript'));
+    // In compact mode the Transcript tab and panel share the "Transcript" name, so query by role.
+    fireEvent.change(screen.getByRole('textbox', { name: 'Transcript' }), { target: { value: TRANSCRIPT } });
+    fireEvent.click(tab('Download'));
+    lh.resize(WIDE);
+    advance(500);
+
+    const w = storedWork(h.storage);
+    expect(Object.keys(w)).toEqual(SAVED_WORK_KEYS);
+    expect(stored(h.storage)).toBe(
+      serializeWork({
+        transcript: TRANSCRIPT,
+        overrides: {},
+        aspectRatio: '16:9',
+        exportFormat: 'subtitles',
+        subtitleFormat: 'srt',
+      }),
+    );
   });
 });

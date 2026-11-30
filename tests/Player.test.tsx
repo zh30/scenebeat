@@ -7,6 +7,7 @@ import { REDUCED_MOTION_TRANSITION_MS, TRANSITION_MS } from '../src/components/S
 import type { Scene, Storyboard } from '../src/core/types';
 import { ASPECT_RATIOS } from '../src/core/aspectRatio';
 import { layoutScene } from '../src/core/sceneLayout';
+import { fitStage } from '../src/core/stageFit';
 import { fallbackMeasure } from '../src/video/measure';
 
 const scenes: Scene[] = [
@@ -275,6 +276,70 @@ describe('Player aspect ratio stage (Req 8.5)', () => {
     } finally {
       if (desc) Object.defineProperty(HTMLElement.prototype, 'clientWidth', desc);
     }
+  });
+});
+
+describe('Player stage fit (Req 7.4, 7.5)', () => {
+  const screenEl = (container: HTMLElement) => container.querySelector('.sb-player__screen') as HTMLElement;
+  const hadResizeObserver = 'ResizeObserver' in globalThis;
+  const originalResizeObserver = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+
+  /**
+   * Installs a fake ResizeObserver that reports `region` for `.sb-player__stage-region`
+   * and 400x225 for any other element (the screen), once, when observe is called.
+   */
+  function installResizeObserver(region: { width: number; height: number }) {
+    class FakeResizeObserver {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        const size = target.classList.contains('sb-player__stage-region') ? region : { width: 400, height: 225 };
+        const entry = { target, contentRect: { ...size, x: 0, y: 0, top: 0, left: 0, right: size.width, bottom: size.height } };
+        this.callback([entry as unknown as ResizeObserverEntry], this as unknown as ResizeObserver);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, writable: true, value: FakeResizeObserver });
+  }
+
+  afterEach(() => {
+    if (hadResizeObserver) {
+      Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, writable: true, value: originalResizeObserver });
+    } else {
+      delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+    }
+  });
+
+  /** Inline px value; jsdom serializes lengths to about six significant digits. */
+  const px = (value: string) => {
+    expect(value).toMatch(/^\d+(\.\d+)?px$/);
+    return parseFloat(value);
+  };
+
+  it('sizes the screen with fitStage for the measured region and follows ratio changes', () => {
+    installResizeObserver({ width: 600, height: 300 });
+    const { container, props, rerender } = renderPlayer({ ratio: '16:9' });
+    const wide = fitStage({ width: 600, height: 300 }, '16:9');
+    expect(px(screenEl(container).style.width)).toBeCloseTo(wide.width, 3);
+    expect(px(screenEl(container).style.height)).toBeCloseTo(wide.height, 3);
+
+    rerender(<Player {...props} ratio="9:16" />);
+    const tall = fitStage({ width: 600, height: 300 }, '9:16');
+    expect(tall.width).not.toBeCloseTo(wide.width, 3);
+    expect(px(screenEl(container).style.width)).toBeCloseTo(tall.width, 3);
+    expect(px(screenEl(container).style.height)).toBeCloseTo(tall.height, 3);
+  });
+
+  it('leaves the inline size absent without a measurement', () => {
+    const { container, unmount } = renderPlayer();
+    expect(screenEl(container).style.width).toBe('');
+    expect(screenEl(container).style.height).toBe('');
+    unmount();
+
+    installResizeObserver({ width: 0, height: 0 });
+    const zero = renderPlayer();
+    expect(screenEl(zero.container).style.width).toBe('');
+    expect(screenEl(zero.container).style.height).toBe('');
   });
 });
 

@@ -6,9 +6,13 @@ import {
   useReducer,
   useRef,
   useState,
+  useLayoutEffect,
+  type CSSProperties,
   type ErrorInfo,
+  type FocusEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import type { AspectRatioId } from '../core/aspectRatio';
 import { buildStoryboard } from '../core/buildStoryboard';
 import { initialWork, SAVED_WORK_KEY, type SavedWork } from '../core/savedWork';
@@ -17,19 +21,28 @@ import { createWorkStore, type StorageLike, type StoreNotice, type WorkStore } f
 import { useLaunchIntent, type LaunchIntentResult } from '../pwa/useLaunchIntent';
 import { usePwa } from '../pwa/usePwa';
 import { oncePerLaunchUnavailable, useSavedWork } from '../pwa/useSavedWork';
+import { selectLayout, type LayoutMode } from '../core/layoutMode';
+import { downloadTabBadge, initialPanelState, panelReducer, PANELS, type PanelId } from '../core/panelState';
+import { defaultLayoutDeps, type LayoutDeps } from '../layout/deps';
+import { useRootScrollLock } from '../layout/useRootScrollLock';
+import { useViewport } from '../layout/useViewport';
+import { useElementSize } from '../layout/useElementSize';
+import { revealScrollTop } from '../core/reveal';
+import { AppBar, APP_BAR_TITLE } from './AppBar';
+import { AppPanel } from './AppPanel';
 import { ConfirmReplaceDialog } from './ConfirmReplaceDialog';
 import { InstallButton } from './InstallButton';
 import { NoticeArea } from './NoticeArea';
 import { UpdateToast } from './UpdateToast';
 import { buildEditedStoryboard } from '../core/editedStoryboard';
 import {
+  chooseTemplate,
   hasOverride,
   occurrenceRanks,
   overrideKey,
   reconcileOverrides,
   resetSceneOverride,
   setEditedText,
-  setManualTemplate,
 } from '../core/overrides';
 import { INITIAL_RENDER_STATUS, renderStatusReducer } from '../core/renderStatus';
 import type { SceneOverrides, SceneTemplate } from '../core/types';
@@ -40,7 +53,9 @@ import { browserVideoEnv, detectVideoSupport } from '../video/support';
 import { AspectRatioPicker } from './AspectRatioPicker';
 import { ExportPanel, type ExportFormat, type SubtitleFormat } from './ExportPanel';
 import { Player } from './Player';
+import { SceneTotal } from './SceneTotal';
 import { StoryboardList, type SceneEditorBindings } from './StoryboardList';
+import { TabBar } from './TabBar';
 import { TranscriptInput } from './TranscriptInput';
 import '../styles/app.css';
 
@@ -59,9 +74,40 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 
 const EMPTY_OVERRIDES: SceneOverrides = {};
 
+/** Step heading (`tabIndex={-1}`) of each Panel, the focus target after the Replace_Confirmation. */
+const STEP_HEADING_IDS: Record<PanelId, string> = {
+  transcript: 'sb-step-1',
+  preview: 'sb-step-2',
+  download: 'sb-step-3',
+  scenes: 'sb-scenes',
+};
+
+/** Scrolls the nearest Scroll_Region of `el` so `el` is visible (Req 10.1, 10.3, 10.4). */
+function revealInScrollRegion(el: HTMLElement): void {
+  const region = el.closest<HTMLElement>('[data-scroll-region]');
+  if (region === null) return;
+  const r = region.getBoundingClientRect();
+  const t = el.getBoundingClientRect();
+  region.scrollTop = revealScrollTop(
+    { top: r.top, height: r.height, scrollTop: region.scrollTop, scrollHeight: region.scrollHeight },
+    { top: t.top, height: t.height },
+  );
+}
+
+/** The Panel (closest `[data-panel]`) that contains `el`, or null. */
+function panelOf(el: EventTarget | null): PanelId | null {
+  if (!(el instanceof Element)) return null;
+  const id = el.closest('[data-panel]')?.getAttribute('data-panel');
+  return (PANELS as readonly string[]).includes(id ?? '') ? (id as PanelId) : null;
+}
+
+/** Text fields that can raise the On_Screen_Keyboard (design: App wiring, step 3). */
+function isTextField(el: EventTarget | null): boolean {
+  return el instanceof Element && el.matches('textarea, input[type=text]');
+}
+
 export const SAVED_NOTE = 'Saved on this device only';
-const HEADER_TITLE = 'Turn a transcript into an animated storyboard.';
-const HEADER_TAGLINE =
+const INTRO_TAGLINE =
   'Paste text, watch it play as motion scenes, download the result. No sign-up, nothing leaves your browser.';
 export const TOO_LARGE_NOTICE = 'This transcript is too large to save on this device';
 export const UNAVAILABLE_NOTICE = "Your work can't be saved in this browser";
@@ -95,10 +141,12 @@ function createAppWorkStore(deps: PwaDeps, onNotices: (f: (n: StoreNotices) => S
   return createWorkStore({ storage, timers: deps.timers, onNotice: oncePerLaunchUnavailable(show) });
 }
 
-function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
+function SceneBeat({ pwa: pwaProp, layout: layoutProp }: { pwa?: PwaDeps; layout?: LayoutDeps }) {
   // One deps object per mount: startServiceWorker registers once per deps object.
   const [defaultDeps] = useState<PwaDeps | null>(() => (pwaProp === undefined ? defaultPwaDeps() : null));
   const pwa = pwaProp ?? (defaultDeps as PwaDeps);
+  const [defaultLayout] = useState<LayoutDeps | null>(() => (layoutProp === undefined ? defaultLayoutDeps() : null));
+  const layout = layoutProp ?? (defaultLayout as LayoutDeps);
 
   // Storage notices. Updates requested before mount are queued, then applied.
   const [storeNotices, setStoreNotices] = useState<StoreNotices>({ tooLarge: false, unavailable: false });
@@ -122,6 +170,12 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
   const [videoSupport] = useState(() => detectVideoSupport(browserVideoEnv(window)));
   // Start-up state: restored Saved_Work, else the sample transcript and defaults (Req 13.3 to 13.6).
   const [start] = useState(() => initialWork(store.load(), videoSupport.supported, SAMPLE_TRANSCRIPT));
+
+  // Panel_State: Layout_Mode, Active_Panel, and the Download tab marker (in memory only).
+  const [panelState, dispatchPanel] = useReducer(panelReducer, null, () =>
+    initialPanelState(selectLayout(layout.viewport.layoutSize()), start.work.transcript),
+  );
+  const { mode, active } = panelState;
 
   const [text, setText] = useState(start.work.transcript);
   const debouncedText = useDebouncedValue(text, REGENERATE_DEBOUNCE_MS);
@@ -149,7 +203,12 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
     () => JSON.stringify(auto.scenes.map((s) => [s.text, s.durationMs])),
     [auto],
   );
-  const { state, play, pause, next, prev, select, retime } = usePlayback(durations, resetKey);
+  const { state, play, pause, next, prev, select: selectScene, retime } = usePlayback(durations, resetKey);
+  // Selecting a scene keeps the Active_Panel (Req 5.10).
+  const select = (index: number): void => {
+    selectScene(index);
+    dispatchPanel({ type: 'scene-selected' });
+  };
 
   const [ratio, setRatio] = useState<AspectRatioId>(start.work.aspectRatio);
   const measure = useMemo(() => createBrowserMeasure(document), []);
@@ -171,24 +230,46 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
   const handleLoadSample = (): void => setText(SAMPLE_TRANSCRIPT);
 
   // Launch intents (shortcuts, share target, launch queue) (Req 14 to 16).
-  const inputCardRef = useRef<HTMLElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const noticeRef = useRef<HTMLDivElement>(null);
   const [focusRequest, setFocusRequest] = useState(0);
+  // True from a `new-transcript` launch until its focus effect has run (Req 9.5).
+  const inputFocusPendingRef = useRef(false);
   useEffect(() => {
     if (focusRequest === 0) return;
-    inputCardRef.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+    inputFocusPendingRef.current = false;
+    frameRef.current?.querySelector<HTMLTextAreaElement>('[data-panel="transcript"] textarea')?.focus();
   }, [focusRequest]);
 
+  // Launch_Intents switch the Active_Panel before focus moves (Req 5.8, 5.9).
   const applyLaunch = (r: LaunchIntentResult): void => {
     if (r.focusInput) {
+      dispatchPanel({ type: 'launch-applied', intent: 'new-transcript' });
       handleClear();
+      inputFocusPendingRef.current = true;
       setFocusRequest((n) => n + 1);
     } else if (r.transcript === SAMPLE_TRANSCRIPT) {
+      dispatchPanel({ type: 'launch-applied', intent: 'load-sample' });
       handleLoadSample();
     } else {
+      dispatchPanel({ type: 'launch-applied', intent: 'share' });
       setText(r.transcript);
     }
   };
   const [pendingReplace, setPendingReplace] = useState<LaunchIntentResult | null>(null);
+
+  // Replace_Confirmation closed: when focus is lost or sits in a hidden Panel, move it to the
+  // Active_Panel's step heading, unless the Transcript_Input is about to be focused (Req 9.5).
+  const prevPendingRef = useRef(pendingReplace);
+  useLayoutEffect(() => {
+    const wasOpen = prevPendingRef.current !== null;
+    prevPendingRef.current = pendingReplace;
+    if (!wasOpen || pendingReplace !== null || inputFocusPendingRef.current) return;
+    const focused = document.activeElement;
+    const lost = focused === null || focused === document.body || focused.closest('[data-panel][inert]') !== null;
+    if (!lost) return;
+    document.getElementById(STEP_HEADING_IDS[active])?.focus();
+  }, [pendingReplace, active]);
   useLaunchIntent(pwa.launch, {
     ready: true,
     renderInProgress: locked,
@@ -215,8 +296,12 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
     },
     onTemplateChange: (i, template: SceneTemplate) => {
       const a = auto.scenes[i];
-      if (a === undefined || locked) return;
-      setOverrides(setManualTemplate(overrides, a, ranks[i], template));
+      const shown = storyboard.scenes[i];
+      if (a === undefined || shown === undefined || locked) return;
+      // Choosing the shown template is a no-op (Req 3.6).
+      const next = chooseTemplate(overrides, a, ranks[i], shown.template, template);
+      if (next === overrides) return;
+      setOverrides(next);
       stopForEdit();
     },
     onSaveText: (i, raw) => {
@@ -239,98 +324,188 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
 
   const total = storyboard.scenes.length;
 
+  // Layout wiring (design: App wiring, steps 3 to 5 and 8).
+  const [textFieldFocused, setTextFieldFocused] = useState(false);
+  // True between this component's first and last layout effects of a commit. `useViewport` may report
+  // a mode change from its own layout effect; flushSync is not allowed there (React is mid-commit), and
+  // a plain dispatch is applied synchronously before paint anyway.
+  const inCommitRef = useRef(false);
+  useLayoutEffect(() => {
+    inCommitRef.current = true;
+  });
+  const onModeChange = (next: LayoutMode): void => {
+    const event = { type: 'layout-changed', mode: next, focusedPanel: panelOf(document.activeElement) } as const;
+    if (inCommitRef.current) dispatchPanel(event);
+    else flushSync(() => dispatchPanel(event)); // Req 2.10: apply the new mode before the next paint.
+  };
+  const { keyboardOpen } = useViewport(layout.viewport, frameRef, { mode, onModeChange, textFieldFocused });
+  useRootScrollLock(layout.viewport, layout.frames);
+  useLayoutEffect(() => {
+    inCommitRef.current = false;
+  });
+
+  const handleFrameFocus = (e: FocusEvent<HTMLDivElement>): void => {
+    if (isTextField(e.target)) setTextFieldFocused(true);
+    const panel = panelOf(e.target);
+    if (panel !== null && panel !== active) dispatchPanel({ type: 'focus-entered', panel });
+  };
+  const handleFrameBlur = (e: FocusEvent<HTMLDivElement>): void => {
+    if (isTextField(e.target)) setTextFieldFocused(false);
+  };
+
+  const prevRenderPhaseRef = useRef(renderStatus.phase);
+  useEffect(() => {
+    if (prevRenderPhaseRef.current === 'rendering' && renderStatus.phase === 'idle') {
+      dispatchPanel({ type: 'render-ended' });
+    }
+    prevRenderPhaseRef.current = renderStatus.phase;
+  }, [renderStatus.phase]);
+  const badge = downloadTabBadge(panelState, renderStatus.phase === 'rendering' ? renderStatus.progress.percent : null);
+
+  const noticeSize = useElementSize(noticeRef);
+  const frameStyle = { '--sb-notice-h': `${noticeSize.height}px` } as CSSProperties;
+
   return (
-    <div className="sb-app">
-      <header className="sb-header">
-        <div className="sb-brand">
-          <span className="sb-brand__mark" aria-hidden="true" />
-          <span className="sb-brand__name">SceneBeat</span>
-        </div>
-        <InstallButton state={pwaUi.installState} onInstall={pwaUi.install} onDismiss={pwaUi.dismissInstall} />
-        <h1 className="sb-header__title">{HEADER_TITLE}</h1>
-        <p className="sb-header__tagline">{HEADER_TAGLINE}</p>
-      </header>
-
-      <main className="sb-main">
-        <section className="sb-card sb-card--input" aria-labelledby="sb-step-1" ref={inputCardRef}>
-          {/* Header copy repeated as plain text; CSS shows it only in Window Controls Overlay mode,
-              where .sb-header__title and .sb-header__tagline are hidden. */}
-          <div className="sb-wco-intro">
-            <p className="sb-wco-intro__title">{HEADER_TITLE}</p>
-            <p className="sb-wco-intro__tagline">{HEADER_TAGLINE}</p>
+    <>
+      <div
+        className="sb-app"
+        ref={frameRef}
+        data-layout={mode}
+        data-keyboard={keyboardOpen ? 'open' : 'closed'}
+        style={frameStyle}
+        onFocus={handleFrameFocus}
+        onBlur={handleFrameBlur}
+      >
+        <AppBar>
+          {pwaUi.installState === 'install-available' && (
+            <InstallButton state={pwaUi.installState} onInstall={pwaUi.install} onDismiss={pwaUi.dismissInstall} />
+          )}
+        </AppBar>
+        {pwaUi.installState === 'ios-instructions' && (
+          <div className="sb-ios-row">
+            <InstallButton state={pwaUi.installState} onInstall={pwaUi.install} onDismiss={pwaUi.dismissInstall} />
           </div>
-          <StepTitle id="sb-step-1" step={1} title="Paste your transcript" />
-          <TranscriptInput
-            value={text}
-            onChange={setText}
-            onLoadSample={handleLoadSample}
-            onClear={handleClear}
-            disabled={locked}
-            savedNote={SAVED_NOTE}
-          />
-        </section>
+        )}
 
-        <div className="sb-column">
-          <section className="sb-card" aria-labelledby="sb-step-2">
-            <StepTitle
-              id="sb-step-2"
-              step={2}
-              title="Watch the preview"
-              aside={total > 0 ? `${total} ${total === 1 ? 'scene' : 'scenes'}` : undefined}
-            />
-            <AspectRatioPicker value={ratio} onChange={setRatio} disabled={locked} />
-            <Player
-              storyboard={storyboard}
-              index={state.index}
-              playing={state.playing}
-              onPlay={play}
-              onPause={pause}
-              onPrev={prev}
-              onNext={next}
-              ratio={ratio}
-              measure={measure}
+        <div className="sb-panels">
+          <AppPanel
+            panel="transcript"
+            mode={mode}
+            active={active === 'transcript'}
+            headingId="sb-step-1"
+            tabId="sb-tab-transcript"
+            scroll="panel"
+          >
+            <div className="sb-intro">
+              <p className="sb-intro__title" aria-hidden="true">
+                {APP_BAR_TITLE}
+              </p>
+              <p className="sb-intro__tagline">{INTRO_TAGLINE}</p>
+            </div>
+            <StepTitle id="sb-step-1" step={1} title="Paste your transcript" />
+            <TranscriptInput
+              value={text}
+              onChange={setText}
+              onLoadSample={handleLoadSample}
+              onClear={handleClear}
               disabled={locked}
+              savedNote={SAVED_NOTE}
             />
-          </section>
+            <p className="sb-footer">Made with Kiro for Kiroween 2026 · MIT licensed</p>
+          </AppPanel>
 
-          <section className="sb-card sb-card--row" aria-labelledby="sb-step-3">
-            <StepTitle id="sb-step-3" step={3} title="Download" />
-            <ExportPanel
+          <div className="sb-column">
+            <AppPanel
+              panel="preview"
+              mode={mode}
+              active={active === 'preview'}
+              headingId="sb-step-2"
+              tabId="sb-tab-preview"
+              scroll="panel"
+            >
+              <StepTitle
+                id="sb-step-2"
+                step={2}
+                title="Watch the preview"
+                aside={total > 0 ? `${total} ${total === 1 ? 'scene' : 'scenes'}` : undefined}
+              />
+              <AspectRatioPicker value={ratio} onChange={setRatio} disabled={locked} />
+              <Player
+                storyboard={storyboard}
+                index={state.index}
+                playing={state.playing}
+                onPlay={play}
+                onPause={pause}
+                onPrev={prev}
+                onNext={next}
+                ratio={ratio}
+                measure={measure}
+                disabled={locked}
+              />
+            </AppPanel>
+
+            <AppPanel
+              panel="download"
+              mode={mode}
+              active={active === 'download'}
+              headingId="sb-step-3"
+              tabId="sb-tab-download"
+              scroll="panel"
+            >
+              <StepTitle id="sb-step-3" step={3} title="Download" />
+              <ExportPanel
+                storyboard={storyboard}
+                ratio={ratio}
+                videoSupport={videoSupport}
+                format={exportFormat}
+                onFormatChange={setExportFormat}
+                subtitleFormat={subtitleFormat}
+                onSubtitleFormatChange={setSubtitleFormat}
+                renderStatus={renderStatus}
+                dispatchRender={dispatchRender}
+                onRenderStart={pause}
+                measure={measure}
+              />
+            </AppPanel>
+          </div>
+
+          <AppPanel
+            panel="scenes"
+            mode={mode}
+            active={active === 'scenes'}
+            headingId="sb-scenes"
+            tabId="sb-tab-scenes"
+            scroll="inner"
+          >
+            <div className="sb-step sb-step--scenes">
+              <h2 className="sb-step__title" id="sb-scenes" tabIndex={-1}>
+                All scenes
+              </h2>
+              <SceneTotal count={total} />
+              <span className="sb-step__aside">Click to preview</span>
+            </div>
+            <StoryboardList
               storyboard={storyboard}
-              ratio={ratio}
-              videoSupport={videoSupport}
-              format={exportFormat}
-              onFormatChange={setExportFormat}
-              subtitleFormat={subtitleFormat}
-              onSubtitleFormatChange={setSubtitleFormat}
-              renderStatus={renderStatus}
-              dispatchRender={dispatchRender}
-              onRenderStart={pause}
-              measure={measure}
+              currentIndex={state.index}
+              onSelect={select}
+              editor={editor}
+              showTotal={false}
+              onEditingChange={setEditing}
+              onEditorReveal={revealInScrollRegion}
             />
-          </section>
+          </AppPanel>
         </div>
 
-        <section className="sb-card sb-card--wide" aria-labelledby="sb-scenes">
-          <div className="sb-step">
-            <h2 className="sb-step__title" id="sb-scenes">
-              All scenes
-            </h2>
-            <span className="sb-step__aside">Click a scene to jump to it</span>
-          </div>
-          <StoryboardList
-            storyboard={storyboard}
-            currentIndex={state.index}
-            onSelect={select}
-            editor={editor}
-            onEditingChange={setEditing}
+        {mode === 'compact' && (
+          <TabBar
+            active={active}
+            onActivate={(panel) => dispatchPanel({ type: 'tab-activated', panel })}
+            badge={badge}
           />
-        </section>
-      </main>
+        )}
+      </div>
 
-      <footer className="sb-footer">Made with Kiro for Kiroween 2026 · MIT licensed</footer>
-
-      <NoticeArea>
+      <NoticeArea ref={noticeRef}>
         <UpdateToast view={pwaUi.update} onReload={pwaUi.reload} onLater={pwaUi.later} />
         {pwaUi.offlineReady && (
           <div className="sb-notice sb-notice--info sb-notice--offline">
@@ -353,7 +528,7 @@ function SceneBeat({ pwa: pwaProp }: { pwa?: PwaDeps }) {
         }}
         onKeep={() => setPendingReplace(null)}
       />
-    </div>
+    </>
   );
 }
 
@@ -363,7 +538,7 @@ function StepTitle({ id, step, title, aside }: { id: string; step: number; title
       <span className="sb-step__number" aria-hidden="true">
         {step}
       </span>
-      <h2 className="sb-step__title" id={id}>
+      <h2 className="sb-step__title" id={id} tabIndex={-1}>
         <span className="sb-visually-hidden">Step {step}: </span>
         {title}
       </h2>
@@ -407,12 +582,14 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBo
 export interface AppProps {
   /** Browser integration (service worker, install, storage, launch). Defaults to `defaultPwaDeps()`. */
   pwa?: PwaDeps;
+  /** Viewport, root scroll, and animation frames for the layout. Defaults to `defaultLayoutDeps()`. */
+  layout?: LayoutDeps;
 }
 
-export function App({ pwa }: AppProps = {}) {
+export function App({ pwa, layout }: AppProps = {}) {
   return (
     <AppErrorBoundary>
-      <SceneBeat pwa={pwa} />
+      <SceneBeat pwa={pwa} layout={layout} />
     </AppErrorBoundary>
   );
 }

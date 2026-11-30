@@ -172,3 +172,33 @@ describe('App install UI', () => {
     expect(screen.queryByText(IOS_INSTALL_TEXT)).toBeNull();
   });
 });
+
+// scenebeat-app-layout Requirements 2.4, 2.6: Install_UI placement relative to the App_Bar.
+describe('App install UI placement', () => {
+  it('renders the Install button inside the App_Bar when install is available', () => {
+    const env = fakeInstallEnv();
+    const { container } = render(<App pwa={deps(env)} />);
+    act(() => env.dispatch('beforeinstallprompt', fakePromptEvent('accepted')));
+
+    const appBar = container.querySelector('.sb-app > header.sb-appbar');
+    expect(appBar).not.toBeNull();
+    expect(appBar!.contains(installButton())).toBe(true);
+    expect(container.querySelector('.sb-ios-row')).toBeNull();
+  });
+
+  it('renders iOS instructions in the row directly below the App_Bar', () => {
+    const env = fakeInstallEnv({ userAgent: IPHONE_SAFARI_UA, platform: 'iPhone' });
+    const { container } = render(<App pwa={deps(env)} />);
+
+    const appBar = container.querySelector('.sb-app > header.sb-appbar');
+    const row = container.querySelector('.sb-app > .sb-ios-row');
+    expect(appBar).not.toBeNull();
+    expect(row).not.toBeNull();
+    expect(appBar!.nextElementSibling).toBe(row);
+
+    const text = screen.getByText(IOS_INSTALL_TEXT);
+    expect(row!.contains(text)).toBe(true);
+    expect(row!.contains(screen.getByRole('button', { name: 'Dismiss install' }))).toBe(true);
+    expect(appBar!.contains(text)).toBe(false);
+  });
+});

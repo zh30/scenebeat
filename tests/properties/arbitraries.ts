@@ -4,6 +4,17 @@ import fc from 'fast-check';
 import { ASPECT_RATIOS, type AspectRatioId } from '../../src/core/aspectRatio';
 import { buildStoryboard } from '../../src/core/buildStoryboard';
 import type { InstallEvent } from '../../src/core/installPrompt';
+import type { LayoutMode, ViewportSize } from '../../src/core/layoutMode';
+import { PANELS, type PanelEvent, type PanelId, type PanelState } from '../../src/core/panelState';
+import type { RegionBox, TargetBox } from '../../src/core/reveal';
+import {
+  listControls,
+  type ListControlsInput,
+  type RowControlId,
+  type RowControls,
+} from '../../src/core/rowControls';
+import type { RegionSize } from '../../src/core/stageFit';
+import type { ViewportFitInput } from '../../src/core/viewportFit';
 import type { ExportFormat, SavedWork, SubtitleFormat } from '../../src/core/savedWork';
 import { normalizeEditedText, occurrenceRanks, overrideKey } from '../../src/core/overrides';
 import {
@@ -565,3 +576,213 @@ export const installEventsArb: fc.Arbitrary<InstallScenario> = fc.record({
   initial: fc.record({ standalone: fc.boolean(), iosSafari: fc.boolean(), dismissed: fc.boolean() }),
   events: fc.array(installEventArb, { maxLength: 20 }),
 });
+
+// ---------------------------------------------------------------------------
+// App layout (scenebeat-app-layout, P66 and later)
+// ---------------------------------------------------------------------------
+
+/** Layout_Viewport dimensions at and around every breakpoint (0, 559/560, 767/768, 1279/1280). */
+const viewportDimensionArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 3, arbitrary: fc.constantFrom(0, 559, 560, 767, 768, 1279, 1280) },
+  { weight: 3, arbitrary: fc.integer({ min: 320, max: 3840 }) },
+  { weight: 1, arbitrary: fc.double({ min: 0, max: 4000, noNaN: true }) },
+);
+
+/** Non-negative finite Layout_Viewport sizes, biased to the breakpoints. */
+export const viewportSizeArb: fc.Arbitrary<ViewportSize> = fc.record({
+  width: viewportDimensionArb,
+  height: viewportDimensionArb,
+});
+
+const anyViewportDimensionArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 4, arbitrary: viewportDimensionArb },
+  { weight: 1, arbitrary: fc.constantFrom(Number.NaN, Infinity, -Infinity, -1, -0) },
+  { weight: 1, arbitrary: fc.double({ max: -Number.MIN_VALUE, noNaN: true }) },
+);
+
+/** Any Layout_Viewport size, including NaN, negative values, and ±Infinity. */
+export const anyViewportSizeArb: fc.Arbitrary<ViewportSize> = fc.record({
+  width: anyViewportDimensionArb,
+  height: anyViewportDimensionArb,
+});
+
+/** Stage_Region sizes from 1 to 4000 px, with heights biased near Min_Stage_Height (120). */
+export const regionSizeArb: fc.Arbitrary<RegionSize> = fc.record({
+  width: fc.oneof(
+    fc.integer({ min: 1, max: 4000 }),
+    fc.double({ min: 1, max: 4000, noNaN: true }),
+  ),
+  height: fc.oneof(
+    { weight: 2, arbitrary: fc.integer({ min: 1, max: 4000 }) },
+    { weight: 1, arbitrary: fc.double({ min: 1, max: 4000, noNaN: true }) },
+    { weight: 2, arbitrary: fc.double({ min: 60, max: 240, noNaN: true }) },
+    { weight: 1, arbitrary: fc.constantFrom(119, 120, 121) },
+  ),
+});
+
+/** One of the four Aspect_Ratio ids. */
+export const aspectRatioIdArb: fc.Arbitrary<AspectRatioId> = fc.constantFrom(...ASPECT_RATIO_IDS);
+
+const LAYOUT_MODES: readonly LayoutMode[] = ['wide', 'medium', 'compact'];
+export const layoutModeArb: fc.Arbitrary<LayoutMode> = fc.constantFrom(...LAYOUT_MODES);
+export const panelIdArb: fc.Arbitrary<PanelId> = fc.constantFrom(...PANELS);
+
+/** Every Panel_State event kind, with every PanelId, launch intent, and Layout_Mode. */
+export const panelEventArb: fc.Arbitrary<PanelEvent> = fc.oneof(
+  panelIdArb.map((panel) => ({ type: 'tab-activated' as const, panel })),
+  fc
+    .constantFrom('new-transcript' as const, 'load-sample' as const, 'share' as const)
+    .map((intent) => ({ type: 'launch-applied' as const, intent })),
+  fc.constant({ type: 'scene-selected' as const }),
+  panelIdArb.map((panel) => ({ type: 'focus-entered' as const, panel })),
+  fc.constant({ type: 'render-progress' as const }),
+  fc.constant({ type: 'render-ended' as const }),
+  fc
+    .record({ mode: layoutModeArb, focusedPanel: fc.option(panelIdArb, { nil: null }) })
+    .map(({ mode, focusedPanel }) => ({ type: 'layout-changed' as const, mode, focusedPanel })),
+);
+
+/** Up to 40 Panel_State events. */
+export const panelEventsArb: fc.Arbitrary<PanelEvent[]> = fc.array(panelEventArb, { maxLength: 40 });
+
+/**
+ * Any reachable Panel_State. `panelReducer` clears `newResult` whenever Download
+ * is visible, so `newResult` is true only when `mode === 'compact'` and
+ * `active !== 'download'`.
+ */
+export const panelStateArb: fc.Arbitrary<PanelState> = fc
+  .record({
+    mode: layoutModeArb,
+    active: panelIdArb,
+    newResult: fc.boolean(),
+  })
+  .map((state) => ({
+    ...state,
+    newResult: state.newResult && state.mode === 'compact' && state.active !== 'download',
+  }));
+
+/** Transcripts plus empty and whitespace-only strings. */
+export const transcriptLikeArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 3, arbitrary: transcript },
+  { weight: 1, arbitrary: fc.constant('') },
+  {
+    weight: 1,
+    arbitrary: fc
+      .array(fc.constantFrom(' ', '\t', '\n', '\r\n', '\u3000', '\u00a0'), { minLength: 1, maxLength: 10 })
+      .map((parts) => parts.join('')),
+  },
+);
+
+export interface ScrollGeometry {
+  region: RegionBox;
+  target: TargetBox;
+}
+
+/**
+ * A consistent Scroll_Region (height ≥ 1, scrollHeight ≥ height, scrollTop in
+ * [0, scrollHeight − height]) and a target box inside the region's content,
+ * both in viewport coordinates.
+ */
+export const scrollGeometryArb: fc.Arbitrary<ScrollGeometry> = fc
+  .record({
+    top: fc.integer({ min: -2000, max: 2000 }),
+    height: fc.integer({ min: 1, max: 2000 }),
+    extra: fc.integer({ min: 0, max: 6000 }),
+  })
+  .chain(({ top, height, extra }) => {
+    const scrollHeight = height + extra;
+    return fc
+      .record({
+        scrollTop: fc.integer({ min: 0, max: extra }),
+        contentY: fc.integer({ min: 0, max: scrollHeight - 1 }),
+      })
+      .chain(({ scrollTop, contentY }) =>
+        fc.integer({ min: 1, max: scrollHeight - contentY }).map((targetHeight) => ({
+          region: { top, height, scrollTop, scrollHeight },
+          target: { top: top + contentY - scrollTop, height: targetHeight },
+        })),
+      );
+  });
+
+/** `window.visualViewport`: null, or height, offsetTop, and scale in 0.5 to 5. */
+export const visualViewportArb: fc.Arbitrary<ViewportFitInput['visual']> = fc.option(
+  fc.record({
+    height: fc.oneof(
+      fc.integer({ min: 0, max: 4000 }),
+      fc.double({ min: 0, max: 4000, noNaN: true }),
+    ),
+    offsetTop: fc.oneof(
+      fc.integer({ min: -500, max: 2000 }),
+      fc.double({ min: -500, max: 2000, noNaN: true }),
+    ),
+    scale: fc.oneof(
+      fc.constant(1),
+      fc.double({ min: 0.5, max: 5, noNaN: true }),
+    ),
+  }),
+  { nil: null },
+);
+
+// ---------------------------------------------------------------------------
+// scenebeat-scene-list (P73 to P75). P74 reuses storyboardWithOverrides,
+// liveKeyPairs, and sceneTemplate above.
+// ---------------------------------------------------------------------------
+
+/**
+ * Open-editor index for a list of `count` rows: null, in range, or out of range
+ * (negative, at or past the end, or not an integer).
+ */
+const editingIndexArb = (count: number): fc.Arbitrary<number | null> => {
+  const options: fc.Arbitrary<number | null>[] = [
+    fc.constant(null),
+    fc.integer({ min: -5, max: -1 }),
+    fc.integer({ min: count, max: count + 5 }),
+    fc.double({ min: -2, max: count + 2, noNaN: true }).filter((n) => !Number.isInteger(n)),
+  ];
+  if (count > 0) options.push(fc.integer({ min: 0, max: count - 1 }));
+  return fc.oneof(...options);
+};
+
+/** `listControls` input built from a scene count in `[minCount, 40]`. */
+const listControlsInputFrom = (minCount: number): fc.Arbitrary<ListControlsInput> =>
+  fc.integer({ min: minCount, max: 40 }).chain((sceneCount) =>
+    fc.record({
+      sceneCount: fc.constant(sceneCount),
+      currentIndex: fc.integer({ min: -2, max: sceneCount + 2 }),
+      edited: fc.array(fc.boolean(), {
+        minLength: Math.max(0, sceneCount - 2),
+        maxLength: sceneCount + 2,
+      }),
+      editingIndex: editingIndexArb(sceneCount),
+      rendering: fc.boolean(),
+    }),
+  );
+
+/**
+ * Scene count 0 to 40; Current_Scene position −2 to count + 2; edited flags of
+ * length max(0, count − 2) to count + 2; editing index null, in range, or out
+ * of range; rendering flag.
+ */
+export const listControlsInputArb: fc.Arbitrary<ListControlsInput> = listControlsInputFrom(0);
+
+const ROW_CONTROL_IDS: readonly RowControlId[] = ['select', 'chip', 'edit', 'reset', 'editor'];
+
+/** The five `data-row-control` ids of a Scene_Row. */
+export const rowControlIdArb: fc.Arbitrary<RowControlId> = fc.constantFrom(...ROW_CONTROL_IDS);
+
+/**
+ * One row of `listControls(input)` for an input with at least one scene. The
+ * pick favours the Current_Scene's row and the open-editor row (when they exist)
+ * so rows with Row_Actions or an open editor show up often.
+ */
+export const reachableRowControlsArb: fc.Arbitrary<RowControls> = listControlsInputFrom(1).chain(
+  (input) => {
+    const rows = listControls(input);
+    const picks: fc.Arbitrary<number>[] = [fc.integer({ min: 0, max: rows.length - 1 })];
+    const current = rows.findIndex((r) => r.current);
+    const open = rows.findIndex((r) => r.editorOpen);
+    if (current >= 0) picks.push(fc.constant(current));
+    if (open >= 0) picks.push(fc.constant(open));
+    return fc.oneof(...picks).map((i) => rows[i]);
+  },
+);

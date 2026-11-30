@@ -11,6 +11,7 @@ inclusion: always
 - Vitest (jsdom environment, globals enabled, setup file `tests/setup.ts`), fast-check for property tests, React Testing Library
 - `tsx` runs TypeScript scripts in Node (`scripts/`)
 - Player transitions are plain CSS (`src/styles/app.css`); no animation library
+- Single-screen layout: plain CSS (`src/styles/app.css`) plus pure sizing logic in `src/core/`; the root `font-size` is `100%` (follows the browser setting), so `rem` sizes scale with it
 - Video export uses browser APIs only: a 2D canvas, `canvas.captureStream(30)`, and `MediaRecorder` (H.264 MP4 preferred, WebM fallback, no audio)
 
 ## Package scripts (pnpm)
@@ -29,10 +30,12 @@ inclusion: always
 ## Rules
 
 - Use pnpm (version pinned in `packageManager`); do not add `package-lock.json` or `yarn.lock`.
-- Core logic is pure TypeScript in `src/core/` (including `savedWork`, `launchParams`, `installPrompt`, `updateGate`): deterministic, no I/O, no React, no DOM. React components hold only UI state and call the core.
+- Core logic is pure TypeScript in `src/core/` (including `savedWork`, `launchParams`, `installPrompt`, `updateGate`, `layoutMode`, `stageFit`, `panelState`, `viewportFit`, `reveal`, `rowControls`): deterministic, no I/O, no React, no DOM. React components hold only UI state and call the core.
 - Text layout (`sceneLayout.ts`) takes a measure function as a parameter; the Player and the video renderer share the same measurer so line breaks match.
 - `src/video/` is the only place that touches canvas, `MediaRecorder`, `requestAnimationFrame`, fonts, or document visibility for rendering, and it receives each of them as an injected dependency (`RenderDeps`, `FrameContext`, `FrameClock`, `Recorder`, `VideoEnv`) so tests can pass fakes.
 - `src/pwa/` holds the PWA browser layer. Service worker registration, `beforeinstallprompt`/`appinstalled`, `matchMedia`, `localStorage`, `launchQueue`, `history`, page visibility, and timers all arrive through `PwaDeps` (`App`'s optional `pwa` prop; default `defaultPwaDeps()`: no service worker, no install env, in-memory storage). `src/pwa/browserDeps.ts` builds the real deps and imports `virtual:pwa-register`; only `src/main.tsx` imports it, never a test.
+- `src/layout/` holds the layout browser layer. Window size, `visualViewport`, the root scroll position, and `requestAnimationFrame` for layout all arrive through `LayoutDeps` (`App`'s optional `layout` prop; default `defaultLayoutDeps()`: a fixed 1024x768 viewport, which selects the medium layout, no `visualViewport`, no events, `setTimeout(0)` frames). `src/layout/browserDeps.ts` is the only module that touches those APIs for layout; only `src/main.tsx` imports it, never a test.
+- The Layout_Selector (`src/core/layoutMode.ts`) is the single source of the layout breakpoints: `compact` below 768 CSS px wide or below 560 px tall, `medium` from 768 to 1279, `wide` from 1280. CSS and components follow its result (a `data-layout` attribute) instead of repeating the numbers in media queries.
 - The service worker registers only in production builds where `serviceWorker` is supported; registration errors are ignored and the app keeps working online.
 - Saved work lives in one `localStorage` key, `scenebeat:work:v1` (written 500 ms after the last change, flushed on hide); flags use `scenebeat:offline-ready-shown:v1` and `scenebeat:install-dismissed:v1`. Storage errors never break the app.
 - Manifest, icon, and share-target URLs stay relative (`./…`); `pnpm check:pwa` rejects root-absolute URLs.
@@ -45,12 +48,13 @@ inclusion: always
 
 ## Testing
 
-- Property tests: fast-check, at least 100 runs (`{ numRuns: 100 }`), one property per file in `tests/properties/pNN-<name>.property.test.ts`. Each file carries a comment `Feature: <spec>, Property N: <text>` and `**Validates: Requirements X.Y**`. Numbering is global and continues across specs: P01 to P24 are `scenebeat-mvp`, P25 to P51 are `scenebeat-edit-export`, P52 to P65 are `scenebeat-pwa`; a new spec starts at the next free number (P66). Property numbers match that spec's design document.
+- Property tests: fast-check, at least 100 runs (`{ numRuns: 100 }`), one property per file in `tests/properties/pNN-<name>.property.test.ts`. Each file carries a comment `Feature: <spec>, Property N: <text>` and `**Validates: Requirements X.Y**`. Numbering is global and continues across specs: P01 to P24 are `scenebeat-mvp`, P25 to P51 are `scenebeat-edit-export`, P52 to P65 are `scenebeat-pwa`, P66 to P72 are `scenebeat-app-layout`, P73 to P75 are `scenebeat-scene-list`; a new spec starts at the next free number (P76). Property numbers match that spec's design document.
 - Shared generators live in `tests/properties/arbitraries.ts`.
 - Unit, component, CLI, and smoke tests: `tests/*.test.ts(x)`.
 - jsdom has no 2D canvas or `MediaRecorder`. `tests/setup.ts` makes `getContext` return `null`, so the app uses `fallbackMeasure` and reports video as unsupported unless a test installs fakes. It also clears `localStorage` after each test.
 - PWA tests pass fake `PwaDeps` (fake `registerSW`, `InstallEnv`, storage, `Timers`, `LaunchEnv`) instead of touching real browser APIs.
-- Test real behavior; avoid mocks except for browser APIs (`URL.createObjectURL`, `matchMedia`, timers, canvas context, `MediaRecorder`, `captureStream`, frame clock, service worker registration, install prompt, storage, launch queue).
+- App and layout tests pass fake `LayoutDeps` (fake `ViewportEnv` size, `visualViewport`, root scroll, and `FrameScheduler`) to pick a layout; without the prop, `defaultLayoutDeps()` gives a fixed 1024x768 medium viewport. jsdom has no `ResizeObserver`, so components fall back to CSS sizing unless a test installs a fake.
+- Test real behavior; avoid mocks except for browser APIs (`URL.createObjectURL`, `matchMedia`, timers, canvas context, `MediaRecorder`, `captureStream`, frame clock, service worker registration, install prompt, storage, launch queue, `ResizeObserver`, `visualViewport`).
 
 ## Deployment
 

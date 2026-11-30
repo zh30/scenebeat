@@ -4,6 +4,7 @@ import { App, REGENERATE_DEBOUNCE_MS } from '../src/components/App';
 import { DEFAULT_ASPECT_RATIO } from '../src/core/aspectRatio';
 import { SAVED_WORK_KEY, serializeWork } from '../src/core/savedWork';
 import { SAMPLE_TRANSCRIPT } from '../src/data/sampleTranscript';
+import { defaultLayoutDeps, type LayoutDeps } from '../src/layout/deps';
 import { defaultPwaDeps, type PwaDeps } from '../src/pwa/deps';
 import type { LaunchParamsLike } from '../src/pwa/launch';
 import { createMemoryStorage } from '../src/pwa/storage';
@@ -239,5 +240,81 @@ describe('App defers launch intents during a render (Req 16.4)', () => {
     fireEvent.click(dialogButton('Replace'));
     expect(textarea().value).toBe('Latest.');
     expect(f.replaceSearch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('App launch intents in the Compact_Layout (Req 5.8, 5.9, 9.5)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** A phone-sized viewport (390x844) selects the Compact_Layout. */
+  function compactLayout(): LayoutDeps {
+    const base = defaultLayoutDeps();
+    return { ...base, viewport: { ...base.viewport, layoutSize: () => ({ width: 390, height: 844 }) } };
+  }
+
+  const selectedTab = () => screen.getByRole('tab', { selected: true });
+  const panel = (id: string) => document.querySelector(`[data-panel="${id}"]`) as HTMLElement;
+  // The "Transcript" tab shares the textarea's accessible name, so query the textarea directly.
+  const input = () => panel('transcript').querySelector('textarea') as HTMLTextAreaElement;
+  const expectActive = (id: string, label: string) => {
+    expect(selectedTab().textContent).toContain(label);
+    expect(panel(id).hasAttribute('inert')).toBe(false);
+    for (const other of ['transcript', 'preview', 'scenes', 'download'].filter((p) => p !== id)) {
+      expect(panel(other).hasAttribute('inert')).toBe(true);
+      expect(panel(other).getAttribute('aria-hidden')).toBe('true');
+    }
+  };
+
+  it('?action=new activates Transcript and focuses the textarea', () => {
+    const f = fakeDeps({ initialSearch: '?action=new', storedTranscript: 'My own words.' });
+    render(<App pwa={f.deps} layout={compactLayout()} />);
+    // Non-empty transcript starts on Preview; Replace switches to Transcript.
+    expectActive('preview', 'Preview');
+    fireEvent.click(dialogButton('Replace'));
+    expectActive('transcript', 'Transcript');
+    expect(input().value).toBe('');
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('?action=sample activates Preview', () => {
+    const f = fakeDeps({ initialSearch: '?action=sample', storedTranscript: '' });
+    render(<App pwa={f.deps} layout={compactLayout()} />);
+    expect(dialogTitle()).toBeNull();
+    expect(input().value).toBe(SAMPLE_TRANSCRIPT);
+    expectActive('preview', 'Preview');
+  });
+
+  it('a share activates Preview', () => {
+    const f = fakeDeps({ initialSearch: '?text=Shared%20line.', storedTranscript: '' });
+    render(<App pwa={f.deps} layout={compactLayout()} />);
+    expect(input().value).toBe('Shared line.');
+    expectActive('preview', 'Preview');
+  });
+
+  it('after Replace with focus in the Scenes_Panel, focus lands on the Preview step heading', () => {
+    // jsdom does not enforce `inert`: browsers ignore focus() on an element inside an inert
+    // (and here also `visibility: hidden`) Panel, so the dialog's focus restore is a no-op.
+    const realFocus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, opts?: FocusOptions) {
+      if (this.closest('[inert]') === null) realFocus.call(this, opts);
+    });
+    const f = fakeDeps({ launchQueue: true });
+    render(<App pwa={f.deps} layout={compactLayout()} />);
+    f.deliver(`${ORIGIN}`); // first delivery, no params
+    fireEvent.click(screen.getByRole('tab', { name: /scenes/i }));
+    expectActive('scenes', 'Scenes');
+    const scenesHeading = document.getElementById('sb-scenes') as HTMLElement;
+    act(() => scenesHeading.focus());
+    expect(document.activeElement).toBe(scenesHeading);
+
+    f.deliver(`${ORIGIN}?text=Shared%20line.`);
+    expect(dialogTitle()).not.toBeNull();
+    fireEvent.click(dialogButton('Replace'));
+    expect(dialogTitle()).toBeNull();
+    expect(input().value).toBe('Shared line.');
+    expectActive('preview', 'Preview');
+    expect(document.activeElement).toBe(document.getElementById('sb-step-2'));
   });
 });
