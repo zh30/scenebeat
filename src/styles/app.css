@@ -285,11 +285,13 @@ input[type='text'],
 }
 
 .sb-app[data-layout='wide'] .sb-panels {
-  /* Panel content box = border box - 42px. 470px keeps the Ratio_Options in one row (26rem)
-     and a 16:9 stage 240px tall at 1280; 362px gives the Scenes_Panel 320px of content.
-     1 : 1.4 : 1.2 puts the Scene_List_Width at about 401px at 1440x900 and 454px at 1600px
-     (Req 4.7 to 4.9). */
-  grid-template-columns: minmax(320px, 1fr) minmax(470px, 1.4fr) minmax(362px, 1.2fr);
+  /* Full width, no 1600px cap (Req 2.3). Panel content box = border box - 42px. 470px keeps
+     the Ratio_Options in one row (26rem) and a 16:9 stage 240px tall at 1280. The side tracks
+     grow in equal shares to 360px and 434px (reached at a 1352px viewport) before the centre
+     column (Preview over Download) takes the rest. Scene_List_Width = Scenes - 50 = 332px at
+     1280 and 384px from 1352 (Req 4.7 to 4.9). */
+  grid-template-columns: minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px);
+  max-width: none;
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'transcript centre scenes';
 }
@@ -1101,6 +1103,11 @@ input[type='text'],
 .sb-export-panel {
   display: grid;
   gap: 16px;
+}
+
+/* Wide centre column: cap the Download content, start-aligned, so the three format cards stay one row (Req 4.10). */
+.sb-app[data-layout='wide'] .sb-export-panel {
+  max-width: 45rem;
 }
 
 /* Format choice: three large radio cards. */
