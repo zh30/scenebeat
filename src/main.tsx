@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './components/App';
 import { createBrowserLayoutDeps } from './layout/browserDeps';
 import { createBrowserPwaDeps } from './pwa/browserDeps';
+import { createBrowserStageDeps } from './video/stageDeps';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -12,9 +13,10 @@ if (!rootElement) {
 // Created once at module load so StrictMode re-renders reuse the same deps object.
 const pwaDeps = createBrowserPwaDeps();
 const layoutDeps = createBrowserLayoutDeps();
+const stageDeps = createBrowserStageDeps();
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App pwa={pwaDeps} layout={layoutDeps} />
+    <App pwa={pwaDeps} layout={layoutDeps} stage={stageDeps} />
   </StrictMode>,
 );

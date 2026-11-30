@@ -4,10 +4,13 @@
  * recording fake instead, because jsdom has no 2D context.
  */
 
-/** The subset of CanvasRenderingContext2D the frame painter uses. */
+/** The subset of CanvasRenderingContext2D the Scene_Painter uses. */
 export interface FrameContext {
   canvas: { width: number; height: number };
-  fillStyle: string | CanvasGradient;
+  fillStyle: string | CanvasGradient | CanvasPattern;
+  strokeStyle: string | CanvasGradient | CanvasPattern;
+  lineWidth: number;
+  lineCap: CanvasLineCap;
   globalAlpha: number;
   font: string;
   textBaseline: CanvasTextBaseline;
@@ -26,6 +29,8 @@ export interface FrameContext {
   arcTo(x1: number, y1: number, x2: number, y2: number, r: number): void;
   closePath(): void;
   fill(): void;
+  stroke(): void;
+  createPattern(image: CanvasImageSource, repetition: string | null): CanvasPattern | null;
   createLinearGradient(x0: number, y0: number, x1: number, y1: number): CanvasGradient;
   createRadialGradient(
     x0: number,

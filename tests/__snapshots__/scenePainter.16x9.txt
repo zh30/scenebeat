@@ -1,0 +1,6150 @@
+## big-number currency | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number currency | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,429.07)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText($,479.02,494.99)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,606.07,494.99)
+fillText(.,727.07,494.99)
+fillText(4,848.07,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( million,908.57,494.99)
+restore()
+globalAlpha=0.99
+fillStyle=#ffb547
+beginPath()
+moveTo(482.02,569.79)
+lineTo(1429.5,569.79)
+arcTo(1432.5,569.79,1432.5,572.79,3)
+lineTo(1432.5,572.79)
+arcTo(1432.5,575.79,1429.5,575.79,3)
+lineTo(482.02,575.79)
+arcTo(479.02,575.79,479.02,572.79,3)
+lineTo(479.02,572.79)
+arcTo(479.02,569.79,482.02,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,671.33)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.99
+fillStyle=#a8a196
+fillText(We raised ,681.7,690.79)
+fillStyle=#ffb547
+fillText($3.5 million,923.7,690.79)
+fillStyle=#a8a196
+fillText(.,1214.1,690.79)
+restore()
+globalAlpha=1
+
+## big-number currency | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText($,479.02,494.99)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,606.07,494.99)
+fillText(.,727.07,494.99)
+fillText(5,848.07,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( million,908.57,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(482.02,569.79)
+lineTo(1437.98,569.79)
+arcTo(1440.98,569.79,1440.98,572.79,3)
+lineTo(1440.98,572.79)
+arcTo(1440.98,575.79,1437.98,575.79,3)
+lineTo(482.02,575.79)
+arcTo(479.02,575.79,479.02,572.79,3)
+lineTo(479.02,572.79)
+arcTo(479.02,569.79,482.02,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(We raised ,681.7,690.79)
+fillStyle=#ffb547
+fillText($3.5 million,923.7,690.79)
+fillStyle=#a8a196
+fillText(.,1214.1,690.79)
+globalAlpha=1
+
+## big-number currency | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,425.09)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText($,479.02,494.99)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,606.07,494.99)
+fillText(.,727.07,494.99)
+fillText(5,848.07,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( million,908.57,494.99)
+restore()
+save()
+translate(960,568.89)
+scale(1,1)
+translate(-960,-572.79)
+globalAlpha=0.68
+fillStyle=#ffb547
+beginPath()
+moveTo(482.02,569.79)
+lineTo(1437.98,569.79)
+arcTo(1440.98,569.79,1440.98,572.79,3)
+lineTo(1440.98,572.79)
+arcTo(1440.98,575.79,1437.98,575.79,3)
+lineTo(482.02,575.79)
+arcTo(479.02,575.79,479.02,572.79,3)
+lineTo(479.02,572.79)
+arcTo(479.02,569.79,482.02,569.79,3)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(We raised ,681.7,690.79)
+fillStyle=#ffb547
+fillText($3.5 million,923.7,690.79)
+fillStyle=#a8a196
+fillText(.,1214.1,690.79)
+restore()
+globalAlpha=1
+
+## big-number currency | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText($,479.02,494.99)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,606.07,494.99)
+fillText(.,727.07,494.99)
+fillText(5,848.07,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( million,908.57,494.99)
+globalAlpha=0.5
+fillStyle=#ffb547
+beginPath()
+moveTo(482.02,569.79)
+lineTo(1437.98,569.79)
+arcTo(1440.98,569.79,1440.98,572.79,3)
+lineTo(1440.98,572.79)
+arcTo(1440.98,575.79,1437.98,575.79,3)
+lineTo(482.02,575.79)
+arcTo(479.02,575.79,479.02,572.79,3)
+lineTo(479.02,572.79)
+arcTo(479.02,569.79,482.02,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(We raised ,681.7,690.79)
+fillStyle=#ffb547
+fillText($3.5 million,923.7,690.79)
+fillStyle=#a8a196
+fillText(.,1214.1,690.79)
+globalAlpha=1
+
+## big-number currency | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText($,479.02,494.99)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,606.07,494.99)
+fillText(.,727.07,494.99)
+fillText(5,848.07,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( million,908.57,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(482.02,569.79)
+lineTo(1437.98,569.79)
+arcTo(1440.98,569.79,1440.98,572.79,3)
+lineTo(1440.98,572.79)
+arcTo(1440.98,575.79,1437.98,575.79,3)
+lineTo(482.02,575.79)
+arcTo(479.02,575.79,479.02,572.79,3)
+lineTo(479.02,572.79)
+arcTo(479.02,569.79,482.02,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(We raised ,681.7,690.79)
+fillStyle=#ffb547
+fillText($3.5 million,923.7,690.79)
+fillStyle=#a8a196
+fillText(.,1214.1,690.79)
+globalAlpha=1
+
+## big-number percent | full | t=0 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number percent | full | t=500 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,429.01)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=1
+fillStyle=#ffb547
+textAlign=center
+fillText(1,866.22,494.99)
+fillText(9,987.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1047.72,494.99)
+restore()
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(810.72,569.79)
+lineTo(1109.28,569.79)
+arcTo(1114.28,569.79,1114.28,574.79,5)
+lineTo(1114.28,574.79)
+arcTo(1114.28,579.79,1109.28,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(810.72,569.79)
+lineTo(861.46,569.79)
+arcTo(866.46,569.79,866.46,574.79,5)
+lineTo(866.46,574.79)
+arcTo(866.46,579.79,861.46,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,671.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Costs fell ,597,690.79)
+fillStyle=#ffb547
+fillText(20%,863.2,690.79)
+fillStyle=#a8a196
+fillText( and rose again.,935.8,690.79)
+restore()
+globalAlpha=1
+
+## big-number percent | full | t=1000 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(2,866.22,494.99)
+fillText(0,987.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1047.72,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(810.72,569.79)
+lineTo(1109.28,569.79)
+arcTo(1114.28,569.79,1114.28,574.79,5)
+lineTo(1114.28,574.79)
+arcTo(1114.28,579.79,1109.28,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(810.72,569.79)
+lineTo(862.44,569.79)
+arcTo(867.44,569.79,867.44,574.79,5)
+lineTo(867.44,574.79)
+arcTo(867.44,579.79,862.44,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Costs fell ,597,690.79)
+fillStyle=#ffb547
+fillText(20%,863.2,690.79)
+fillStyle=#a8a196
+fillText( and rose again.,935.8,690.79)
+globalAlpha=1
+
+## big-number percent | full | t=2380 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.84,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,425.09)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(2,866.22,494.99)
+fillText(0,987.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1047.72,494.99)
+restore()
+save()
+translate(960,570.89)
+scale(1,1)
+translate(-960,-574.79)
+globalAlpha=0.68
+fillStyle=#736b60
+beginPath()
+moveTo(810.72,569.79)
+lineTo(1109.28,569.79)
+arcTo(1114.28,569.79,1114.28,574.79,5)
+lineTo(1114.28,574.79)
+arcTo(1114.28,579.79,1109.28,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(810.72,569.79)
+lineTo(862.44,569.79)
+arcTo(867.44,569.79,867.44,574.79,5)
+lineTo(867.44,574.79)
+arcTo(867.44,579.79,862.44,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(Costs fell ,597,690.79)
+fillStyle=#ffb547
+fillText(20%,863.2,690.79)
+fillStyle=#a8a196
+fillText( and rose again.,935.8,690.79)
+restore()
+globalAlpha=1
+
+## big-number percent | reduced | t=100 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(2,866.22,494.99)
+fillText(0,987.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1047.72,494.99)
+globalAlpha=0.5
+fillStyle=#736b60
+beginPath()
+moveTo(810.72,569.79)
+lineTo(1109.28,569.79)
+arcTo(1114.28,569.79,1114.28,574.79,5)
+lineTo(1114.28,574.79)
+arcTo(1114.28,579.79,1109.28,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(810.72,569.79)
+lineTo(862.44,569.79)
+arcTo(867.44,569.79,867.44,574.79,5)
+lineTo(867.44,574.79)
+arcTo(867.44,579.79,862.44,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(Costs fell ,597,690.79)
+fillStyle=#ffb547
+fillText(20%,863.2,690.79)
+fillStyle=#a8a196
+fillText( and rose again.,935.8,690.79)
+globalAlpha=1
+
+## big-number percent | reduced | t=2380 of 2500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(2,866.22,494.99)
+fillText(0,987.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1047.72,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(810.72,569.79)
+lineTo(1109.28,569.79)
+arcTo(1114.28,569.79,1114.28,574.79,5)
+lineTo(1114.28,574.79)
+arcTo(1114.28,579.79,1109.28,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(810.72,569.79)
+lineTo(862.44,569.79)
+arcTo(867.44,569.79,867.44,574.79,5)
+lineTo(867.44,574.79)
+arcTo(867.44,579.79,862.44,579.79,5)
+lineTo(810.72,579.79)
+arcTo(805.72,579.79,805.72,574.79,5)
+lineTo(805.72,574.79)
+arcTo(805.72,569.79,810.72,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Costs fell ,597,690.79)
+fillStyle=#ffb547
+fillText(20%,863.2,690.79)
+fillStyle=#a8a196
+fillText( and rose again.,935.8,690.79)
+globalAlpha=1
+
+## big-number multiplier | full | t=0 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number multiplier | full | t=400 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.99
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,429.22)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.99
+fillStyle=#ffb547
+textAlign=center
+fillText(4,926.72,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(×,987.22,494.99)
+restore()
+globalAlpha=0.98
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,569.79)
+lineTo(897.8,569.79)
+arcTo(902.8,569.79,902.8,574.79,5)
+lineTo(902.8,574.79)
+arcTo(902.8,579.79,897.8,579.79,5)
+lineTo(871.22,579.79)
+arcTo(866.22,579.79,866.22,574.79,5)
+lineTo(866.22,574.79)
+arcTo(866.22,569.79,871.22,569.79,5)
+closePath()
+fill()
+globalAlpha=0.9
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,591.79)
+lineTo(1029.98,591.79)
+arcTo(1034.98,591.79,1034.98,596.79,5)
+lineTo(1034.98,596.79)
+arcTo(1034.98,601.79,1029.98,601.79,5)
+lineTo(871.22,601.79)
+arcTo(866.22,601.79,866.22,596.79,5)
+lineTo(866.22,596.79)
+arcTo(866.22,591.79,871.22,591.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,675.07)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.83
+fillStyle=#a8a196
+fillText(It is ,766.4,690.79)
+fillStyle=#ffb547
+fillText(5,911.6,690.79)
+fillStyle=#a8a196
+fillText(x faster.,935.8,690.79)
+restore()
+globalAlpha=1
+
+## big-number multiplier | full | t=800 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(5,926.72,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(×,987.22,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,569.79)
+lineTo(898.73,569.79)
+arcTo(903.73,569.79,903.73,574.79,5)
+lineTo(903.73,574.79)
+arcTo(903.73,579.79,898.73,579.79,5)
+lineTo(871.22,579.79)
+arcTo(866.22,579.79,866.22,574.79,5)
+lineTo(866.22,574.79)
+arcTo(866.22,569.79,871.22,569.79,5)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,591.79)
+lineTo(1048.77,591.79)
+arcTo(1053.77,591.79,1053.77,596.79,5)
+lineTo(1053.77,596.79)
+arcTo(1053.77,601.79,1048.77,601.79,5)
+lineTo(871.22,601.79)
+arcTo(866.22,601.79,866.22,596.79,5)
+lineTo(866.22,596.79)
+arcTo(866.22,591.79,871.22,591.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(It is ,766.4,690.79)
+fillStyle=#ffb547
+fillText(5,911.6,690.79)
+fillStyle=#a8a196
+fillText(x faster.,935.8,690.79)
+globalAlpha=1
+
+## big-number multiplier | full | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.14,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,425.09)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(5,926.72,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(×,987.22,494.99)
+restore()
+save()
+translate(960,570.89)
+scale(1,1)
+translate(-960,-574.79)
+globalAlpha=0.68
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,569.79)
+lineTo(898.73,569.79)
+arcTo(903.73,569.79,903.73,574.79,5)
+lineTo(903.73,574.79)
+arcTo(903.73,579.79,898.73,579.79,5)
+lineTo(871.22,579.79)
+arcTo(866.22,579.79,866.22,574.79,5)
+lineTo(866.22,574.79)
+arcTo(866.22,569.79,871.22,569.79,5)
+closePath()
+fill()
+restore()
+save()
+translate(960,592.89)
+scale(1,1)
+translate(-960,-596.79)
+globalAlpha=0.68
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,591.79)
+lineTo(1048.77,591.79)
+arcTo(1053.77,591.79,1053.77,596.79,5)
+lineTo(1053.77,596.79)
+arcTo(1053.77,601.79,1048.77,601.79,5)
+lineTo(871.22,601.79)
+arcTo(866.22,601.79,866.22,596.79,5)
+lineTo(866.22,596.79)
+arcTo(866.22,591.79,871.22,591.79,5)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(It is ,766.4,690.79)
+fillStyle=#ffb547
+fillText(5,911.6,690.79)
+fillStyle=#a8a196
+fillText(x faster.,935.8,690.79)
+restore()
+globalAlpha=1
+
+## big-number multiplier | reduced | t=100 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(5,926.72,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(×,987.22,494.99)
+globalAlpha=0.5
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,569.79)
+lineTo(898.73,569.79)
+arcTo(903.73,569.79,903.73,574.79,5)
+lineTo(903.73,574.79)
+arcTo(903.73,579.79,898.73,579.79,5)
+lineTo(871.22,579.79)
+arcTo(866.22,579.79,866.22,574.79,5)
+lineTo(866.22,574.79)
+arcTo(866.22,569.79,871.22,569.79,5)
+closePath()
+fill()
+globalAlpha=0.5
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,591.79)
+lineTo(1048.77,591.79)
+arcTo(1053.77,591.79,1053.77,596.79,5)
+lineTo(1053.77,596.79)
+arcTo(1053.77,601.79,1048.77,601.79,5)
+lineTo(871.22,601.79)
+arcTo(866.22,601.79,866.22,596.79,5)
+lineTo(866.22,596.79)
+arcTo(866.22,591.79,871.22,591.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(It is ,766.4,690.79)
+fillStyle=#ffb547
+fillText(5,911.6,690.79)
+fillStyle=#a8a196
+fillText(x faster.,935.8,690.79)
+globalAlpha=1
+
+## big-number multiplier | reduced | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(5,926.72,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(×,987.22,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,569.79)
+lineTo(898.73,569.79)
+arcTo(903.73,569.79,903.73,574.79,5)
+lineTo(903.73,574.79)
+arcTo(903.73,579.79,898.73,579.79,5)
+lineTo(871.22,579.79)
+arcTo(866.22,579.79,866.22,574.79,5)
+lineTo(866.22,574.79)
+arcTo(866.22,569.79,871.22,569.79,5)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(871.22,591.79)
+lineTo(1048.77,591.79)
+arcTo(1053.77,591.79,1053.77,596.79,5)
+lineTo(1053.77,596.79)
+arcTo(1053.77,601.79,1048.77,601.79,5)
+lineTo(871.22,601.79)
+arcTo(866.22,601.79,866.22,596.79,5)
+lineTo(866.22,596.79)
+arcTo(866.22,591.79,871.22,591.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(It is ,766.4,690.79)
+fillStyle=#ffb547
+fillText(5,911.6,690.79)
+fillStyle=#a8a196
+fillText(x faster.,935.8,690.79)
+globalAlpha=1
+
+## big-number scaled-count | full | t=0 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number scaled-count | full | t=490 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,429.02)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=1
+fillStyle=#ffb547
+textAlign=center
+fillText(2,866.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( 亿,926.72,494.99)
+restore()
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(808.72,569.79)
+lineTo(1110.37,569.79)
+arcTo(1113.37,569.79,1113.37,572.79,3)
+lineTo(1113.37,572.79)
+arcTo(1113.37,575.79,1110.37,575.79,3)
+lineTo(808.72,575.79)
+arcTo(805.72,575.79,805.72,572.79,3)
+lineTo(805.72,572.79)
+arcTo(805.72,569.79,808.72,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,671.12)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.99
+fillStyle=#a8a196
+fillText(我们有 ,769.7,690.79)
+fillStyle=#ffb547
+fillText(3 亿,925.9,690.79)
+fillStyle=#a8a196
+fillText(用户。,1018.3,690.79)
+restore()
+globalAlpha=1
+
+## big-number scaled-count | full | t=980 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,866.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( 亿,926.72,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(808.72,569.79)
+lineTo(1111.27,569.79)
+arcTo(1114.27,569.79,1114.27,572.79,3)
+lineTo(1114.27,572.79)
+arcTo(1114.27,575.79,1111.27,575.79,3)
+lineTo(808.72,575.79)
+arcTo(805.72,575.79,805.72,572.79,3)
+lineTo(805.72,572.79)
+arcTo(805.72,569.79,808.72,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(我们有 ,769.7,690.79)
+fillStyle=#ffb547
+fillText(3 亿,925.9,690.79)
+fillStyle=#a8a196
+fillText(用户。,1018.3,690.79)
+globalAlpha=1
+
+## big-number scaled-count | full | t=2330 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.78,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,425.09)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(3,866.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( 亿,926.72,494.99)
+restore()
+save()
+translate(960,568.89)
+scale(1,1)
+translate(-960,-572.79)
+globalAlpha=0.68
+fillStyle=#ffb547
+beginPath()
+moveTo(808.72,569.79)
+lineTo(1111.27,569.79)
+arcTo(1114.27,569.79,1114.27,572.79,3)
+lineTo(1114.27,572.79)
+arcTo(1114.27,575.79,1111.27,575.79,3)
+lineTo(808.72,575.79)
+arcTo(805.72,575.79,805.72,572.79,3)
+lineTo(805.72,572.79)
+arcTo(805.72,569.79,808.72,569.79,3)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(我们有 ,769.7,690.79)
+fillStyle=#ffb547
+fillText(3 亿,925.9,690.79)
+fillStyle=#a8a196
+fillText(用户。,1018.3,690.79)
+restore()
+globalAlpha=1
+
+## big-number scaled-count | reduced | t=100 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,866.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( 亿,926.72,494.99)
+globalAlpha=0.5
+fillStyle=#ffb547
+beginPath()
+moveTo(808.72,569.79)
+lineTo(1111.27,569.79)
+arcTo(1114.27,569.79,1114.27,572.79,3)
+lineTo(1114.27,572.79)
+arcTo(1114.27,575.79,1111.27,575.79,3)
+lineTo(808.72,575.79)
+arcTo(805.72,575.79,805.72,572.79,3)
+lineTo(805.72,572.79)
+arcTo(805.72,569.79,808.72,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(我们有 ,769.7,690.79)
+fillStyle=#ffb547
+fillText(3 亿,925.9,690.79)
+fillStyle=#a8a196
+fillText(用户。,1018.3,690.79)
+globalAlpha=1
+
+## big-number scaled-count | reduced | t=2330 of 2450
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,866.22,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText( 亿,926.72,494.99)
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(808.72,569.79)
+lineTo(1111.27,569.79)
+arcTo(1114.27,569.79,1114.27,572.79,3)
+lineTo(1114.27,572.79)
+arcTo(1114.27,575.79,1111.27,575.79,3)
+lineTo(808.72,575.79)
+arcTo(805.72,575.79,805.72,572.79,3)
+lineTo(805.72,572.79)
+arcTo(805.72,569.79,808.72,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(我们有 ,769.7,690.79)
+fillStyle=#ffb547
+fillText(3 亿,925.9,690.79)
+fillStyle=#a8a196
+fillText(用户。,1018.3,690.79)
+globalAlpha=1
+
+## big-number plain | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number plain | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,429.07)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=1
+fillStyle=#ffb547
+textAlign=center
+fillText(2,839,494.99)
+fillText(9,960,494.99)
+fillText(5,1081,494.99)
+textAlign=left
+restore()
+globalAlpha=0.99
+fillStyle=#ffb547
+beginPath()
+moveTo(781.5,569.79)
+lineTo(1135.3,569.79)
+arcTo(1138.3,569.79,1138.3,572.79,3)
+lineTo(1138.3,572.79)
+arcTo(1138.3,575.79,1135.3,575.79,3)
+lineTo(781.5,575.79)
+arcTo(778.5,575.79,778.5,572.79,3)
+lineTo(778.5,572.79)
+arcTo(778.5,569.79,781.5,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,671.33)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.99
+fillStyle=#a8a196
+fillText(More than ,645.4,690.79)
+fillStyle=#ffb547
+fillText(300,887.4,690.79)
+fillStyle=#a8a196
+fillText( people came.,960,690.79)
+restore()
+globalAlpha=1
+
+## big-number plain | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,839,494.99)
+fillText(0,960,494.99)
+fillText(0,1081,494.99)
+textAlign=left
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(781.5,569.79)
+lineTo(1138.5,569.79)
+arcTo(1141.5,569.79,1141.5,572.79,3)
+lineTo(1141.5,572.79)
+arcTo(1141.5,575.79,1138.5,575.79,3)
+lineTo(781.5,575.79)
+arcTo(778.5,575.79,778.5,572.79,3)
+lineTo(778.5,572.79)
+arcTo(778.5,569.79,781.5,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(More than ,645.4,690.79)
+fillStyle=#ffb547
+fillText(300,887.4,690.79)
+fillStyle=#a8a196
+fillText( people came.,960,690.79)
+globalAlpha=1
+
+## big-number plain | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,425.09)
+scale(1,1)
+translate(-960,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(3,839,494.99)
+fillText(0,960,494.99)
+fillText(0,1081,494.99)
+textAlign=left
+restore()
+save()
+translate(960,568.89)
+scale(1,1)
+translate(-960,-572.79)
+globalAlpha=0.68
+fillStyle=#ffb547
+beginPath()
+moveTo(781.5,569.79)
+lineTo(1138.5,569.79)
+arcTo(1141.5,569.79,1141.5,572.79,3)
+lineTo(1141.5,572.79)
+arcTo(1141.5,575.79,1138.5,575.79,3)
+lineTo(781.5,575.79)
+arcTo(778.5,575.79,778.5,572.79,3)
+lineTo(778.5,572.79)
+arcTo(778.5,569.79,781.5,569.79,3)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(More than ,645.4,690.79)
+fillStyle=#ffb547
+fillText(300,887.4,690.79)
+fillStyle=#a8a196
+fillText( people came.,960,690.79)
+restore()
+globalAlpha=1
+
+## big-number plain | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,839,494.99)
+fillText(0,960,494.99)
+fillText(0,1081,494.99)
+textAlign=left
+globalAlpha=0.5
+fillStyle=#ffb547
+beginPath()
+moveTo(781.5,569.79)
+lineTo(1138.5,569.79)
+arcTo(1141.5,569.79,1141.5,572.79,3)
+lineTo(1141.5,572.79)
+arcTo(1141.5,575.79,1138.5,575.79,3)
+lineTo(781.5,575.79)
+arcTo(778.5,575.79,778.5,572.79,3)
+lineTo(778.5,572.79)
+arcTo(778.5,569.79,781.5,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(More than ,645.4,690.79)
+fillStyle=#ffb547
+fillText(300,887.4,690.79)
+fillStyle=#a8a196
+fillText( people came.,960,690.79)
+globalAlpha=1
+
+## big-number plain | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,839,494.99)
+fillText(0,960,494.99)
+fillText(0,1081,494.99)
+textAlign=left
+globalAlpha=1
+fillStyle=#ffb547
+beginPath()
+moveTo(781.5,569.79)
+lineTo(1138.5,569.79)
+arcTo(1141.5,569.79,1141.5,572.79,3)
+lineTo(1141.5,572.79)
+arcTo(1141.5,575.79,1138.5,575.79,3)
+lineTo(781.5,575.79)
+arcTo(778.5,575.79,778.5,572.79,3)
+lineTo(778.5,572.79)
+arcTo(778.5,569.79,781.5,569.79,3)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(More than ,645.4,690.79)
+fillStyle=#ffb547
+fillText(300,887.4,690.79)
+fillStyle=#a8a196
+fillText( people came.,960,690.79)
+globalAlpha=1
+
+## big-number up | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number up | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#5fd38d
+beginPath()
+moveTo(778.23,371.79)
+lineTo(817.83,459.79)
+lineTo(738.63,459.79)
+closePath()
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(1027.1,429.44)
+scale(1,1)
+translate(-1027.1,-428.99)
+globalAlpha=0.99
+fillStyle=#ffb547
+textAlign=center
+fillText(3,933.33,494.99)
+fillText(3,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+restore()
+globalAlpha=0.95
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(970.28,569.79)
+arcTo(975.28,569.79,975.28,574.79,5)
+lineTo(975.28,574.79)
+arcTo(975.28,579.79,970.28,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,672.78)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.93
+fillStyle=#a8a196
+fillText(用户增长了 ,779.6,690.79)
+fillStyle=#ffb547
+fillText(35%,1023.8,690.79)
+fillStyle=#a8a196
+fillText(。,1096.4,690.79)
+restore()
+globalAlpha=1
+
+## big-number up | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#5fd38d
+beginPath()
+moveTo(778.23,371.79)
+lineTo(817.83,459.79)
+lineTo(738.63,459.79)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(975.82,569.79)
+arcTo(980.82,569.79,980.82,574.79,5)
+lineTo(980.82,574.79)
+arcTo(980.82,579.79,975.82,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(用户增长了 ,779.6,690.79)
+fillStyle=#ffb547
+fillText(35%,1023.8,690.79)
+fillStyle=#a8a196
+fillText(。,1096.4,690.79)
+globalAlpha=1
+
+## big-number up | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(778.23,411.89)
+scale(1,1)
+translate(-778.22,-415.79)
+globalAlpha=0.68
+fillStyle=#5fd38d
+beginPath()
+moveTo(778.23,371.79)
+lineTo(817.83,459.79)
+lineTo(738.63,459.79)
+closePath()
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(1027.1,425.09)
+scale(1,1)
+translate(-1027.1,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(3,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+restore()
+save()
+translate(1027.1,570.89)
+scale(1,1)
+translate(-1027.1,-574.79)
+globalAlpha=0.68
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(975.82,569.79)
+arcTo(980.82,569.79,980.82,574.79,5)
+lineTo(980.82,574.79)
+arcTo(980.82,579.79,975.82,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(用户增长了 ,779.6,690.79)
+fillStyle=#ffb547
+fillText(35%,1023.8,690.79)
+fillStyle=#a8a196
+fillText(。,1096.4,690.79)
+restore()
+globalAlpha=1
+
+## big-number up | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#5fd38d
+beginPath()
+moveTo(778.23,371.79)
+lineTo(817.83,459.79)
+lineTo(738.63,459.79)
+closePath()
+fill()
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=0.5
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(975.82,569.79)
+arcTo(980.82,569.79,980.82,574.79,5)
+lineTo(980.82,574.79)
+arcTo(980.82,579.79,975.82,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(用户增长了 ,779.6,690.79)
+fillStyle=#ffb547
+fillText(35%,1023.8,690.79)
+fillStyle=#a8a196
+fillText(。,1096.4,690.79)
+globalAlpha=1
+
+## big-number up | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#5fd38d
+beginPath()
+moveTo(778.23,371.79)
+lineTo(817.83,459.79)
+lineTo(738.63,459.79)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(3,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(975.82,569.79)
+arcTo(980.82,569.79,980.82,574.79,5)
+lineTo(980.82,574.79)
+arcTo(980.82,579.79,975.82,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(用户增长了 ,779.6,690.79)
+fillStyle=#ffb547
+fillText(35%,1023.8,690.79)
+fillStyle=#a8a196
+fillText(。,1096.4,690.79)
+globalAlpha=1
+
+## big-number down | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## big-number down | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ff7b72
+beginPath()
+moveTo(778.23,459.79)
+lineTo(738.63,371.79)
+lineTo(817.83,371.79)
+closePath()
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(1027.1,429.44)
+scale(1,1)
+translate(-1027.1,-428.99)
+globalAlpha=0.99
+fillStyle=#ffb547
+textAlign=center
+fillText(4,933.33,494.99)
+fillText(2,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+restore()
+globalAlpha=0.95
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(999.55,569.79)
+arcTo(1004.55,569.79,1004.55,574.79,5)
+lineTo(1004.55,574.79)
+arcTo(1004.55,579.79,999.55,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,672.78)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.93
+fillStyle=#a8a196
+fillText(Teams shipped ,609.1,690.79)
+fillStyle=#ffb547
+fillText(45%,947.9,690.79)
+fillStyle=#a8a196
+fillText( fewer bugs.,1020.5,690.79)
+restore()
+globalAlpha=1
+
+## big-number down | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ff7b72
+beginPath()
+moveTo(778.23,459.79)
+lineTo(738.63,371.79)
+lineTo(817.83,371.79)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(4,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1006.67,569.79)
+arcTo(1011.67,569.79,1011.67,574.79,5)
+lineTo(1011.67,574.79)
+arcTo(1011.67,579.79,1006.67,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Teams shipped ,609.1,690.79)
+fillStyle=#ffb547
+fillText(45%,947.9,690.79)
+fillStyle=#a8a196
+fillText( fewer bugs.,1020.5,690.79)
+globalAlpha=1
+
+## big-number down | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(778.23,411.89)
+scale(1,1)
+translate(-778.22,-415.79)
+globalAlpha=0.68
+fillStyle=#ff7b72
+beginPath()
+moveTo(778.23,459.79)
+lineTo(738.63,371.79)
+lineTo(817.83,371.79)
+closePath()
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(1027.1,425.09)
+scale(1,1)
+translate(-1027.1,-428.99)
+globalAlpha=0.68
+fillStyle=#ffb547
+textAlign=center
+fillText(4,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+restore()
+save()
+translate(1027.1,570.89)
+scale(1,1)
+translate(-1027.1,-574.79)
+globalAlpha=0.68
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1006.67,569.79)
+arcTo(1011.67,569.79,1011.67,574.79,5)
+lineTo(1011.67,574.79)
+arcTo(1011.67,579.79,1006.67,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,667.09)
+scale(1,1)
+translate(-960,-670.99)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(Teams shipped ,609.1,690.79)
+fillStyle=#ffb547
+fillText(45%,947.9,690.79)
+fillStyle=#a8a196
+fillText( fewer bugs.,1020.5,690.79)
+restore()
+globalAlpha=1
+
+## big-number down | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#ff7b72
+beginPath()
+moveTo(778.23,459.79)
+lineTo(738.63,371.79)
+lineTo(817.83,371.79)
+closePath()
+fill()
+globalAlpha=0.5
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(4,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=0.5
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1006.67,569.79)
+arcTo(1011.67,569.79,1011.67,574.79,5)
+lineTo(1011.67,574.79)
+arcTo(1011.67,579.79,1006.67,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(Teams shipped ,609.1,690.79)
+fillStyle=#ffb547
+fillText(45%,947.9,690.79)
+fillStyle=#a8a196
+fillText( fewer bugs.,1020.5,690.79)
+globalAlpha=1
+
+## big-number down | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 181, 71, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 181, 71, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#ff7b72
+beginPath()
+moveTo(778.23,459.79)
+lineTo(738.63,371.79)
+lineTo(817.83,371.79)
+closePath()
+fill()
+globalAlpha=1
+fillStyle=#ffb547
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+textAlign=center
+fillText(4,933.33,494.99)
+fillText(5,1054.33,494.99)
+textAlign=left
+font=800 121px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+fillText(%,1114.83,494.99)
+globalAlpha=1
+fillStyle=#736b60
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1176.38,569.79)
+arcTo(1181.38,569.79,1181.38,574.79,5)
+lineTo(1181.38,574.79)
+arcTo(1181.38,579.79,1176.38,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+fillStyle=#ffb547
+beginPath()
+moveTo(877.83,569.79)
+lineTo(1006.67,569.79)
+arcTo(1011.67,569.79,1011.67,574.79,5)
+lineTo(1011.67,574.79)
+arcTo(1011.67,579.79,1006.67,579.79,5)
+lineTo(877.83,579.79)
+arcTo(872.83,579.79,872.83,574.79,5)
+lineTo(872.83,574.79)
+arcTo(872.83,569.79,877.83,569.79,5)
+closePath()
+fill()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Teams shipped ,609.1,690.79)
+fillStyle=#ffb547
+fillText(45%,947.9,690.79)
+fillStyle=#a8a196
+fillText( fewer bugs.,1020.5,690.79)
+globalAlpha=1
+
+## quote short speaker | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## quote short speaker | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,896.75,509.4)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,529.3)
+scale(1,1)
+translate(-960,-529.27)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(We ship.,748.8,568.15)
+restore()
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,661.01)
+scale(1,1)
+translate(-960,-660.67)
+globalAlpha=0.99
+fillStyle=#a8a196
+fillText(— Lisa Su,870.9,674.71)
+restore()
+globalAlpha=1
+
+## quote short speaker | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,896.75,509.4)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(We ship.,748.8,568.15)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(— Lisa Su,870.9,674.71)
+globalAlpha=1
+
+## quote short speaker | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,383.39)
+scale(1,1)
+translate(-960,-387.29)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillText(“,896.75,509.4)
+restore()
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,525.37)
+scale(1,1)
+translate(-960,-529.27)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(We ship.,748.8,568.15)
+restore()
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,656.77)
+scale(1,1)
+translate(-960,-660.67)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(— Lisa Su,870.9,674.71)
+restore()
+globalAlpha=1
+
+## quote short speaker | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillText(“,896.75,509.4)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(We ship.,748.8,568.15)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(— Lisa Su,870.9,674.71)
+globalAlpha=1
+
+## quote short speaker | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,896.75,509.4)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(We ship.,748.8,568.15)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(— Lisa Su,870.9,674.71)
+globalAlpha=1
+
+## quote short | full | t=0 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## quote short | full | t=400 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.99
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,432.29)
+scale(1,1)
+translate(-960,-432.29)
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(「,845,531.36)
+restore()
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,629.7)
+scale(1,1)
+translate(-960,-629.57)
+globalAlpha=0.99
+fillStyle=#f4f0e8
+fillText(慢慢来,816,668.45)
+restore()
+globalAlpha=1
+
+## quote short | full | t=800 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(「,845,531.36)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(慢慢来,816,668.45)
+globalAlpha=1
+
+## quote short | full | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.14,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,428.39)
+scale(1,1)
+translate(-960,-432.29)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillText(「,845,531.36)
+restore()
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(960,625.67)
+scale(1,1)
+translate(-960,-629.57)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(慢慢来,816,668.45)
+restore()
+globalAlpha=1
+
+## quote short | reduced | t=100 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillText(「,845,531.36)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(慢慢来,816,668.45)
+globalAlpha=1
+
+## quote short | reduced | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 230px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(「,845,531.36)
+font=600 96px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(慢慢来,816,668.45)
+globalAlpha=1
+
+## quote long speaker | full | t=0 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## quote long speaker | full | t=700 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(968.06,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,454.8,375.34)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(454.8,365.28,4,275.4)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Every haunted project,492.8,438.72)
+save()
+translate(979,502.98)
+scale(1,1)
+translate(-979,-502.98)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(starts with a single clear,492.8,530.52)
+restore()
+save()
+translate(885.5,594.84)
+scale(1,1)
+translate(-885.5,-594.78)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(spec and a calm team.,492.8,622.32)
+restore()
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(601.7,695.19)
+scale(1,1)
+translate(-601.7,-694.68)
+globalAlpha=0.98
+fillStyle=#a8a196
+fillText(— Our guest,492.8,708.72)
+restore()
+globalAlpha=1
+
+## quote long speaker | full | t=1400 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(976.13,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,454.8,375.34)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(454.8,365.28,4,275.4)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Every haunted project,492.8,438.72)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(starts with a single clear,492.8,530.52)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(spec and a calm team.,492.8,622.32)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(— Our guest,492.8,708.72)
+globalAlpha=1
+
+## quote long speaker | full | t=4880 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1016.22,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(480.93,320.99)
+scale(1,1)
+translate(-480.93,-324.89)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillText(“,454.8,375.34)
+restore()
+save()
+translate(456.8,499.08)
+scale(1,1)
+translate(-456.8,-502.98)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillRect(454.8,365.28,4,275.4)
+restore()
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(885.5,407.28)
+scale(1,1)
+translate(-885.5,-411.18)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(Every haunted project,492.8,438.72)
+restore()
+save()
+translate(979,499.08)
+scale(1,1)
+translate(-979,-502.98)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(starts with a single clear,492.8,530.52)
+restore()
+save()
+translate(885.5,590.88)
+scale(1,1)
+translate(-885.5,-594.78)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(spec and a calm team.,492.8,622.32)
+restore()
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(601.7,690.78)
+scale(1,1)
+translate(-601.7,-694.68)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(— Our guest,492.8,708.72)
+restore()
+globalAlpha=1
+
+## quote long speaker | reduced | t=100 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillText(“,454.8,375.34)
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillRect(454.8,365.28,4,275.4)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(Every haunted project,492.8,438.72)
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(starts with a single clear,492.8,530.52)
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(spec and a calm team.,492.8,622.32)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(— Our guest,492.8,708.72)
+globalAlpha=1
+
+## quote long speaker | reduced | t=4880 of 5000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,454.8,375.34)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(454.8,365.28,4,275.4)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Every haunted project,492.8,438.72)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(starts with a single clear,492.8,530.52)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(spec and a calm team.,492.8,622.32)
+font=600 36px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(— Our guest,492.8,708.72)
+globalAlpha=1
+
+## quote long | full | t=0 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## quote long | full | t=700 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(965.6,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,363,459.94)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(363,449.88,4,183.6)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(每一个让人害怕的项目，都是从一份清,401,523.32)
+save()
+translate(945,587.58)
+scale(1,1)
+translate(-945,-587.58)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(楚的需求和一支冷静的团队开始的。,401,615.12)
+restore()
+globalAlpha=1
+
+## quote long | full | t=1400 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.2,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,363,459.94)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(363,449.88,4,183.6)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(每一个让人害怕的项目，都是从一份清,401,523.32)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(楚的需求和一支冷静的团队开始的。,401,615.12)
+globalAlpha=1
+
+## quote long | full | t=7080 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1016.64,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(389.12,405.59)
+scale(1,1)
+translate(-389.12,-409.49)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillText(“,363,459.94)
+restore()
+save()
+translate(365,537.78)
+scale(1,1)
+translate(-365,-541.68)
+globalAlpha=0.68
+fillStyle=#ff7a90
+fillRect(363,449.88,4,183.6)
+restore()
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+save()
+translate(979,491.88)
+scale(1,1)
+translate(-979,-495.78)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(每一个让人害怕的项目，都是从一份清,401,523.32)
+restore()
+save()
+translate(945,583.68)
+scale(1,1)
+translate(-945,-587.58)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(楚的需求和一支冷静的团队开始的。,401,615.12)
+restore()
+globalAlpha=1
+
+## quote long | reduced | t=100 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillText(“,363,459.94)
+globalAlpha=0.5
+fillStyle=#ff7a90
+fillRect(363,449.88,4,183.6)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(每一个让人害怕的项目，都是从一份清,401,523.32)
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(楚的需求和一支冷静的团队开始的。,401,615.12)
+globalAlpha=1
+
+## quote long | reduced | t=7080 of 7200
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(255, 122, 144, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(255, 122, 144, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+font=600 95px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#ff7a90
+fillText(“,363,459.94)
+globalAlpha=1
+fillStyle=#ff7a90
+fillRect(363,449.88,4,183.6)
+font=600 68px 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, 'Times New Roman', serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(每一个让人害怕的项目，都是从一份清,401,523.32)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(楚的需求和一支冷静的团队开始的。,401,615.12)
+globalAlpha=1
+
+## timeline year | full | t=0 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## timeline year | full | t=400 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.99
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1179.26,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+save()
+translate(960,291.49)
+scale(1.01,1.01)
+translate(-960,-291.49)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,479.57)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=0.9
+fillStyle=#6cb4ff
+fillText(2025,718,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,722.57)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=0.83
+fillStyle=#a8a196
+fillText(In 2025 we started.,730.1,738.29)
+restore()
+globalAlpha=1
+
+## timeline year | full | t=800 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(2025,718,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(In 2025 we started.,730.1,738.29)
+globalAlpha=1
+
+## timeline year | full | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.14,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+globalAlpha=0.68
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+restore()
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+fillStyle=#6cb4ff
+globalAlpha=0.26
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=0.68
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,472.59)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=0.68
+fillStyle=#6cb4ff
+fillText(2025,718,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,714.59)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(In 2025 we started.,730.1,738.29)
+restore()
+globalAlpha=1
+
+## timeline year | reduced | t=100 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.18
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=0.5
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#6cb4ff
+fillText(2025,718,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(In 2025 we started.,730.1,738.29)
+globalAlpha=1
+
+## timeline year | reduced | t=1880 of 2000
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(2025,718,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(In 2025 we started.,730.1,738.29)
+globalAlpha=1
+
+## timeline date | full | t=0 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## timeline date | full | t=670 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,235.59,1182.72,3)
+fillRect(367.14,230.09,3,14)
+fillRect(662.82,230.09,3,14)
+fillRect(958.5,230.09,3,14)
+fillRect(1254.18,230.09,3,14)
+fillRect(1549.86,230.09,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,237.09,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,237.09,9,0,6.28)
+fill()
+font=600 34px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(2025年,905.6,313.73)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,531.12)
+scale(1,1)
+translate(-960,-530.89)
+globalAlpha=0.99
+fillStyle=#6cb4ff
+fillText(3月5日,619,596.89)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,773.02)
+scale(1,1)
+translate(-960,-772.89)
+globalAlpha=0.99
+fillStyle=#a8a196
+fillText(2025年3月5日我们发布了。,689.4,792.69)
+restore()
+globalAlpha=1
+
+## timeline date | full | t=1340 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,235.59,1182.72,3)
+fillRect(367.14,230.09,3,14)
+fillRect(662.82,230.09,3,14)
+fillRect(958.5,230.09,3,14)
+fillRect(1254.18,230.09,3,14)
+fillRect(1549.86,230.09,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,237.09,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,237.09,9,0,6.28)
+fill()
+font=600 34px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(2025年,905.6,313.73)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(3月5日,619,596.89)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(2025年3月5日我们发布了。,689.4,792.69)
+globalAlpha=1
+
+## timeline date | full | t=3230 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1015.54,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(960,233.19)
+scale(1,1)
+translate(-960,-237.09)
+globalAlpha=0.68
+fillStyle=#736b60
+fillRect(368.64,235.59,1182.72,3)
+fillRect(367.14,230.09,3,14)
+fillRect(662.82,230.09,3,14)
+fillRect(958.5,230.09,3,14)
+fillRect(1254.18,230.09,3,14)
+fillRect(1549.86,230.09,3,14)
+restore()
+save()
+translate(960,233.19)
+scale(1,1)
+translate(-960,-237.09)
+fillStyle=#6cb4ff
+globalAlpha=0.16
+beginPath()
+arc(960,237.09,20,0,6.28)
+fill()
+globalAlpha=0.68
+beginPath()
+arc(960,237.09,9,0,6.28)
+fill()
+restore()
+font=600 34px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,297.59)
+scale(1,1)
+translate(-960,-301.49)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(2025年,905.6,313.73)
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,526.99)
+scale(1,1)
+translate(-960,-530.89)
+globalAlpha=0.68
+fillStyle=#6cb4ff
+fillText(3月5日,619,596.89)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,768.99)
+scale(1,1)
+translate(-960,-772.89)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(2025年3月5日我们发布了。,689.4,792.69)
+restore()
+globalAlpha=1
+
+## timeline date | reduced | t=100 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#736b60
+fillRect(368.64,235.59,1182.72,3)
+fillRect(367.14,230.09,3,14)
+fillRect(662.82,230.09,3,14)
+fillRect(958.5,230.09,3,14)
+fillRect(1254.18,230.09,3,14)
+fillRect(1549.86,230.09,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.18
+beginPath()
+arc(960,237.09,20,0,6.28)
+fill()
+globalAlpha=0.5
+beginPath()
+arc(960,237.09,9,0,6.28)
+fill()
+font=600 34px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(2025年,905.6,313.73)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#6cb4ff
+fillText(3月5日,619,596.89)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(2025年3月5日我们发布了。,689.4,792.69)
+globalAlpha=1
+
+## timeline date | reduced | t=3230 of 3350
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,235.59,1182.72,3)
+fillRect(367.14,230.09,3,14)
+fillRect(662.82,230.09,3,14)
+fillRect(958.5,230.09,3,14)
+fillRect(1254.18,230.09,3,14)
+fillRect(1549.86,230.09,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,237.09,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,237.09,9,0,6.28)
+fill()
+font=600 34px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(2025年,905.6,313.73)
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(3月5日,619,596.89)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(2025年3月5日我们发布了。,689.4,792.69)
+globalAlpha=1
+
+## timeline sequence | full | t=0 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## timeline sequence | full | t=480 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.7,3)
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,7,0,6.28)
+fillStyle=#6cb4ff
+fill()
+beginPath()
+arc(960,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+beginPath()
+arc(1551.36,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+save()
+translate(368.64,291.49)
+scale(1.01,1.01)
+translate(-368.64,-291.49)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(368.64,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,9,0,6.28)
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,479.97)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=0.89
+fillStyle=#6cb4ff
+fillText(首先,740,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,723.28)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=0.8
+fillStyle=#a8a196
+fillText(首先，我们写需求。,762,738.29)
+restore()
+globalAlpha=1
+
+## timeline sequence | full | t=960 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,7,0,6.28)
+fillStyle=#6cb4ff
+fill()
+beginPath()
+arc(960,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+beginPath()
+arc(1551.36,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(368.64,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(首先,740,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(首先，我们写需求。,762,738.29)
+globalAlpha=1
+
+## timeline sequence | full | t=2280 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.72,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+globalAlpha=0.68
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+restore()
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+globalAlpha=0.68
+beginPath()
+arc(368.64,291.49,7,0,6.28)
+fillStyle=#6cb4ff
+fill()
+beginPath()
+arc(960,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+beginPath()
+arc(1551.36,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+restore()
+save()
+translate(368.64,287.59)
+scale(1,1)
+translate(-368.64,-291.49)
+fillStyle=#6cb4ff
+globalAlpha=0.21
+beginPath()
+arc(368.64,291.49,20,0,6.28)
+fill()
+globalAlpha=0.68
+beginPath()
+arc(368.64,291.49,9,0,6.28)
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,472.59)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=0.68
+fillStyle=#6cb4ff
+fillText(首先,740,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,714.59)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(首先，我们写需求。,762,738.29)
+restore()
+globalAlpha=1
+
+## timeline sequence | reduced | t=100 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+globalAlpha=0.5
+beginPath()
+arc(368.64,291.49,7,0,6.28)
+fillStyle=#6cb4ff
+fill()
+beginPath()
+arc(960,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+beginPath()
+arc(1551.36,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+fillStyle=#6cb4ff
+globalAlpha=0.18
+beginPath()
+arc(368.64,291.49,20,0,6.28)
+fill()
+globalAlpha=0.5
+beginPath()
+arc(368.64,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#6cb4ff
+fillText(首先,740,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(首先，我们写需求。,762,738.29)
+globalAlpha=1
+
+## timeline sequence | reduced | t=2280 of 2400
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,7,0,6.28)
+fillStyle=#6cb4ff
+fill()
+beginPath()
+arc(960,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+beginPath()
+arc(1551.36,291.49,7,0,6.28)
+strokeStyle=#736b60
+lineWidth=2
+stroke()
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(368.64,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(368.64,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(首先,740,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(首先，我们写需求。,762,738.29)
+globalAlpha=1
+
+## timeline plain | full | t=0 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## timeline plain | full | t=700 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,476.5)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(Revenue,536.5,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,718.49)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Revenue grew fast,754.3,738.29)
+restore()
+globalAlpha=1
+
+## timeline plain | full | t=1400 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(Revenue,536.5,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Revenue grew fast,754.3,738.29)
+globalAlpha=1
+
+## timeline plain | full | t=3380 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1015.63,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+globalAlpha=0.68
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+restore()
+save()
+translate(960,287.59)
+scale(1,1)
+translate(-960,-291.49)
+fillStyle=#6cb4ff
+globalAlpha=0.16
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=0.68
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+restore()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,472.59)
+scale(1,1)
+translate(-960,-476.49)
+globalAlpha=0.68
+fillStyle=#6cb4ff
+fillText(Revenue,536.5,542.49)
+restore()
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,714.59)
+scale(1,1)
+translate(-960,-718.49)
+globalAlpha=0.68
+fillStyle=#a8a196
+fillText(Revenue grew fast,754.3,738.29)
+restore()
+globalAlpha=1
+
+## timeline plain | reduced | t=100 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.18
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=0.5
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#6cb4ff
+fillText(Revenue,536.5,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#a8a196
+fillText(Revenue grew fast,754.3,738.29)
+globalAlpha=1
+
+## timeline plain | reduced | t=3380 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(108, 180, 255, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(108, 180, 255, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=#736b60
+fillRect(368.64,289.99,1182.72,3)
+fillRect(367.14,284.49,3,14)
+fillRect(662.82,284.49,3,14)
+fillRect(958.5,284.49,3,14)
+fillRect(1254.18,284.49,3,14)
+fillRect(1549.86,284.49,3,14)
+fillStyle=#6cb4ff
+globalAlpha=0.35
+beginPath()
+arc(960,291.49,20,0,6.28)
+fill()
+globalAlpha=1
+beginPath()
+arc(960,291.49,9,0,6.28)
+fill()
+font=800 220px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#6cb4ff
+fillText(Revenue,536.5,542.49)
+font=400 44px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#a8a196
+fillText(Revenue grew fast,754.3,738.29)
+globalAlpha=1
+
+## keyword statement | full | t=0 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## keyword statement | full | t=450 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.97
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(649.8,412.93)
+lineTo(1015.92,412.93)
+arcTo(1033.52,412.93,1033.52,430.53,17.6)
+lineTo(1033.52,490.37)
+arcTo(1033.52,507.97,1015.92,507.97,17.6)
+lineTo(649.8,507.97)
+arcTo(632.2,507.97,632.2,490.37,17.6)
+lineTo(632.2,430.53)
+arcTo(632.2,412.93,649.8,412.93,17.6)
+closePath()
+fill()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Creators,645.4,488.61)
+fillStyle=#f4f0e8
+fillText( love,1032.6,488.61)
+save()
+translate(960,568.72)
+scale(1,1)
+translate(-960,-568.69)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(rhythm,548.6,603.01)
+fillStyle=#f4f0e8
+fillText( and ,839,603.01)
+fillStyle=#f4f0e8
+fillText(story,1081,603.01)
+fillStyle=#f4f0e8
+fillText(.,1323,603.01)
+restore()
+globalAlpha=0.19
+fillStyle=#4fd1b5
+fillRect(548.6,613.57,54.22,4)
+globalAlpha=0.03
+fillText(rhythm,548.6,603.01)
+globalAlpha=1
+
+## keyword statement | full | t=900 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(649.8,412.93)
+lineTo(1028.2,412.93)
+arcTo(1045.8,412.93,1045.8,430.53,17.6)
+lineTo(1045.8,490.37)
+arcTo(1045.8,507.97,1028.2,507.97,17.6)
+lineTo(649.8,507.97)
+arcTo(632.2,507.97,632.2,490.37,17.6)
+lineTo(632.2,430.53)
+arcTo(632.2,412.93,649.8,412.93,17.6)
+closePath()
+fill()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Creators,645.4,488.61)
+fillStyle=#f4f0e8
+fillText( love,1032.6,488.61)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(rhythm,548.6,603.01)
+fillStyle=#f4f0e8
+fillText( and ,839,603.01)
+fillStyle=#f4f0e8
+fillText(story,1081,603.01)
+fillStyle=#f4f0e8
+fillText(.,1323,603.01)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(548.6,613.57,290.4,4)
+globalAlpha=1
+fillText(rhythm,548.6,603.01)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(1081,613.57,242,4)
+globalAlpha=1
+fillText(story,1081,603.01)
+globalAlpha=1
+
+## keyword statement | full | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1014.53,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(839,456.55)
+scale(1,1)
+translate(-839,-460.45)
+globalAlpha=0.68
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(649.8,412.93)
+lineTo(1028.2,412.93)
+arcTo(1045.8,412.93,1045.8,430.53,17.6)
+lineTo(1045.8,490.37)
+arcTo(1045.8,507.97,1028.2,507.97,17.6)
+lineTo(649.8,507.97)
+arcTo(632.2,507.97,632.2,490.37,17.6)
+lineTo(632.2,430.53)
+arcTo(632.2,412.93,649.8,412.93,17.6)
+closePath()
+fill()
+restore()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,450.39)
+scale(1,1)
+translate(-960,-454.29)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(Creators,645.4,488.61)
+fillStyle=#f4f0e8
+fillText( love,1032.6,488.61)
+restore()
+save()
+translate(960,564.79)
+scale(1,1)
+translate(-960,-568.69)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(rhythm,548.6,603.01)
+fillStyle=#f4f0e8
+fillText( and ,839,603.01)
+fillStyle=#f4f0e8
+fillText(story,1081,603.01)
+fillStyle=#f4f0e8
+fillText(.,1323,603.01)
+restore()
+save()
+translate(693.8,611.67)
+scale(1,1)
+translate(-693.8,-615.57)
+globalAlpha=0.68
+fillStyle=#4fd1b5
+fillRect(548.6,613.57,290.4,4)
+globalAlpha=0.68
+fillText(rhythm,548.6,603.01)
+restore()
+save()
+translate(1202,611.67)
+scale(1,1)
+translate(-1202,-615.57)
+globalAlpha=0.68
+fillStyle=#4fd1b5
+fillRect(1081,613.57,242,4)
+globalAlpha=0.68
+fillText(story,1081,603.01)
+restore()
+globalAlpha=1
+
+## keyword statement | reduced | t=100 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(649.8,412.93)
+lineTo(1028.2,412.93)
+arcTo(1045.8,412.93,1045.8,430.53,17.6)
+lineTo(1045.8,490.37)
+arcTo(1045.8,507.97,1028.2,507.97,17.6)
+lineTo(649.8,507.97)
+arcTo(632.2,507.97,632.2,490.37,17.6)
+lineTo(632.2,430.53)
+arcTo(632.2,412.93,649.8,412.93,17.6)
+closePath()
+fill()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(Creators,645.4,488.61)
+fillStyle=#f4f0e8
+fillText( love,1032.6,488.61)
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(rhythm,548.6,603.01)
+fillStyle=#f4f0e8
+fillText( and ,839,603.01)
+fillStyle=#f4f0e8
+fillText(story,1081,603.01)
+fillStyle=#f4f0e8
+fillText(.,1323,603.01)
+globalAlpha=0.5
+fillStyle=#4fd1b5
+fillRect(548.6,613.57,290.4,4)
+globalAlpha=0.5
+fillText(rhythm,548.6,603.01)
+globalAlpha=0.5
+fillStyle=#4fd1b5
+fillRect(1081,613.57,242,4)
+globalAlpha=0.5
+fillText(story,1081,603.01)
+globalAlpha=1
+
+## keyword statement | reduced | t=2130 of 2250
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(649.8,412.93)
+lineTo(1028.2,412.93)
+arcTo(1045.8,412.93,1045.8,430.53,17.6)
+lineTo(1045.8,490.37)
+arcTo(1045.8,507.97,1028.2,507.97,17.6)
+lineTo(649.8,507.97)
+arcTo(632.2,507.97,632.2,490.37,17.6)
+lineTo(632.2,430.53)
+arcTo(632.2,412.93,649.8,412.93,17.6)
+closePath()
+fill()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Creators,645.4,488.61)
+fillStyle=#f4f0e8
+fillText( love,1032.6,488.61)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(rhythm,548.6,603.01)
+fillStyle=#f4f0e8
+fillText( and ,839,603.01)
+fillStyle=#f4f0e8
+fillText(story,1081,603.01)
+fillStyle=#f4f0e8
+fillText(.,1323,603.01)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(548.6,613.57,290.4,4)
+globalAlpha=1
+fillText(rhythm,548.6,603.01)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(1081,613.57,242,4)
+globalAlpha=1
+fillText(story,1081,603.01)
+globalAlpha=1
+
+## keyword question | full | t=0 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#2(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#2(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+
+## keyword question | full | t=700 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(971.52,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(819.2,493.01)
+lineTo(1052.37,493.01)
+arcTo(1069.97,493.01,1069.97,510.61,17.6)
+lineTo(1069.97,570.45)
+arcTo(1069.97,588.05,1052.37,588.05,17.6)
+lineTo(819.2,588.05)
+arcTo(801.6,588.05,801.6,570.45,17.6)
+lineTo(801.6,510.61)
+arcTo(801.6,493.01,819.2,493.01,17.6)
+closePath()
+fill()
+font=600 176px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.3
+fillStyle=#4fd1b5
+fillText(?,911.6,447.25)
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Why do ,476,568.69)
+fillStyle=#f4f0e8
+fillText(great,814.8,568.69)
+fillStyle=#f4f0e8
+fillText( ,1056.8,568.69)
+fillStyle=#f4f0e8
+fillText(stories,1105.2,568.69)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(feel,645.4,683.09)
+fillStyle=#f4f0e8
+fillText( so easy?,839,683.09)
+globalAlpha=1
+
+## keyword question | full | t=1400 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(983.04,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(819.2,493.01)
+lineTo(1052.4,493.01)
+arcTo(1070,493.01,1070,510.61,17.6)
+lineTo(1070,570.45)
+arcTo(1070,588.05,1052.4,588.05,17.6)
+lineTo(819.2,588.05)
+arcTo(801.6,588.05,801.6,570.45,17.6)
+lineTo(801.6,510.61)
+arcTo(801.6,493.01,819.2,493.01,17.6)
+closePath()
+fill()
+font=600 176px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.3
+fillStyle=#4fd1b5
+fillText(?,911.6,447.25)
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Why do ,476,568.69)
+fillStyle=#f4f0e8
+fillText(great,814.8,568.69)
+fillStyle=#f4f0e8
+fillText( ,1056.8,568.69)
+fillStyle=#f4f0e8
+fillText(stories,1105.2,568.69)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(feel,645.4,683.09)
+fillStyle=#f4f0e8
+fillText( so easy?,839,683.09)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(1105.2,579.25,338.8,4)
+globalAlpha=1
+fillText(stories,1105.2,568.69)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(645.4,693.65,193.6,4)
+globalAlpha=1
+fillText(feel,645.4,683.09)
+globalAlpha=1
+
+## keyword question | full | t=3380 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(1015.63,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=0.68
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+save()
+translate(935.8,536.63)
+scale(1,1)
+translate(-935.8,-540.53)
+globalAlpha=0.68
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(819.2,493.01)
+lineTo(1052.4,493.01)
+arcTo(1070,493.01,1070,510.61,17.6)
+lineTo(1070,570.45)
+arcTo(1070,588.05,1052.4,588.05,17.6)
+lineTo(819.2,588.05)
+arcTo(801.6,588.05,801.6,570.45,17.6)
+lineTo(801.6,510.61)
+arcTo(801.6,493.01,819.2,493.01,17.6)
+closePath()
+fill()
+restore()
+font=600 176px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,379.99)
+scale(1,1)
+translate(-960,-383.89)
+globalAlpha=0.2
+fillStyle=#4fd1b5
+fillText(?,911.6,447.25)
+restore()
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+save()
+translate(960,530.47)
+scale(1,1)
+translate(-960,-534.37)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(Why do ,476,568.69)
+fillStyle=#f4f0e8
+fillText(great,814.8,568.69)
+fillStyle=#f4f0e8
+fillText( ,1056.8,568.69)
+fillStyle=#f4f0e8
+fillText(stories,1105.2,568.69)
+restore()
+save()
+translate(960,644.87)
+scale(1,1)
+translate(-960,-648.77)
+globalAlpha=0.68
+fillStyle=#f4f0e8
+fillText(feel,645.4,683.09)
+fillStyle=#f4f0e8
+fillText( so easy?,839,683.09)
+restore()
+save()
+translate(1274.6,577.35)
+scale(1,1)
+translate(-1274.6,-581.25)
+globalAlpha=0.68
+fillStyle=#4fd1b5
+fillRect(1105.2,579.25,338.8,4)
+globalAlpha=0.68
+fillText(stories,1105.2,568.69)
+restore()
+save()
+translate(742.2,691.75)
+scale(1,1)
+translate(-742.2,-695.65)
+globalAlpha=0.68
+fillStyle=#4fd1b5
+fillRect(645.4,693.65,193.6,4)
+globalAlpha=0.68
+fillText(feel,645.4,683.09)
+restore()
+globalAlpha=1
+
+## keyword question | reduced | t=100 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=0.5
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=0.5
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(819.2,493.01)
+lineTo(1052.4,493.01)
+arcTo(1070,493.01,1070,510.61,17.6)
+lineTo(1070,570.45)
+arcTo(1070,588.05,1052.4,588.05,17.6)
+lineTo(819.2,588.05)
+arcTo(801.6,588.05,801.6,570.45,17.6)
+lineTo(801.6,510.61)
+arcTo(801.6,493.01,819.2,493.01,17.6)
+closePath()
+fill()
+font=600 176px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.15
+fillStyle=#4fd1b5
+fillText(?,911.6,447.25)
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(Why do ,476,568.69)
+fillStyle=#f4f0e8
+fillText(great,814.8,568.69)
+fillStyle=#f4f0e8
+fillText( ,1056.8,568.69)
+fillStyle=#f4f0e8
+fillText(stories,1105.2,568.69)
+globalAlpha=0.5
+fillStyle=#f4f0e8
+fillText(feel,645.4,683.09)
+fillStyle=#f4f0e8
+fillText( so easy?,839,683.09)
+globalAlpha=0.5
+fillStyle=#4fd1b5
+fillRect(1105.2,579.25,338.8,4)
+globalAlpha=0.5
+fillText(stories,1105.2,568.69)
+globalAlpha=0.5
+fillStyle=#4fd1b5
+fillRect(645.4,693.65,193.6,4)
+globalAlpha=0.5
+fillText(feel,645.4,683.09)
+globalAlpha=1
+
+## keyword question | reduced | t=3380 of 3500
+setTransform(1,0,0,1,0,0)
+textBaseline=alphabetic
+textAlign=left
+createLinearGradient(0,0,0,1080)
+LinearGradient#1(0,0,0,1080).stop(0,#14110f)
+LinearGradient#1(0,0,0,1080).stop(1,#090807)
+globalAlpha=1
+fillStyle=LinearGradient#1(0,0,0,1080)
+fillRect(0,0,1920,1080)
+save()
+translate(960,1134)
+scale(2112,864)
+createRadialGradient(0,0,0,0,0,1)
+RadialGradient#2(0,0,0,0,0,1).stop(0,rgba(79, 209, 181, 0.18))
+RadialGradient#2(0,0,0,0,0,1).stop(0.65,rgba(79, 209, 181, 0))
+globalAlpha=1
+fillStyle=RadialGradient#2(0,0,0,0,0,1)
+fillRect(-1,-1.5,2,1.5)
+restore()
+globalAlpha=1
+createPattern(repeat)
+fillStyle=pattern#1
+fillRect(0,0,1920,1080)
+createRadialGradient(960,540,660.87,960,540,1101.45)
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(0,rgba(0, 0, 0, 0))
+RadialGradient#3(960,540,660.87,960,540,1101.45).stop(1,rgba(0, 0, 0, 0.35))
+fillStyle=RadialGradient#3(960,540,660.87,960,540,1101.45)
+fillRect(0,0,1920,1080)
+globalAlpha=1
+fillStyle=rgba(79, 209, 181, 0.28)
+beginPath()
+moveTo(819.2,493.01)
+lineTo(1052.4,493.01)
+arcTo(1070,493.01,1070,510.61,17.6)
+lineTo(1070,570.45)
+arcTo(1070,588.05,1052.4,588.05,17.6)
+lineTo(819.2,588.05)
+arcTo(801.6,588.05,801.6,570.45,17.6)
+lineTo(801.6,510.61)
+arcTo(801.6,493.01,819.2,493.01,17.6)
+closePath()
+fill()
+font=600 176px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=0.3
+fillStyle=#4fd1b5
+fillText(?,911.6,447.25)
+font=700 88px 'Inter', system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(Why do ,476,568.69)
+fillStyle=#f4f0e8
+fillText(great,814.8,568.69)
+fillStyle=#f4f0e8
+fillText( ,1056.8,568.69)
+fillStyle=#f4f0e8
+fillText(stories,1105.2,568.69)
+globalAlpha=1
+fillStyle=#f4f0e8
+fillText(feel,645.4,683.09)
+fillStyle=#f4f0e8
+fillText( so easy?,839,683.09)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(1105.2,579.25,338.8,4)
+globalAlpha=1
+fillText(stories,1105.2,568.69)
+globalAlpha=1
+fillStyle=#4fd1b5
+fillRect(645.4,693.65,193.6,4)
+globalAlpha=1
+fillText(feel,645.4,683.09)
+globalAlpha=1

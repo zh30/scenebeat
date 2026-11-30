@@ -6,13 +6,13 @@ import type { FrameContext } from './canvasTypes';
 export const MEASURE_CACHE_LIMIT = 5000;
 
 /**
- * Canvas text measurer. Sets `ctx.font` from the FontSpec (same font string
- * the painter uses) and returns `measureText(text).width`, cached by font and text.
+ * Canvas text measurer. Sets `ctx.font` from the FontSpec, family included
+ * (the same font string the painter uses), and returns `measureText(text).width`, cached by font and text.
  */
 export function createCanvasMeasure(ctx: Pick<FrameContext, 'font' | 'measureText'>): MeasureText {
   const cache = new Map<string, number>();
   return (text: string, font: FontSpec): number => {
-    const fontStr = fontString(font.sizePx, font.weight);
+    const fontStr = fontString(font.sizePx, font.weight, font.family);
     const key = `${fontStr}\u0000${text}`;
     const hit = cache.get(key);
     if (hit !== undefined) return hit;

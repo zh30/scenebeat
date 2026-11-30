@@ -1,157 +1,144 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { BlockRole, LayoutBlock, LayoutLine, SceneLayout } from '../core/sceneLayout';
-import { BLOCK_GAP_PX, QUOTE_MARK } from '../core/sceneTheme';
+import type { LayoutElement, LayoutLine, SceneLayout, TextElement, ValueElement } from '../core/sceneLayout';
+import { PALETTE } from '../core/sceneTheme';
 import type { Scene } from '../core/types';
 
-/** Scene-change transition duration (Req 5.10: 300 to 600 ms). */
-export const TRANSITION_MS = 450;
-/** Reduced-motion transition duration (Req 5.11: 200 ms or less, opacity only). */
-export const REDUCED_MOTION_TRANSITION_MS = 150;
+/** Fallback_View scene-change fade (scene-visuals Requirement 17.5). */
+export const FALLBACK_FADE_MS = 200;
 
 export interface SceneViewProps {
   scene: Scene;
-  /** Canvas_Layout of the scene; positions and line breaks are in logical frame px. */
+  /** Canvas_Layout of the scene; positions are in logical frame px. */
   layout: SceneLayout;
-  /** Transition duration in ms. Defaults to TRANSITION_MS, or REDUCED_MOTION_TRANSITION_MS when reducedMotion is set. */
-  transitionMs?: number;
-  /** When true, the enter transition animates opacity only. */
-  reducedMotion?: boolean;
 }
 
-/** MVP class name of each block's text element, kept so existing selectors still match. */
-const BLOCK_CLASS: Record<BlockRole, string> = {
-  value: 'sb-big-number__value',
-  keywords: 'sb-keyword-highlight__text',
-  quote: 'sb-quote__text',
-  label: 'sb-timeline__label',
-  caption: 'sb-scene__caption',
-};
-
-/** One line: its segments (keyword highlights as <mark>) plus any trailing spaces of the cut. */
-function renderLine(line: LayoutLine): ReactNode[] {
-  const shown = line.text.trimEnd();
-  const trailing = line.text.slice(shown.length);
-  const nodes: ReactNode[] = line.segments.map((seg, i) =>
-    seg.highlight ? (
-      <mark key={i} className="sb-keyword">
-        {seg.text}
-      </mark>
-    ) : (
-      seg.text
-    ),
-  );
-  if (trailing !== '') nodes.push(trailing);
-  return nodes;
+/** Class name of each text block, kept from the MVP so existing selectors still match. */
+function blockClass(id: string): string {
+  if (id.startsWith('value')) return 'sb-big-number__value';
+  if (id.startsWith('quote')) return 'sb-quote__text';
+  if (id.startsWith('label')) return 'sb-timeline__label';
+  if (id.startsWith('statement')) return 'sb-keyword-highlight__text';
+  if (id.startsWith('kicker')) return 'sb-timeline__kicker';
+  if (id.startsWith('attribution')) return 'sb-quote__attribution';
+  return 'sb-scene__caption';
 }
 
-/** Lines separated by <br>, so the block's textContent equals its text when not truncated. */
-function renderLines(lines: readonly LayoutLine[]): ReactNode[] {
-  const out: ReactNode[] = [];
-  lines.forEach((line, i) => {
-    if (i > 0) out.push(<br key={`br-${i}`} />);
-    out.push(<span key={`l-${i}`}>{renderLine(line)}</span>);
-  });
-  return out;
-}
-
-function renderDecoration(template: Scene['template'], block: LayoutBlock): ReactNode {
-  if (block.decorationHeight <= 0) return null;
-  const style: CSSProperties = { height: `${block.decorationHeight}px` };
-  if (template === 'quote' && block.role === 'quote') {
-    return (
-      <div
-        className="sb-quote__mark"
-        aria-hidden="true"
-        style={{ ...style, fontSize: `${block.font.sizePx}px`, lineHeight: `${block.decorationHeight}px` }}
-      >
-        {QUOTE_MARK}
-      </div>
-    );
-  }
-  if (template === 'timeline' && block.role === 'label') {
-    return (
-      <div className="sb-timeline__track" aria-hidden="true" style={style}>
-        <span className="sb-timeline__dot" />
-      </div>
-    );
-  }
-  return null;
-}
-
-function renderBlock(template: Scene['template'], block: LayoutBlock, i: number): ReactNode {
-  const textStyle: CSSProperties = {
-    margin: 0,
-    width: `${block.maxWidth}px`,
-    maxWidth: 'none',
-    fontSize: `${block.font.sizePx}px`,
-    fontWeight: block.font.weight,
-    lineHeight: `${block.lineHeightPx}px`,
-    color: block.color,
-    whiteSpace: 'nowrap',
+function lineStyle(el: TextElement, line: LayoutLine): CSSProperties {
+  return {
+    position: 'absolute',
+    left: `${line.x}px`,
+    top: `${line.baseline - el.lineHeightPx * 0.8}px`,
+    font: el.fontCss,
+    lineHeight: `${el.lineHeightPx}px`,
+    whiteSpace: 'pre',
+    color: el.color,
+    opacity: el.alpha,
   };
-  const className = BLOCK_CLASS[block.role];
-  const lines = renderLines(block.lines);
-  const text =
-    block.role === 'quote' ? (
-      <blockquote className={className} style={textStyle}>
-        {lines}
-      </blockquote>
-    ) : block.role === 'caption' || block.role === 'keywords' ? (
-      <p className={className} style={textStyle}>
-        {lines}
-      </p>
-    ) : (
-      <div className={className} style={textStyle}>
-        {lines}
-      </div>
-    );
+}
+
+function renderLine(el: TextElement, line: LayoutLine, accent: string, soft: string, key: string): ReactNode {
+  const trailing = line.text.slice(line.text.trimEnd().length);
   return (
-    <div key={i} className={`sb-scene__block sb-scene__block--${block.role}`} data-role={block.role}>
-      {renderDecoration(template, block)}
-      {text}
+    <span key={key} style={lineStyle(el, line)}>
+      {line.segments.map((seg, i) =>
+        seg.keyword !== null ? (
+          <mark key={i} className="sb-keyword" style={{ background: seg.keyword === 0 ? soft : 'transparent', color: seg.keyword === 0 ? undefined : accent }}>
+            {seg.text}
+          </mark>
+        ) : seg.accent ? (
+          <span key={i} style={{ color: accent }}>
+            {seg.text}
+          </span>
+        ) : (
+          seg.text
+        ),
+      )}
+      {trailing}
+    </span>
+  );
+}
+
+function renderValue(el: ValueElement): ReactNode {
+  const style: CSSProperties = {
+    position: 'absolute',
+    left: `${el.prefix.x}px`,
+    top: `${el.box.y}px`,
+    height: `${el.box.height}px`,
+    lineHeight: `${el.box.height}px`,
+    whiteSpace: 'pre',
+    color: el.color,
+  };
+  return (
+    <div key={el.id} className="sb-big-number__value" style={style}>
+      {el.prefix.text !== '' && <span style={{ font: el.affixFontCss }}>{el.prefix.text}</span>}
+      <span style={{ font: el.numberFontCss, fontVariantNumeric: 'tabular-nums' }}>{el.numberPart}</span>
+      {el.suffix.text !== '' && <span style={{ font: el.affixFontCss }}>{el.suffix.text}</span>}
     </div>
   );
 }
 
 /**
- * Renders one Scene from its Canvas_Layout (Req 5.1, 8.6). Coordinates are in
- * logical frame px; the Player scales the stage to fit the screen.
- * The inner element is keyed by scene index, so each scene change remounts it
- * and replays the enter transition (transform + opacity, or opacity only).
+ * Fallback_View (scenebeat-scene-visuals Requirement 17.5): the Settled_Frame
+ * text of the Canvas_Layout as DOM, at the layout positions, with the template
+ * colours on the Base_Background gradient. Used only when the browser cannot
+ * create a 2D canvas context; its only motion is a 200 ms fade on scene change.
  */
-export function SceneView({ scene, layout, transitionMs, reducedMotion = false }: SceneViewProps) {
-  const ms = transitionMs ?? (reducedMotion ? REDUCED_MOTION_TRANSITION_MS : TRANSITION_MS);
-  const gapPx = BLOCK_GAP_PX * layout.scale;
-  const style = {
-    '--sb-transition-ms': `${ms}ms`,
-    animationDuration: `${ms}ms`,
+export function SceneView({ scene, layout }: SceneViewProps) {
+  const palette = PALETTE[scene.template];
+  const blocks: Array<{ id: string; lines: TextElement[] } | { id: string; value: ValueElement } | { id: string; deco: TextElement }> = [];
+  for (const el of layout.elements as LayoutElement[]) {
+    if (el.type === 'value') blocks.push({ id: el.id, value: el });
+    else if (el.type === 'text') {
+      if (el.role === 'mark' || el.role === 'qmark') {
+        blocks.push({ id: el.id, deco: el });
+        continue;
+      }
+      const key = el.id.replace(/-\d+$/, '');
+      const last = blocks[blocks.length - 1];
+      if (last && 'lines' in last && last.id === key) last.lines.push(el);
+      else blocks.push({ id: key, lines: [el] });
+    }
+  }
+  const style: CSSProperties = {
     position: 'absolute',
-    left: `${layout.stack.x}px`,
-    top: `${layout.stack.y}px`,
-    width: `${layout.stack.width}px`,
-    height: `${layout.stack.height}px`,
-    maxWidth: 'none',
-    gap: `${gapPx}px`,
-    justifyContent: 'flex-start',
-  } as CSSProperties;
-  const className = [
-    'sb-scene',
-    `sb-scene--${scene.template}`,
-    reducedMotion ? 'sb-scene--reduced-motion' : 'sb-scene--motion',
-  ].join(' ');
-
+    inset: 0,
+    width: `${layout.width}px`,
+    height: `${layout.height}px`,
+    background: `linear-gradient(${PALETTE.base.top}, ${PALETTE.base.bottom})`,
+    animationName: 'sb-scene-fade',
+    animationDuration: `${FALLBACK_FADE_MS}ms`,
+    animationTimingFunction: 'linear',
+  };
   return (
     <div
-      key={scene.index}
-      className={className}
-      style={style}
-      data-template={scene.template}
-      data-transition-ms={ms}
-      data-scale={layout.scale}
-      data-truncated={layout.truncated ? 'true' : undefined}
+      className={`sb-scene sb-scene--${scene.template}`}
       data-testid="scene-view"
+      data-template={scene.template}
+      data-scale={String(layout.scale)}
+      data-truncated={layout.truncated ? 'true' : undefined}
+      style={style}
     >
-      {layout.blocks.map((block, i) => renderBlock(scene.template, block, i))}
+      {blocks.map((b) => {
+        if ('value' in b) return renderValue(b.value);
+        if ('deco' in b) {
+          return (
+            <span key={b.id} aria-hidden="true">
+              {renderLine(b.deco, b.deco.lines[0], palette.accent, palette.soft, b.id)}
+            </span>
+          );
+        }
+        const lines = b.lines.map((el, i) => renderLine(el, el.lines[0], palette.accent, palette.soft, `${b.id}-${i}`));
+        const cls = blockClass(b.id);
+        return b.id === 'quote' ? (
+          <blockquote key={b.id} className={cls} style={{ display: 'contents', margin: 0 }}>
+            {lines}
+          </blockquote>
+        ) : (
+          <div key={b.id} className={cls} style={{ display: 'contents' }}>
+            {lines}
+          </div>
+        );
+      })}
     </div>
   );
 }

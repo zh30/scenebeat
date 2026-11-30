@@ -11,15 +11,46 @@ export type TemplateAssignment = {
 
 const QUOTE_RE = /"([^"]*)"|“([^”]*)”|「([^」]*)」|『([^』]*)』/g;
 
-/** Returns the trimmed inner text of the first quotation with non-empty inner text, or null. */
-export function matchQuote(sentence: string): string | null {
+/** The first recognized quotation in a sentence. */
+export interface QuoteMatch {
+  /** UTF-16 index of the opening delimiter. */
+  start: number;
+  /** UTF-16 index just past the closing delimiter (exclusive). */
+  end: number;
+  /** Opening delimiter: `"`, `“`, `「`, or `『`. */
+  open: string;
+  /** Closing delimiter: `"`, `”`, `」`, or `』`. */
+  close: string;
+  /** Trimmed inner text (never empty). */
+  inner: string;
+}
+
+/**
+ * Returns the first quotation with non-empty trimmed inner text (the one the
+ * Template_Assigner recognizes), or null.
+ */
+export function findQuote(sentence: string): QuoteMatch | null {
   const re = new RegExp(QUOTE_RE.source, 'g');
   let m: RegExpExecArray | null;
   while ((m = re.exec(sentence)) !== null) {
     const inner = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? '').trim();
-    if (inner.length > 0) return inner;
+    if (inner.length > 0) {
+      const whole = m[0];
+      return {
+        start: m.index,
+        end: m.index + whole.length,
+        open: whole[0],
+        close: whole[whole.length - 1],
+        inner,
+      };
+    }
   }
   return null;
+}
+
+/** Returns the trimmed inner text of the first quotation with non-empty inner text, or null. */
+export function matchQuote(sentence: string): string | null {
+  return findQuote(sentence)?.inner ?? null;
 }
 
 // ---------------------------------------------------------------------------

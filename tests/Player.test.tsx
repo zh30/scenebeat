@@ -1,14 +1,15 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Player, type PlayerProps } from '../src/components/Player';
-import { REDUCED_MOTION_TRANSITION_MS, TRANSITION_MS } from '../src/components/SceneView';
+import { FALLBACK_FADE_MS } from '../src/components/SceneView';
+import { TEMPLATE_LABELS } from '../src/components/templateLabels';
 import type { Scene, Storyboard } from '../src/core/types';
-import { ASPECT_RATIOS } from '../src/core/aspectRatio';
-import { layoutScene } from '../src/core/sceneLayout';
+import { ASPECT_RATIOS, getAspectRatio } from '../src/core/aspectRatio';
+import { layoutScene, type SceneLayout } from '../src/core/sceneLayout';
+import { detectVariant } from '../src/core/sceneVariant';
 import { fitStage } from '../src/core/stageFit';
 import { fallbackMeasure } from '../src/video/measure';
+import { createManualStage } from './manualStage';
 
 const scenes: Scene[] = [
   { index: 0, text: 'Revenue grew 45% last year.', template: 'big-number', durationMs: 2500, data: { value: '45%' } },
@@ -44,34 +45,13 @@ function renderPlayer(overrides: Partial<PlayerProps> = {}) {
 const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
 const sceneView = () => screen.getByTestId('scene-view');
 
-/** Installs a matchMedia stub reporting the given reduced-motion preference. */
-function mockMatchMedia(reduce: boolean) {
-  const impl = vi.fn((query: string) => ({
-    matches: reduce && query === '(prefers-reduced-motion: reduce)',
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(() => false),
-  }));
-  Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: impl });
-  return impl;
-}
-
-const originalMatchMedia = window.matchMedia;
-
-afterEach(() => {
-  Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: originalMatchMedia });
-});
-
 describe('Player template layouts (Req 5.1)', () => {
   it('renders the big-number layout with the highlighted value', () => {
     const { container } = renderPlayer({ index: 0 });
     expect(sceneView().dataset.template).toBe('big-number');
     expect(container.querySelector('.sb-big-number__value')?.textContent).toBe('45%');
-    expect(screen.getByText(scenes[0].text)).toBeTruthy();
+    const caption = Array.from(container.querySelectorAll('.sb-scene__caption')).map((c) => c.textContent).join(' ');
+    expect(caption).toContain('Revenue grew');
   });
 
   it('renders the quote layout with the quoted text', () => {
@@ -173,66 +153,32 @@ describe('Player empty state (Req 5.12)', () => {
   });
 });
 
-describe('Player transitions (Req 5.10, 5.11)', () => {
-  const css = readFileSync(resolve(__dirname, '../src/styles/app.css'), 'utf8');
-  const keyframes = (name: string) => {
-    const match = css.match(new RegExp(`@keyframes\\s+${name}\\s*\\{([\\s\\S]*?)\\n\\}`));
-    return match?.[1] ?? '';
-  };
-
-  it('uses a motion transition between 300 and 600 ms with no reduced-motion preference', () => {
-    mockMatchMedia(false);
+describe('Player Fallback_View motion (scene-visuals Req 17.5, 22.1)', () => {
+  it('fades the Fallback_View only, with no motion classes', () => {
     renderPlayer();
     const view = sceneView();
-    const ms = Number(view.dataset.transitionMs);
-    expect(ms).toBe(TRANSITION_MS);
-    expect(ms).toBeGreaterThanOrEqual(300);
-    expect(ms).toBeLessThanOrEqual(600);
-    expect(view.style.animationDuration).toBe(`${ms}ms`);
-    expect(view.classList.contains('sb-scene--motion')).toBe(true);
-    expect(view.classList.contains('sb-scene--reduced-motion')).toBe(false);
-  });
-
-  it('treats missing matchMedia as no preference', () => {
-    Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: undefined });
-    renderPlayer();
-    expect(sceneView().classList.contains('sb-scene--motion')).toBe(true);
-    expect(Number(sceneView().dataset.transitionMs)).toBe(TRANSITION_MS);
-  });
-
-  it('switches to an opacity-only fade of 200 ms or less when the OS reports reduced motion', () => {
-    const mm = mockMatchMedia(true);
-    renderPlayer();
-    expect(mm).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
-    const view = sceneView();
-    const ms = Number(view.dataset.transitionMs);
-    expect(ms).toBe(REDUCED_MOTION_TRANSITION_MS);
-    expect(ms).toBeLessThanOrEqual(200);
-    expect(view.style.animationDuration).toBe(`${ms}ms`);
-    expect(view.classList.contains('sb-scene--reduced-motion')).toBe(true);
     expect(view.classList.contains('sb-scene--motion')).toBe(false);
+    expect(view.classList.contains('sb-scene--reduced-motion')).toBe(false);
+    expect(view.style.animationName).toBe('sb-scene-fade');
+    expect(view.style.animationDuration).toBe(`${FALLBACK_FADE_MS}ms`);
+    expect(FALLBACK_FADE_MS).toBeLessThanOrEqual(200);
   });
 
-  it('lets the reducedMotion prop override the OS preference', () => {
-    mockMatchMedia(false);
-    renderPlayer({ reducedMotion: true });
-    expect(sceneView().classList.contains('sb-scene--reduced-motion')).toBe(true);
+  it('replays the fade on scene change by remounting the Fallback_View', () => {
+    const { props, rerender } = renderPlayer({ index: 0 });
+    const first = sceneView();
+    rerender(<Player {...props} index={1} />);
+    expect(sceneView()).not.toBe(first);
   });
 
-  it('defines the reduced-motion keyframes with opacity only and the motion keyframes with transform', () => {
-    const fade = keyframes('sb-scene-fade');
-    const enter = keyframes('sb-scene-enter');
-    expect(fade).toContain('opacity');
-    expect(fade).not.toMatch(/transform|translate|scale/);
-    expect(enter).toContain('opacity');
-    expect(enter).toContain('transform');
-    expect(css).toMatch(/\.sb-scene--reduced-motion\s*\{[^}]*animation-name:\s*sb-scene-fade/);
-    expect(css).toMatch(/\.sb-scene--motion\s*\{[^}]*animation-name:\s*sb-scene-enter/);
+  it('shows no canvas and no text alternative without a 2D context', () => {
+    const { container } = renderPlayer();
+    expect(container.querySelector('canvas')).toBeNull();
+    expect(screen.queryByTestId('scene-text-alt')).toBeNull();
   });
 });
 
 describe('Player aspect ratio stage (Req 8.5)', () => {
-  const css = readFileSync(resolve(__dirname, '../src/styles/app.css'), 'utf8');
   const screenEl = (container: HTMLElement) => container.querySelector('.sb-player__screen') as HTMLElement;
   const stageEl = (container: HTMLElement) => container.querySelector('.sb-stage') as HTMLElement;
 
@@ -245,7 +191,7 @@ describe('Player aspect ratio stage (Req 8.5)', () => {
   });
 
   it.each(ASPECT_RATIOS.map((r) => [r.id, r] as const))(
-    'sets data-ratio, ratio custom properties, and stage size for %s',
+    'sets data-ratio, ratio custom properties, and the Fallback_View frame size for %s',
     (id, spec) => {
       const { container } = renderPlayer({ ratio: id });
       const el = screenEl(container);
@@ -253,7 +199,6 @@ describe('Player aspect ratio stage (Req 8.5)', () => {
       expect(el.dataset.ratio).toBe(id);
       expect(el.style.getPropertyValue('--sb-ratio-w')).toBe(w);
       expect(el.style.getPropertyValue('--sb-ratio-h')).toBe(h);
-      expect(Number(w) * spec.height).toBe(Number(h) * spec.width);
       const stage = stageEl(container);
       expect(stage.style.width).toBe(`${spec.width}px`);
       expect(stage.style.height).toBe(`${spec.height}px`);
@@ -261,13 +206,7 @@ describe('Player aspect ratio stage (Req 8.5)', () => {
     },
   );
 
-  it('derives aspect-ratio in app.css from the ratio custom properties', () => {
-    expect(css).toMatch(
-      /\.sb-player__screen\s*\{[^}]*aspect-ratio:\s*var\(--sb-ratio-w\)\s*\/\s*var\(--sb-ratio-h\)/,
-    );
-  });
-
-  it('scales the stage by screen width / frame width', () => {
+  it('scales the Fallback_View from frame px to the Stage_Frame width', () => {
     const desc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
     Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 540 });
     try {
@@ -343,52 +282,70 @@ describe('Player stage fit (Req 7.4, 7.5)', () => {
   });
 });
 
-describe('Player layout matches layoutScene (Req 8.6)', () => {
-  /** Line texts of each rendered block, read from the <span> per line. */
-  function renderedBlocks(container: HTMLElement) {
-    return Array.from(container.querySelectorAll<HTMLElement>('.sb-scene__block')).map((block) => ({
-      role: block.dataset.role,
-      lines: Array.from(block.querySelectorAll(':scope > :not([aria-hidden]) > span')).map((s) => s.textContent),
-    }));
+describe('Player Fallback_View matches the Canvas_Layout (scene-visuals Req 17.5, 21.6)', () => {
+  /** Visible text of the Fallback_View, without the aria-hidden decorations. */
+  function visibleText(view: HTMLElement): string {
+    const clone = view.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    return clone.textContent ?? '';
+  }
+
+  /** The same text read from the layout: every text line and value in element order. */
+  function layoutText(layout: SceneLayout): string {
+    let out = '';
+    for (const el of layout.elements) {
+      if (el.type === 'value') out += el.prefix.text + el.numberPart + el.suffix.text;
+      else if (el.type === 'text' && el.role !== 'mark' && el.role !== 'qmark') out += el.lines.map((l) => l.text).join('');
+    }
+    return out;
   }
 
   it.each(ASPECT_RATIOS.flatMap((r) => scenes.map((s) => [r.id, s.index] as const)))(
-    'renders the fallbackMeasure layout lines at %s for scene %i',
+    'renders the fallbackMeasure layout text at %s for scene %i',
     (ratio, index) => {
-      const { container } = renderPlayer({ ratio, index });
-      const layout = layoutScene(scenes[index], ratio, fallbackMeasure);
+      renderPlayer({ ratio, index });
+      const layout = layoutScene(scenes[index], detectVariant(scenes[index]), ratio, fallbackMeasure);
       expect(sceneView().dataset.scale).toBe(String(layout.scale));
-      expect(renderedBlocks(container)).toEqual(
-        layout.blocks.map((b) => ({ role: b.role, lines: b.lines.map((l) => l.text) })),
-      );
+      expect(visibleText(sceneView())).toBe(layoutText(layout));
+      expect(layout.width).toBe(getAspectRatio(ratio).width);
     },
   );
 
-  it('splits a long text into several lines that join back to the text', () => {
-    const text = 'Growth beats perfection when teams ship small changes every single day. '.repeat(4).trim();
-    const long: Scene = { index: 0, text, template: 'keyword-highlight', durationMs: 8000, data: { keywords: ['Growth'] } };
-    const { container } = renderPlayer({ storyboard: { ...storyboard, sceneCount: 1, scenes: [long] }, ratio: '9:16' });
-    const block = renderedBlocks(container).find((b) => b.role === 'keywords');
-    expect(block!.lines.length).toBeGreaterThan(1);
-    expect(block!.lines.join('')).toBe(text);
-    expect(container.querySelectorAll('.sb-keyword-highlight__text br').length).toBe(block!.lines.length - 1);
-    expect(sceneView().dataset.truncated).toBeUndefined();
-  });
-
   it('marks a scene that does not fit as truncated with an ellipsis', () => {
-    const text = '增长'.repeat(1000); // 2000 code points; does not fit even at scale 0.4
+    const text = '增长'.repeat(1000);
     const long: Scene = { index: 0, text, template: 'keyword-highlight', durationMs: 8000, data: { keywords: ['增长'] } };
-    const { container } = renderPlayer({ storyboard: { ...storyboard, sceneCount: 1, scenes: [long] }, ratio: '9:16' });
+    renderPlayer({ storyboard: { ...storyboard, sceneCount: 1, scenes: [long] }, ratio: '9:16' });
     expect(sceneView().dataset.truncated).toBe('true');
-    expect(sceneView().dataset.scale).toBe('0.4');
-    const lines = renderedBlocks(container).flatMap((b) => b.lines);
-    expect(lines[lines.length - 1]!.trimEnd().endsWith('…')).toBe(true);
+    expect(visibleText(sceneView()).trimEnd().endsWith('…')).toBe(true);
   });
 
-  it('uses the measure prop for layout', () => {
+  it('lays out with the measure prop, the measurer App also gives the video renderer', () => {
     const measure = vi.fn(fallbackMeasure);
     renderPlayer({ measure });
     expect(measure).toHaveBeenCalled();
+  });
+});
+
+describe('Player canvas stage (scene-visuals Req 16.5, 17, 20)', () => {
+  it('paints on an aria-hidden canvas with a text alternative outside any live region', () => {
+    const stage = createManualStage();
+    const long = '增长'.repeat(1000);
+    const scene: Scene = { index: 0, text: long, template: 'keyword-highlight', durationMs: 8000, data: { keywords: ['增长'] } };
+    const { container } = renderPlayer({ stage: stage.deps, storyboard: { ...storyboard, sceneCount: 1, scenes: [scene] } });
+    const canvas = container.querySelector('canvas.sb-stage-canvas');
+    expect(canvas?.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.queryByTestId('scene-view')).toBeNull();
+    const alt = screen.getByTestId('scene-text-alt');
+    expect(alt.textContent).toBe(`${TEMPLATE_LABELS['keyword-highlight']}: ${long}`);
+    expect(alt.closest('[aria-live]')).toBeNull();
+    expect(stage.rec.calls.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the controls working with the canvas stage', () => {
+    const stage = createManualStage();
+    const { props } = renderPlayer({ stage: stage.deps, index: 1 });
+    fireEvent.click(button('Next'));
+    expect(props.onNext).toHaveBeenCalledTimes(1);
   });
 });
 

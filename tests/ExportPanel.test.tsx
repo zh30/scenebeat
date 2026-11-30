@@ -103,6 +103,9 @@ function fakeContext(width: number, height: number): FrameContext {
   return {
     canvas: { width, height },
     fillStyle: '#000',
+    strokeStyle: '#000',
+    lineWidth: 1,
+    lineCap: 'butt',
     globalAlpha: 1,
     font: '10px sans-serif',
     textBaseline: 'alphabetic',
@@ -121,6 +124,8 @@ function fakeContext(width: number, height: number): FrameContext {
     arcTo: noop,
     closePath: noop,
     fill: noop,
+    stroke: noop,
+    createPattern: () => null,
     createLinearGradient: gradient,
     createRadialGradient: gradient,
     measureText: (text) => ({ width: text.length * 10 }),
@@ -184,6 +189,7 @@ function createFakeDeps(isTypeSupported: (type: string) => boolean = (t) => t ==
     createRecorder: () => recorder,
     clock,
     fontsReady: () => Promise.resolve(),
+    createTile: () => null,
     isTypeSupported,
     visibility: {
       isHidden: () => false,

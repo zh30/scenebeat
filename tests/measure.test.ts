@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FontSpec } from '../src/core/sceneLayout';
-import { FONT_FAMILY } from '../src/core/sceneTheme';
+import { FONT_FAMILY, SERIF_FAMILY } from '../src/core/sceneTheme';
 import {
   MEASURE_CACHE_LIMIT,
   createBrowserMeasure,
@@ -33,6 +33,10 @@ describe('fallbackMeasure', () => {
     expect(fallbackMeasure('', F100)).toBe(0);
   });
 
+  it('ignores the font family', () => {
+    expect(fallbackMeasure('ab中', { sizePx: 100, weight: 600, family: 'serif' })).toBe(fallbackMeasure('ab中', F100));
+  });
+
   it('counts by code point, not UTF-16 unit', () => {
     expect(fallbackMeasure('😀', F100)).toBeCloseTo(55);
   });
@@ -63,6 +67,15 @@ describe('createCanvasMeasure', () => {
     measure('abcd', F100);
     expect(calls).toHaveLength(3);
     expect(calls[1].font).toBe(`800 100px ${FONT_FAMILY}`);
+  });
+
+  it('uses the serif stack for the serif family and keys the cache by family (scene-visuals 8.4)', () => {
+    const { ctx, calls } = fakeCtx();
+    const measure = createCanvasMeasure(ctx);
+    measure('quote', { sizePx: 96, weight: 600, family: 'serif' });
+    measure('quote', { sizePx: 96, weight: 600, family: 'sans' });
+    measure('quote', { sizePx: 96, weight: 600 });
+    expect(calls.map((c) => c.font)).toEqual([`600 96px ${SERIF_FAMILY}`, `600 96px ${FONT_FAMILY}`]);
   });
 
   it('clears the cache beyond the limit and keeps measuring correctly', () => {
