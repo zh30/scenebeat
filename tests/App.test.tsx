@@ -138,8 +138,8 @@ const countOf = (template: string) =>
 const listItems = (container: HTMLElement) => Array.from(container.querySelectorAll('.sb-list__item'));
 const rowText = (container: HTMLElement, n: number) =>
   listItems(container)[n - 1].querySelector('.sb-list__text')?.textContent;
-const rowChip = (container: HTMLElement, n: number) =>
-  listItems(container)[n - 1].querySelector('.sb-editor__chip')?.textContent;
+const rowEdited = (container: HTMLElement, n: number) =>
+  listItems(container)[n - 1].querySelector('.sb-list__edited') !== null;
 const playerTag = (container: HTMLElement) => container.querySelector('.sb-player__tag')?.textContent;
 const playerScreen = (container: HTMLElement) =>
   container.querySelector('.sb-player__screen') as HTMLElement;
@@ -147,6 +147,9 @@ const radio = (name: string | RegExp) => screen.getByRole('radio', { name }) as 
 const isPlaying = () => screen.queryByRole('button', { name: 'Pause' }) !== null;
 
 const saveSceneText = (n: number, value: string) => {
+  // Only the Current_Scene's row has the Edit text action, so select the row first.
+  const row = document.querySelectorAll('.sb-list__item')[n - 1].querySelector('.sb-list__row') as HTMLElement;
+  fireEvent.click(row);
   fireEvent.click(button(`Edit text of scene ${n}`));
   fireEvent.change(screen.getByLabelText(`Text of scene ${n}`), { target: { value } });
   fireEvent.click(button(`Save text of scene ${n}`));
@@ -171,8 +174,8 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     expect(countOf('keyword-highlight')).toBe(2);
     expect(playerTag(container)).toBe('Quote');
     expect(container.querySelector('.sb-stage blockquote.sb-quote__text')).not.toBeNull();
-    expect(rowChip(container, 2)).toBe('Edited');
-    expect(rowChip(container, 1)).toBe('Auto');
+    expect(rowEdited(container, 2)).toBe(true);
+    expect(rowEdited(container, 1)).toBe(false);
 
     advance(10_000);
     expect(position(container)).toBe('2 / 3');
@@ -183,7 +186,7 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     loadText(EDIT_TRANSCRIPT);
     fireEvent.click(button('Next'));
     fireEvent.click(button('Play'));
-    fireEvent.click(button('Edit text of scene 3'));
+    fireEvent.click(button('Edit text of scene 2'));
     expect(isPlaying()).toBe(false);
     expect(position(container)).toBe('2 / 3');
   });
@@ -197,7 +200,7 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     expect(textarea().value).toBe(EDIT_TRANSCRIPT);
     expect(total()).toBe(3);
     expect(rowText(container, 1)).toBe('Revenue grew 45%. Really! Yes.');
-    expect(rowChip(container, 1)).toBe('Edited');
+    expect(rowEdited(container, 1)).toBe(true);
     // Template re-assigned from the edited text (no manual template).
     expect(templateSelect(1).value).toBe('big-number');
     expect(countOf('big-number')).toBe(1);
@@ -210,7 +213,7 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     saveSceneText(2, '   ');
     expect(screen.getByRole('alert').textContent).toBe("Scene text can't be empty.");
     expect(rowText(container, 2)).toBe('Charlie delta.');
-    expect(rowChip(container, 2)).toBe('Auto');
+    expect(rowEdited(container, 2)).toBe(false);
   });
 
   it('"Reset to automatic" restores the automatic scene', () => {
@@ -218,13 +221,53 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     loadText(EDIT_TRANSCRIPT);
     fireEvent.change(templateSelect(3), { target: { value: 'timeline' } });
     saveSceneText(3, 'Something new.');
-    expect(rowChip(container, 3)).toBe('Edited');
+    expect(rowEdited(container, 3)).toBe(true);
 
     fireEvent.click(button('Reset scene 3 to automatic'));
     expect(rowText(container, 3)).toBe('Echo foxtrot.');
     expect(templateSelect(3).value).toBe('keyword-highlight');
-    expect(rowChip(container, 3)).toBe('Auto');
-    expect(button('Reset scene 3 to automatic').disabled).toBe(true);
+    expect(rowEdited(container, 3)).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Reset scene 3 to automatic' })).toBeNull();
+  });
+});
+
+describe('App template change on another row (scenebeat-scene-list Req 3.6, 3.7, 4.5, 13.7)', () => {
+  it('a template change on scene 3 keeps scene 1 current, stops playback, and marks row 3 in the same render', () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    fireEvent.click(button('Play'));
+    expect(isPlaying()).toBe(true);
+    expect(position(container)).toBe('1 / 3');
+    expect(rowEdited(container, 3)).toBe(false);
+
+    fireEvent.change(templateSelect(3), { target: { value: 'timeline' } });
+
+    // Same render as the change: no timers advanced before these checks.
+    expect(rowEdited(container, 3)).toBe(true);
+    expect(templateSelect(3).value).toBe('timeline');
+    expect(isPlaying()).toBe(false);
+    expect(position(container)).toBe('1 / 3');
+    const rows = currentRows(container);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].querySelector('.sb-list__index')?.textContent).toBe('1');
+    expect(rowEdited(container, 1)).toBe(false);
+
+    advance(10_000);
+    expect(position(container)).toBe('1 / 3');
+  });
+
+  it('choosing the shown template leaves the row unedited', () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    const shown = templateSelect(3).value;
+    expect(shown).toBe('keyword-highlight');
+
+    // A native select fires no change for the same value; fire one explicitly.
+    fireEvent.change(templateSelect(3), { target: { value: shown } });
+
+    expect(rowEdited(container, 3)).toBe(false);
+    expect(templateSelect(3).value).toBe(shown);
+    expect(position(container)).toBe('1 / 3');
   });
 });
 
@@ -238,16 +281,16 @@ describe('App edits across transcript changes (Req 6.1, 6.3, 6.4, 6.6)', () => {
     // Change the first sentence: both edits stay.
     loadText('Golf hotel. Charlie delta. Echo foxtrot.');
     expect(templateSelect(2).value).toBe('quote');
-    expect(rowChip(container, 2)).toBe('Edited');
+    expect(rowEdited(container, 2)).toBe(true);
     expect(rowText(container, 3)).toBe('Echo edited.');
 
     // Insert a sentence at the start: the edits follow their sentences.
     loadText('New start. Golf hotel. Charlie delta. Echo foxtrot.');
     expect(total()).toBe(4);
     expect(templateSelect(3).value).toBe('quote');
-    expect(rowChip(container, 3)).toBe('Edited');
+    expect(rowEdited(container, 3)).toBe(true);
     expect(rowText(container, 4)).toBe('Echo edited.');
-    expect(rowChip(container, 2)).toBe('Auto');
+    expect(rowEdited(container, 2)).toBe(false);
   });
 
   it('drops an edit whose sentence is removed from the transcript', () => {
@@ -257,7 +300,7 @@ describe('App edits across transcript changes (Req 6.1, 6.3, 6.4, 6.6)', () => {
     loadText('Alpha bravo. Echo foxtrot.');
     loadText(EDIT_TRANSCRIPT);
     expect(templateSelect(2).value).toBe('keyword-highlight');
-    expect(rowChip(container, 2)).toBe('Auto');
+    expect(rowEdited(container, 2)).toBe(false);
   });
 
   it('"Clear" drops every edit', () => {
@@ -270,7 +313,7 @@ describe('App edits across transcript changes (Req 6.1, 6.3, 6.4, 6.6)', () => {
 
     loadText(EDIT_TRANSCRIPT);
     expect(templateSelect(1).value).toBe('keyword-highlight');
-    expect(rowChip(container, 1)).toBe('Auto');
+    expect(rowEdited(container, 1)).toBe(false);
   });
 });
 
@@ -453,7 +496,7 @@ describe('App locks controls while a video renders (Req 15.3)', () => {
     expect(button('Load sample').disabled).toBe(true);
     expect(button('Clear').disabled).toBe(true);
     expect(templateSelect(1).disabled).toBe(true);
-    expect(button('Edit text of scene 1').disabled).toBe(true);
+    expect(button('Edit text of scene 2').disabled).toBe(true);
     // Radios are disabled through their <fieldset>, so check the :disabled state.
     expect(radio(/^9:16/).matches(':disabled')).toBe(true);
     expect(radio('Subtitles').matches(':disabled')).toBe(true);
@@ -470,5 +513,54 @@ describe('App locks controls while a video renders (Req 15.3)', () => {
     expect(templateSelect(1).disabled).toBe(false);
     expect(button('Download video').disabled).toBe(false);
     expect(button('Play').disabled).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Feature: scenebeat-scene-list — Scenes_Header (task 10.6)
+// ---------------------------------------------------------------------------
+
+describe('App Scenes_Header (scenebeat-scene-list Req 11.7, 11.8, 13.10)', () => {
+  it('shows exactly one scene total, in the Scenes_Header after the heading, and none in the Count_Line', () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+
+    const totals = screen.getAllByTestId('storyboard-total');
+    expect(totals).toHaveLength(1);
+    const header = container.querySelector('#sb-scenes')?.parentElement as HTMLElement;
+    expect(header).not.toBeNull();
+    expect(header.classList.contains('sb-step--scenes')).toBe(true);
+    expect(header.contains(totals[0])).toBe(true);
+    expect(totals[0].closest('.sb-list__summary')).toBeNull();
+    expect(container.querySelector('.sb-list__summary [data-testid="storyboard-total"]')).toBeNull();
+    expect(totals[0].closest('span.sb-list__total')?.textContent).toBe('3 scenes');
+
+    // The total follows the heading, and the hint follows the total (Req 11.7, 11.8).
+    const children = Array.from(header.children);
+    const headingAt = children.findIndex((el) => el.id === 'sb-scenes');
+    const totalAt = children.findIndex((el) => el.contains(totals[0]));
+    const hintAt = children.findIndex((el) => el.textContent === 'Click to preview');
+    expect(totalAt).toBe(headingAt + 1);
+    expect(hintAt).toBe(totalAt + 1);
+    expect(screen.getByText('Click to preview')).not.toBeNull();
+  });
+
+  it('updates the header total when the transcript changes, using "scene" for one', () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    loadText('Only one sentence here.');
+    const totals = screen.getAllByTestId('storyboard-total');
+    expect(totals).toHaveLength(1);
+    expect(container.querySelector('#sb-scenes')?.parentElement?.contains(totals[0])).toBe(true);
+    expect(totals[0].closest('span.sb-list__total')?.textContent).toBe('1 scene');
+  });
+
+  it('keeps "All scenes" as the accessible name of the Scenes_Panel region', () => {
+    render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    const region = screen.getByRole('region', { name: 'All scenes' });
+    expect(region.querySelector('#sb-scenes')?.textContent?.trim()).toBe('All scenes');
+    expect(region.querySelector('[data-testid="storyboard-total"]')).not.toBeNull();
+    expect(region.querySelector('.sb-list__rows')).not.toBeNull();
   });
 });

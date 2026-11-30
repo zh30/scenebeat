@@ -19,6 +19,19 @@ function shapeStyle(spec: AspectRatioSpec): CSSProperties {
   };
 }
 
+const HINT_SEPARATOR = ' · ';
+
+/**
+ * Splits a Ratio_Option hint at the first " · " (Requirement 16.7): the
+ * Ratio_Kind is the text before it (or the whole hint), the Ratio_Platforms
+ * are the separator and the rest (or empty). `kind + platforms === hint`.
+ */
+function splitHint(hint: string): { kind: string; platforms: string } {
+  const at = hint.indexOf(HINT_SEPARATOR);
+  if (at === -1) return { kind: hint, platforms: '' };
+  return { kind: hint.slice(0, at), platforms: hint.slice(at) };
+}
+
 /** "Video shape" radio group with one card per Aspect_Ratio (Requirement 8.1). */
 export function AspectRatioPicker({ value, onChange, disabled = false }: AspectRatioPickerProps) {
   const name = useId();
@@ -34,24 +47,31 @@ export function AspectRatioPicker({ value, onChange, disabled = false }: AspectR
       <div className="sb-ratio__options">
         {ASPECT_RATIOS.map((spec) => {
           const checked = spec.id === value;
+          const { kind, platforms } = splitHint(spec.hint);
           return (
             <label
               key={spec.id}
               className={checked ? 'sb-ratio__option sb-ratio__option--checked' : 'sb-ratio__option'}
               data-ratio={spec.id}
             >
+              {/* The explicit name keeps "label hint" exact (Req 16.4, 16.6): name-from-content
+                  trims each child span, which would drop the space before " · ". */}
               <input
                 type="radio"
                 className="sb-ratio__input sb-visually-hidden"
                 name={name}
                 value={spec.id}
+                aria-label={`${spec.label} ${spec.hint}`}
                 checked={checked}
                 onChange={handleChange}
               />
               <span className="sb-ratio__shape" style={shapeStyle(spec)} aria-hidden="true" />
               <span className="sb-ratio__text">
                 <span className="sb-ratio__label">{spec.label}</span>{' '}
-                <span className="sb-ratio__hint">{spec.hint}</span>
+                <span className="sb-ratio__hint">
+                  <span className="sb-ratio__kind">{kind}</span>
+                  {platforms !== '' && <span className="sb-ratio__platforms">{platforms}</span>}
+                </span>
               </span>
             </label>
           );

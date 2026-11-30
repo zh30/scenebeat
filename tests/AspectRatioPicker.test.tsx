@@ -65,4 +65,34 @@ describe('AspectRatioPicker', () => {
     const { radios } = renderPicker();
     for (const r of radios) expect(r.matches(':disabled')).toBe(false);
   });
+
+  // Requirements 16.3, 16.6, 16.7, 16.8: the hint is split into a Ratio_Kind and
+  // Ratio_Platforms element, derived from ASPECT_RATIOS, with the name unchanged.
+  it('shows the Ratio_Kind and Ratio_Platforms of each hint in separate elements', () => {
+    const PARTS = [
+      { id: '16:9', kind: 'Landscape', platforms: ' · YouTube' },
+      { id: '9:16', kind: 'Portrait', platforms: ' · TikTok, Reels, Shorts, 抖音' },
+      { id: '1:1', kind: 'Square', platforms: null },
+      { id: '4:5', kind: 'Portrait post', platforms: ' · Instagram' },
+    ] as const;
+    const { radios } = renderPicker();
+    PARTS.forEach(({ id, kind, platforms }, i) => {
+      const spec = ASPECT_RATIOS[i];
+      expect(spec.id).toBe(id);
+      const label = radios[i].closest('label');
+      expect(label).not.toBeNull();
+      const kindEl = label!.querySelectorAll('.sb-ratio__kind');
+      expect(kindEl).toHaveLength(1);
+      expect(kindEl[0].textContent).toBe(kind);
+      const platformsEl = label!.querySelectorAll('.sb-ratio__platforms');
+      if (platforms === null) {
+        expect(platformsEl).toHaveLength(0);
+      } else {
+        expect(platformsEl).toHaveLength(1);
+        expect(platformsEl[0].textContent).toBe(platforms);
+      }
+      expect(label!.querySelector('.sb-ratio__hint')?.textContent).toBe(spec.hint);
+      expect(screen.getByRole('radio', { name: `${spec.label} ${spec.hint}` })).toBe(radios[i]);
+    });
+  });
 });

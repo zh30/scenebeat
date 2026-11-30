@@ -31,15 +31,29 @@ SceneBeat turns a podcast or video transcript into an animated motion storyboard
 - **App shortcuts** (installed app in Chrome on Android and desktop): right-click the dock or taskbar icon, or long-press the home-screen icon, for **New transcript** and **Load sample**. If you already have a transcript, SceneBeat asks before replacing it.
 - **Share into SceneBeat** (installed app on Android and ChromeOS): share text from another app to SceneBeat and it becomes the transcript, again with a confirmation if a different transcript is open. Opening a shortcut or sharing reuses the open SceneBeat window, and waits until a running video render finishes.
 
+### Single-screen layout
+
+SceneBeat fits in one screen and the page itself never scrolls. The window is split into four panels (Transcript, Preview, Scenes, Download), and each panel scrolls on its own. The arrangement depends on the window size:
+
+| Layout | Window size | Arrangement |
+|---|---|---|
+| Wide | at least 1280 × 560 px | Three columns: Transcript on the left, Preview above Download in the centre, Scenes on the right. Content is capped at 1600 px and centred. |
+| Medium | 768 to 1279 px wide, at least 560 px tall | Two columns: Transcript above Scenes on the left, Preview above Download on the right. |
+| Compact | under 768 px wide or under 560 px tall | One panel at a time, switched with the tab bar at the bottom. The Download tab shows render progress, and a dot marks a new result. |
+
+The video preview always fits its area, whatever the video shape. Resizing the window or switching tabs keeps your text, open scene editor, playback position, and running render.
+
 ### Editing scenes
 
-Each row of the storyboard list has its own editing controls:
+The storyboard list shows one compact row per scene: its number, up to two lines of text, and a coloured template chip. The Scenes header shows "All scenes", the scene total, and the hint "Click to preview"; the per-template counts sit above the rows. Click a row to select it and preview it in the Player.
 
-- **Template**: choose any of the four templates. A chosen template always wins over the automatic one, and SceneBeat picks sensible highlighted data for it (for example, the first word of the sentence when a `big-number` scene has no number).
-- **Edit text**: correct typos or transcription errors, then press Save (or Enter). Line breaks become spaces, and the scene stays one scene even if the new text contains several sentences. The scene's duration is recomputed from the new text. Empty text is rejected with "Scene text can't be empty."
-- **Reset to automatic**: undo all edits to that scene. Other scenes keep their edits.
+On the selected row, the edit and reset buttons share the first line with the text when the list is wide enough: with a mouse, from 24rem (384 px at the default text size) for an unedited row and from 26.5rem (424 px) for an edited one; with touch, from 25rem (400 px) and 28rem (448 px). On narrower lists they move to a right-aligned second line.
 
-A chip shows "Auto" for untouched scenes and "Edited" for changed ones. Edits never change the transcript box. They show up at once in the Player and in every export.
+- **Template chip**: click or tap the chip on any row to open the browser's own picker and choose one of the four templates. A chosen template always wins over the automatic one, and SceneBeat picks sensible highlighted data for it (for example, the first word of the sentence when a `big-number` scene has no number). Choosing the template already shown changes nothing.
+- **Edit text** (pencil button, on the selected row only): correct typos or transcription errors, then press Save (or Enter). Line breaks become spaces, and the scene stays one scene even if the new text contains several sentences. The scene's duration is recomputed from the new text. Empty text is rejected with "Scene text can't be empty." Escape or Cancel closes the editor without changes.
+- **Reset to automatic** (reset button, on the selected row when it is edited): undo all edits to that scene. Other scenes keep their edits.
+
+Edited scenes show an "Edited" marker; untouched scenes show none. While a video renders, the chips and edit buttons are disabled, but rows can still be selected. Edits never change the transcript box. They show up at once in the Player and in every export.
 
 Edits survive changes elsewhere in the transcript. Each edit is tied to its original sentence text (and, for repeated sentences, to which copy it is), so it stays with that sentence when you change other sentences. If you change or delete the sentence itself, or press "Clear" or "Load sample", the edit is dropped.
 
@@ -122,6 +136,39 @@ pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, servi
 8. Share target: open `./?text=Hello%20world.&title=Note` directly (share sheets deliver this only on Android and ChromeOS).
 9. Sub-path: run `pnpm exec vite preview --base /scenebeat/` and repeat steps 1 to 3 at `http://localhost:4173/scenebeat/`.
 10. iOS Safari (device or simulator): the install hint shows in the tab; after Add to Home Screen the app opens standalone, with content clear of the notch and home indicator and no overscroll bounce.
+
+### Manual layout checklist
+
+jsdom computes no sizes and never scrolls, so the single-screen layout is checked by hand. Run `pnpm build && pnpm preview` and open the DevTools device toolbar. At each size, `[scrollX, scrollY, document.scrollingElement.scrollTop]` in the console must stay `[0, 0, 0]` after scrolling with the wheel, trackpad, touch emulation, and Space or Page Down outside the panels.
+
+1. Sizes: 320×320 (and at 200% zoom), 375×667, 390×844, 844×390 (compact), 767×1024 (compact), 768×1024, 820×1180, 1024×768, 1279×800 (medium), 1280×800, 1440×900, 1920×1080 (wide, content capped at 1600 px and centred). In each: the frame ends at the viewport bottom, there is no page scrollbar, the layout is the expected one, and columns are at or above their minimum widths.
+   - **1a. Wide column widths**: at 1280×800, 1440×900, 1600×900, and 1920×1080, measure in the Elements panel the border box of each panel and the list width (`.sb-list__rows` `clientWidth` minus its 8 px padding). Expected Transcript / Preview / Scenes widths: 328 / 470 / 394 px (1280), 376 / 526 / 451 px (1440), 420 / 588 / 504 px (1600), and 433 / 607 / 520 px (1920); list width about 344, 401, 454, and 470 px. At 1440×900 with the sample loaded, the selected (unedited) row is one line tall (54 px), and edited rows still put their buttons on a second line; from 1600 px both are one line. At 1280×800 the video shape picker is one row and the 16:9 stage is at least 240 px tall.
+2. Each panel scrolls on its own, shows a scrollbar, and stops at its ends without moving the page: Transcript with a long transcript, Scenes with 100 scenes, Download with all notices, Preview at a short window height.
+3. Player: all four video shapes fill the stage area by width or height; in a very short window the Preview panel scrolls and the stage stays 120 px tall.
+   - **3a. Medium fit**: at 1080×802 and 1024×768, with the sample loaded and no notices, measure in the Elements panel. For each video shape the stage is at least 240 px tall at 1080×802 and at least 220 px at 1024×768. The Preview panel's `scrollHeight` equals its `clientHeight`, so the controls and position are visible. The Transcript panel shows "Load sample", "Clear", and the saved note without scrolling. The Scenes panel is at least 208 px tall, and the Download panel at least 160 px tall and scrolls. Compare the measured Preview content without the stage (expected about 280 px) and the Transcript content (461 px) with `--sb-preview-need` and `--sb-transcript-need` in `src/styles/app.css`, and adjust the constants if they differ by more than their slack. Repeat at 1280×800 and 1440×900 (wide) and at 768×1024 (medium portrait) and check that nothing is clipped.
+   - **3b. Video shape buttons**: at 1024, 1080, 1280, 1440, and 1920 px wide the picker is one row showing "16:9 Landscape", "9:16 Portrait", "1:1 Square", and "4:5 Portrait post" in full, with no "…". At 390×844 and in a 768×1024 window it is two rows of two, with the platform lists wrapping. VoiceOver reads "16:9 Landscape · YouTube" in both arrangements. In compact the Download panel fills the panel area (no 50% height cap).
+4. Compact tabs: tabs switch panels; an open scene editor with unsaved text survives switching; start a render, switch to Scenes, and watch the percentage on the Download tab, then the "New result" dot when it ends.
+5. On-screen keyboard (real Android Chrome and iOS Safari devices): focus the transcript and a scene editor field. The field stays visible above the keyboard and the tab bar hides; after closing the keyboard the tab bar returns and the page is not shifted.
+6. Notices: trigger the offline-ready notice and the update prompt. The last controls of each bottom panel can scroll clear of them, and in compact the notices sit above the tab bar.
+7. Replace confirmation: open `./?text=Hello.` with a transcript present. The page does not scroll, and after "Replace" focus moves to the Preview heading.
+8. Installed window with the Window Controls Overlay on and off; iOS standalone with the notch and home indicator.
+9. Sub-path: run `pnpm exec vite preview --base /scenebeat/`, repeat step 1 at two sizes, then run `pnpm check:pwa`.
+10. Keyboard-only pass in medium and compact: the tab order follows the panel order (Transcript, Preview, Download, Scenes), focus outlines are not cut off at panel edges, and the arrow keys move between tabs.
+
+### Manual scene list checklist
+
+jsdom computes no sizes and has no native picker, so the compact scene list is checked by hand. Run `pnpm dev` (or `pnpm build && pnpm preview`), load the sample, and use the DevTools device toolbar.
+
+1. Widths: measure the list width as the `.sb-list__rows` content box (`clientWidth` minus 8). Check the Scenes panel at 280 px (compact 320×640), a 500 px compact window (list width 434 px), medium 1024×768 (438 px) and 1080×802 (466 px), the wide side column at 1440×900 (about 401 px), and 600 px or more (wide 1920×1080). At each: no horizontal scroll in the list; a one-line row is at most 56 px tall; "Edited" is never cut off. With a mouse (fine pointer), the selected row's buttons sit on the first line at 434, 438, and 466 px, both for an unedited and for an edited selected row. At 1440×900 (about 401 px) an unedited selected row shows its buttons on the first line, and an edited one puts them on a second line until the window is 1600 px wide. Elsewhere they sit on the first line only when the text keeps at least 160 px (unedited) or 104 px (edited), otherwise on a right-aligned second line. Repeat 434 px with touch emulation (coarse pointer): the buttons are on the first line for an unedited selected row (needs 25rem = 400 px) and on the second line for an edited one (needs 28rem = 448 px).
+2. Long text: paste a 300-character Chinese sentence, a 60-character URL, and a long English sentence. Each row, including the selected one, shows at most two lines ending in "…"; the Player shows the full text; text can be selected by dragging, and double-clicking selects a word without opening the editor.
+3. Chip and native picker: clicking opens the picker with four names and the current one checked; Tab to a chip and open it with Space, Enter, or Alt+Down; arrows move and Enter chooses; Escape and clicking outside close without a change; choosing the shown template leaves the row unedited; changing a non-selected row keeps the Player position. With touch emulation and on a real phone, tapping just outside the pill (inside 44 px) opens the native picker, and iOS Safari does not zoom.
+4. Keyboard and focus: in the selected row the Tab order is row, chip, edit, reset. Play with focus on "Edit text": focus follows to that button on the next row and the list does not scroll. Reset moves focus to "Edit text"; Save and Cancel return focus to "Edit text"; focus outlines are not clipped by the panel.
+5. Editor: Enter saves, Shift+Enter does nothing, Escape cancels, and Enter while choosing a Chinese IME candidate does not save. Empty text shows "Scene text can't be empty." under the field. The editing row's dashed highlight differs from the selected row's. Pressing Next in the Player keeps the editor and its draft.
+6. Render lock: start a video export. Chips are dimmed with their names visible, edit and editor controls are disabled, and rows can still be selected. After Cancel everything is enabled again.
+7. Header and summary: at a 320 px panel content width, the Scenes header shows "All scenes", the scene total, and "Click to preview" on one line. The per-template count line is one line at most 28 px tall at 320 px and in the wide side column at 1440×900. At 200% browser text size both wrap without being cut off.
+8. Contrast (DevTools colour picker): the scene number, chip text, and "Edited" are at least 4.5:1 against their backgrounds; action icons and the selected-row border are at least 3:1.
+9. Reduced motion (DevTools **Rendering → prefers-reduced-motion: reduce**): selecting rows, opening the editor, and showing the buttons change instantly.
+10. Screen reader (VoiceOver): a row reads as "3 Then we launched the beta. Edited, button, current"; the chip reads "Template for scene 3, Timeline, pop-up button" (or "combo box").
 
 ## Link preview image
 

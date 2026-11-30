@@ -16,3 +16,14 @@ export const NextIcon = () => (
 export const DownloadIcon = () => (
   <svg {...base} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19h14" /></svg>
 );
+export const PencilIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" />
+  </svg>
+);
+/** Counter-clockwise arrow: "back to automatic". */
+export const ResetIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 5v5h5" /><path d="M5.6 15a7 7 0 1 0 1.4-7.3L4 10" />
+  </svg>
+);

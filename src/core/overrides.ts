@@ -118,6 +118,22 @@ export function setManualTemplate(
   return withOverride(overrides, key, ov);
 }
 
+/**
+ * Template choice rule (Req 3.5, 3.6). Returns `overrides` itself when `chosen` equals the
+ * Scene's current template; otherwise `setManualTemplate(overrides, auto, rank, chosen)`,
+ * also when `chosen` equals the Template_Assigner result.
+ */
+export function chooseTemplate(
+  overrides: SceneOverrides,
+  auto: Scene,
+  rank: number,
+  current: SceneTemplate,
+  chosen: SceneTemplate,
+): SceneOverrides {
+  if (chosen === current) return overrides;
+  return setManualTemplate(overrides, auto, rank, chosen);
+}
+
 export type TextEditResult =
   | { ok: true; overrides: SceneOverrides }
   | { ok: false; error: typeof EMPTY_TEXT_MESSAGE };

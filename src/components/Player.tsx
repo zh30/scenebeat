@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { DEFAULT_ASPECT_RATIO, getAspectRatio, type AspectRatioId } from '../core/aspectRatio';
 import { layoutScene, type MeasureText } from '../core/sceneLayout';
+import { fitStage, type RegionSize } from '../core/stageFit';
 import { FONT_FAMILY } from '../core/sceneTheme';
 import type { Storyboard } from '../core/types';
+import { useElementSize } from '../layout/useElementSize';
 import { formatPosition } from '../playback/positionLabel';
 import { fallbackMeasure } from '../video/measure';
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons';
@@ -117,6 +119,13 @@ export function Player({
   const reduced = reducedMotion ?? prefersReducedMotion;
   const screenRef = useRef<HTMLDivElement>(null);
   const screenWidth = useElementWidth(screenRef);
+  const regionRef = useRef<HTMLDivElement>(null);
+  const regionSize = useElementSize(regionRef);
+  // Last Stage_Region size of at least 1 px on both sides; kept while the region
+  // measures below 1 px so the Stage_Frame keeps its last applied size (Req 7.4, 7.5).
+  const lastRegionRef = useRef<RegionSize | null>(null);
+  if (regionSize.width >= 1 && regionSize.height >= 1) lastRegionRef.current = regionSize;
+  const region = lastRegionRef.current;
 
   const total = storyboard.scenes.length;
   const isEmpty = total === 0;
@@ -126,7 +135,12 @@ export function Player({
   const spec = getAspectRatio(ratio);
   const layout = useMemo(() => (scene ? layoutScene(scene, ratio, measure) : null), [scene, ratio, measure]);
   const [ratioW, ratioH] = spec.id.split(':');
-  const screenStyle = { '--sb-ratio-w': ratioW, '--sb-ratio-h': ratioH } as CSSProperties;
+  const fit = useMemo(() => (region ? fitStage(region, ratio) : null), [region, ratio]);
+  const screenStyle = {
+    '--sb-ratio-w': ratioW,
+    '--sb-ratio-h': ratioH,
+    ...(fit ? { width: `${fit.width}px`, height: `${fit.height}px` } : {}),
+  } as CSSProperties;
   const stageStyle: CSSProperties = {
     position: 'absolute',
     top: 0,
@@ -142,22 +156,30 @@ export function Player({
 
   return (
     <section className="sb-player" aria-label="Preview">
-      <div className="sb-player__screen" ref={screenRef} data-ratio={spec.id} style={screenStyle}>
-        {scene && layout ? (
-          <>
-            <span className={`sb-player__tag sb-badge sb-badge--${scene.template}`}>
-              {TEMPLATE_LABELS[scene.template]}
-            </span>
-            <div className="sb-stage" style={stageStyle}>
-              <SceneView scene={scene} layout={layout} reducedMotion={reduced} />
+      <div className="sb-player__stage-region" ref={regionRef}>
+        <div
+          className="sb-player__screen"
+          ref={screenRef}
+          data-ratio={spec.id}
+          data-raised={fit?.raised ? 'true' : undefined}
+          style={screenStyle}
+        >
+          {scene && layout ? (
+            <>
+              <span className={`sb-player__tag sb-badge sb-badge--${scene.template}`}>
+                {TEMPLATE_LABELS[scene.template]}
+              </span>
+              <div className="sb-stage" style={stageStyle}>
+                <SceneView scene={scene} layout={layout} reducedMotion={reduced} />
+              </div>
+            </>
+          ) : (
+            <div className="sb-player__empty" role="status">
+              <strong>Nothing to preview yet</strong>
+              <span>Paste some text in step 1, or load the sample.</span>
             </div>
-          </>
-        ) : (
-          <div className="sb-player__empty" role="status">
-            <strong>Nothing to preview yet</strong>
-            <span>Paste some text in step 1, or load the sample.</span>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <ol className="sb-progress" aria-hidden="true">
