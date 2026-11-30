@@ -18,13 +18,14 @@ import { getAspectRatio } from '../core/aspectRatio';
 import { FPS, planFrames, renderProgress, totalDuration, type RenderProgress } from '../core/framePlan';
 import { pickMimeType, type VideoContainer } from '../core/mimeType';
 import { layoutScene, type FontSpec, type MeasureText, type SceneLayout } from '../core/sceneLayout';
+import { buildMotionPlan } from '../core/sceneMotion';
+import { detectVariant } from '../core/sceneVariant';
 import { fontString } from '../core/sceneTheme';
-import { enterTransition } from '../core/transition';
 import type { Scene, Storyboard } from '../core/types';
 import type { CaptureCanvas, FrameContext } from './canvasTypes';
 import { rafClock, type FrameClock } from './frameClock';
 import { createBrowserMeasure } from './measure';
-import { paintFrame } from './paintFrame';
+import { createScenePainter, type PaintSource, type PainterDeps } from './scenePainter';
 import { createMediaRecorder, type Recorder, type RecorderFactory } from './recorder';
 
 export interface RenderVisibility {
@@ -42,6 +43,8 @@ export interface RenderDeps {
   isTypeSupported(type: string): boolean;
   visibility: RenderVisibility;
   measure: MeasureText;
+  /** Builds the grain tile surface for the painter (scene-visuals Requirement 7.3). */
+  createTile: PainterDeps['createTile'];
 }
 
 export interface RenderRequest {
@@ -73,13 +76,21 @@ function snapshotScenes(sb: Storyboard): Scene[] {
   return JSON.parse(JSON.stringify(sb.scenes)) as Scene[];
 }
 
-/** Distinct fonts used by the layouts. */
-function collectFonts(layouts: readonly SceneLayout[]): FontSpec[] {
+/** Distinct fonts (size, weight, and family) used by the layouts (scene-visuals Requirement 8.7). */
+export function collectFonts(layouts: readonly SceneLayout[]): FontSpec[] {
   const seen = new Map<string, FontSpec>();
+  const add = (f: FontSpec): void => {
+    const family = f.family ?? 'sans';
+    const key = `${f.weight}/${f.sizePx}/${family}`;
+    if (!seen.has(key)) seen.set(key, { sizePx: f.sizePx, weight: f.weight, family });
+  };
   for (const layout of layouts) {
-    for (const block of layout.blocks) {
-      const key = `${block.font.weight}/${block.font.sizePx}`;
-      if (!seen.has(key)) seen.set(key, { sizePx: block.font.sizePx, weight: block.font.weight });
+    for (const el of layout.elements) {
+      if (el.type === 'text') add(el.font);
+      else if (el.type === 'value') {
+        add(el.numberFont);
+        add(el.affixFont);
+      }
     }
   }
   return [...seen.values()];
@@ -159,6 +170,7 @@ export function renderVideo(
     // Snapshot and pre-compute everything before any async step.
     let scenes: Scene[];
     let layouts: SceneLayout[];
+    let sources: PaintSource[];
     let pick: { mimeType: string; container: VideoContainer } | null;
     let width: number;
     let height: number;
@@ -168,7 +180,15 @@ export function renderVideo(
       scenes = snapshotScenes(req.storyboard);
       if (scenes.length === 0) throw new Error('The storyboard has no scenes.');
       ({ width, height } = getAspectRatio(req.ratio));
-      layouts = scenes.map((scene) => layoutScene(scene, req.ratio, deps.measure));
+      // Variant, layout, and motion plan once per scene (Requirement 19.4); the last
+      // scene has no exit, and the video always uses full motion (Requirement 16.4).
+      sources = scenes.map((scene, i) => {
+        const variant = detectVariant(scene);
+        const layout = layoutScene(scene, variant, req.ratio, deps.measure);
+        const plan = buildMotionPlan(layout, variant, scene.index, scene.durationMs, i === scenes.length - 1);
+        return { layout, plan, template: scene.template };
+      });
+      layouts = sources.map((src) => src.layout);
     } catch (error) {
       finish({ kind: 'failed', error });
       return;
@@ -186,14 +206,11 @@ export function renderVideo(
     let ctx: FrameContext;
     let t0 = 0;
     let lastPainted = -1;
+    const painter = createScenePainter({ createTile: (size, rgba) => deps.createTile(size, rgba) });
 
     const paint = (k: number): void => {
       const frame = plan[k];
-      paintFrame(ctx, {
-        scene: scenes[frame.sceneIndex],
-        layout: layouts[frame.sceneIndex],
-        enter: enterTransition(frame.elapsedMs),
-      });
+      painter.paint(ctx, sources[frame.sceneIndex], frame.elapsedMs, 'full', 1);
       lastPainted = k;
     };
 
@@ -305,7 +322,7 @@ export function createBrowserRenderDeps(options: BrowserRenderDepsOptions = {}):
       const set = (doc as Document & { fonts?: FontFaceSetLike }).fonts;
       if (!set) return Promise.resolve();
       const loading = Promise.resolve(set.ready)
-        .then(() => Promise.all(fonts.map((f) => set.load(fontString(f.sizePx, f.weight)))))
+        .then(() => Promise.all(fonts.map((f) => set.load(fontString(f.sizePx, f.weight, f.family)))))
         .then(
           () => undefined,
           () => undefined,
@@ -335,5 +352,21 @@ export function createBrowserRenderDeps(options: BrowserRenderDepsOptions = {}):
       },
     },
     measure: options.measure ?? createBrowserMeasure(doc),
+    createTile: (size, rgba) => createCanvasTile(doc, size, rgba),
   };
+}
+
+/** A canvas holding RGBA tile pixels, or null when no 2D context exists. */
+export function createCanvasTile(doc: Document, size: number, rgba: Uint8ClampedArray): CanvasImageSource | null {
+  try {
+    const canvas = doc.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof ImageData === 'undefined') return null;
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba), size, size), 0, 0);
+    return canvas;
+  } catch {
+    return null;
+  }
 }

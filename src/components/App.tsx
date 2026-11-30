@@ -24,6 +24,7 @@ import { oncePerLaunchUnavailable, useSavedWork } from '../pwa/useSavedWork';
 import { selectLayout, type LayoutMode } from '../core/layoutMode';
 import { downloadTabBadge, initialPanelState, panelReducer, PANELS, type PanelId } from '../core/panelState';
 import { defaultLayoutDeps, type LayoutDeps } from '../layout/deps';
+import { defaultStageDeps, type StageDeps } from '../video/stageDeps';
 import { useRootScrollLock } from '../layout/useRootScrollLock';
 import { useViewport } from '../layout/useViewport';
 import { useElementSize } from '../layout/useElementSize';
@@ -141,12 +142,22 @@ function createAppWorkStore(deps: PwaDeps, onNotices: (f: (n: StoreNotices) => S
   return createWorkStore({ storage, timers: deps.timers, onNotice: oncePerLaunchUnavailable(show) });
 }
 
-function SceneBeat({ pwa: pwaProp, layout: layoutProp }: { pwa?: PwaDeps; layout?: LayoutDeps }) {
+function SceneBeat({
+  pwa: pwaProp,
+  layout: layoutProp,
+  stage: stageProp,
+}: {
+  pwa?: PwaDeps;
+  layout?: LayoutDeps;
+  stage?: StageDeps;
+}) {
   // One deps object per mount: startServiceWorker registers once per deps object.
   const [defaultDeps] = useState<PwaDeps | null>(() => (pwaProp === undefined ? defaultPwaDeps() : null));
   const pwa = pwaProp ?? (defaultDeps as PwaDeps);
   const [defaultLayout] = useState<LayoutDeps | null>(() => (layoutProp === undefined ? defaultLayoutDeps() : null));
   const layout = layoutProp ?? (defaultLayout as LayoutDeps);
+  const [defaultStage] = useState<StageDeps | null>(() => (stageProp === undefined ? defaultStageDeps() : null));
+  const stage = stageProp ?? (defaultStage as StageDeps);
 
   // Storage notices. Updates requested before mount are queued, then applied.
   const [storeNotices, setStoreNotices] = useState<StoreNotices>({ tooLarge: false, unavailable: false });
@@ -434,6 +445,8 @@ function SceneBeat({ pwa: pwaProp, layout: layoutProp }: { pwa?: PwaDeps; layout
                 storyboard={storyboard}
                 index={state.index}
                 playing={state.playing}
+                remainingMs={state.remainingMs}
+                stage={stage}
                 onPlay={play}
                 onPause={pause}
                 onPrev={prev}
@@ -584,12 +597,14 @@ export interface AppProps {
   pwa?: PwaDeps;
   /** Viewport, root scroll, and animation frames for the layout. Defaults to `defaultLayoutDeps()`. */
   layout?: LayoutDeps;
+  /** 2D canvas, frame clock, and reduced-motion preference for the Player stage. Defaults to `defaultStageDeps()`. */
+  stage?: StageDeps;
 }
 
-export function App({ pwa, layout }: AppProps = {}) {
+export function App({ pwa, layout, stage }: AppProps = {}) {
   return (
     <AppErrorBoundary>
-      <SceneBeat pwa={pwa} layout={layout} />
+      <SceneBeat pwa={pwa} layout={layout} stage={stage} />
     </AppErrorBoundary>
   );
 }

@@ -20,13 +20,16 @@ interface PaintedFrame {
   texts: string[];
 }
 
-/** A FrameContext that groups fillText calls into frames (paintFrame starts each frame with setTransform). */
+/** A FrameContext that groups fillText calls into frames (the Scene_Painter starts each frame with setTransform). */
 function createFakeContext(width: number, height: number, frames: PaintedFrame[]) {
   const noop = (): void => {};
   const gradient = () => ({ addColorStop: noop }) as unknown as CanvasGradient;
   const ctx: FrameContext = {
     canvas: { width, height },
     fillStyle: '#000',
+    strokeStyle: '#000',
+    lineWidth: 1,
+    lineCap: 'butt',
     globalAlpha: 1,
     font: '10px sans-serif',
     textBaseline: 'alphabetic',
@@ -49,6 +52,8 @@ function createFakeContext(width: number, height: number, frames: PaintedFrame[]
     arcTo: noop,
     closePath: noop,
     fill: noop,
+    stroke: noop,
+    createPattern: () => null,
     createLinearGradient: gradient,
     createRadialGradient: gradient,
     measureText: (text) => ({ width: text.length * 10 }),
@@ -166,6 +171,7 @@ function createHarness(overrides: Partial<RenderDeps> = {}, chunks?: Blob[]): Ha
     },
     clock: clock.clock,
     fontsReady: () => Promise.resolve(),
+    createTile: () => null,
     isTypeSupported: (type) => type === MP4,
     visibility: vis.visibility,
     measure: fallbackMeasure,
@@ -231,11 +237,17 @@ describe('renderVideo', () => {
     expect(outcome.blob.size).toBeGreaterThan(0);
     expect(h.rec.log).toEqual(['start', 'stop']); // no discard on completion
 
-    const scenes = h.frames.map(sceneOfFrame);
-    expect(scenes).not.toContain(-1);
+    // Scenes start (and non-last scenes end) at opacity 0, so boundary frames are
+    // blank (scene-visuals Requirement 12.9); every other frame shows its scene.
+    const all = h.frames.map(sceneOfFrame);
+    expect(all[0]).toBe(-1);
+    const scenes = all.filter((s) => s !== -1);
+    expect(scenes.length).toBeGreaterThan(all.length - 6);
     expect(scenes[0]).toBe(0);
     expect(scenes[scenes.length - 1]).toBe(1);
     for (let i = 1; i < scenes.length; i++) expect(scenes[i]).toBeGreaterThanOrEqual(scenes[i - 1]);
+    // The last scene has no exit: its final frame still shows its text (Requirement 12.8).
+    expect(all[all.length - 1]).toBe(1);
 
     const last = job.progress[job.progress.length - 1];
     expect(last).toEqual({ percent: 100, sceneNumber: 2, sceneTotal: 2 });
@@ -407,5 +419,29 @@ describe('renderVideo', () => {
     const allText = h.frames.flatMap((f) => f.texts).join('');
     expect(allText).toContain('Delta');
     expect(allText).not.toContain('Zulu');
+  });
+});
+
+describe('collectFonts (scene-visuals Requirement 8.7)', () => {
+  it('lists both families when the storyboard has a quote', async () => {
+    const { collectFonts } = await import('../src/video/renderJob');
+    const { layoutScene } = await import('../src/core/sceneLayout');
+    const { detectVariant } = await import('../src/core/sceneVariant');
+    const sbq = buildStoryboard('Lisa Su said, "We ship."\n用户增长了 35%。', new Date(0));
+    const layouts = sbq.scenes.map((s) => layoutScene(s, detectVariant(s), '16:9', fallbackMeasure));
+    const families = new Set(collectFonts(layouts).map((f) => f.family));
+    expect(families).toEqual(new Set(['sans', 'serif']));
+  });
+
+  it('asks fontsReady for the serif quote font', async () => {
+    const seen: string[][] = [];
+    const sbq = buildStoryboard('Lisa Su said, "We ship."', new Date(0));
+    const h = createHarness({ fontsReady: (fonts) => (seen.push(fonts.map((f) => `${f.family}/${f.weight}`)), Promise.resolve()) });
+    const abort = new AbortController();
+    const job = renderVideo({ storyboard: sbq, ratio: '16:9' }, h.deps, { signal: abort.signal, onProgress: () => {} });
+    await flush();
+    expect(seen[0]).toContain('serif/600');
+    abort.abort();
+    expect((await job).kind).toBe('cancelled');
   });
 });

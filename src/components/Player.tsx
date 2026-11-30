@@ -1,52 +1,30 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { DEFAULT_ASPECT_RATIO, getAspectRatio, type AspectRatioId } from '../core/aspectRatio';
-import { layoutScene, type MeasureText } from '../core/sceneLayout';
+import { layoutScene, type MeasureText, type SceneLayout } from '../core/sceneLayout';
+import { buildMotionPlan } from '../core/sceneMotion';
+import { detectVariant } from '../core/sceneVariant';
 import { fitStage, type RegionSize } from '../core/stageFit';
-import { FONT_FAMILY } from '../core/sceneTheme';
 import type { Storyboard } from '../core/types';
 import { useElementSize } from '../layout/useElementSize';
 import { formatPosition } from '../playback/positionLabel';
 import { fallbackMeasure } from '../video/measure';
+import type { PaintSource } from '../video/scenePainter';
+import { defaultStageDeps, type ReducedMotionSource, type StageDeps } from '../video/stageDeps';
 import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons';
-import { SceneView } from './SceneView';
+import { StageCanvas } from './StageCanvas';
 import { TEMPLATE_LABELS } from './templateLabels';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
-/** Returns the MediaQueryList for reduced motion, or null when matchMedia is unavailable. */
-function getReducedMotionQuery(): MediaQueryList | null {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
-  try {
-    return window.matchMedia(REDUCED_MOTION_QUERY) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 /**
- * Tracks the OS reduced-motion preference (Req 5.11).
- * A missing `matchMedia` is treated as "no preference".
+ * Tracks the reduced-motion preference from an injected source (scene-visuals
+ * Requirement 16.5): a change re-renders the Player, and the stage uses the
+ * new Motion_Mode from the next painted frame.
  */
-export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() => getReducedMotionQuery()?.matches ?? false);
-
+export function usePrefersReducedMotion(source: ReducedMotionSource): boolean {
+  const [reduced, setReduced] = useState<boolean>(() => source.matches());
   useEffect(() => {
-    const mql = getReducedMotionQuery();
-    if (!mql) return;
-    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
-    setReduced(mql.matches);
-    if (typeof mql.addEventListener === 'function') {
-      mql.addEventListener('change', onChange);
-      return () => mql.removeEventListener('change', onChange);
-    }
-    // Older Safari only supports the deprecated listener API.
-    if (typeof mql.addListener === 'function') {
-      mql.addListener(onChange);
-      return () => mql.removeListener(onChange);
-    }
-    return undefined;
-  }, []);
-
+    setReduced(source.matches());
+    return source.subscribe(setReduced);
+  }, [source]);
   return reduced;
 }
 
@@ -93,14 +71,21 @@ export interface PlayerProps {
   measure?: MeasureText;
   /** Disables every playback control (while a video renders). */
   disabled?: boolean;
+  /** Remaining time of the current scene at the last playback event (from playback state). */
+  remainingMs?: number;
+  /** Canvas, frame clock, and reduced-motion preference for the stage. Defaults to `defaultStageDeps()`. */
+  stage?: StageDeps;
 }
+
+const defaultStage = defaultStageDeps();
 
 /**
  * Presentational player: renders the current Scene and the playback controls
- * (Req 5.1, 5.2, 5.3, 5.5 to 5.8, 5.11 to 5.13). Timing lives in usePlayback.
+ * (Req 5.1, 5.2, 5.3, 5.5 to 5.8, 5.12, 5.13). Timing lives in usePlayback.
  * Play and Pause share one toggle button whose name follows the state.
- * The screen takes the Aspect_Ratio's shape; the stage is laid out at the
- * ratio's logical pixel size and scaled to the screen width (Req 8.5, 8.6).
+ * The stage paints the Scene on a canvas with the same Scene_Painter as the
+ * video (scene-visuals Requirement 17), or shows the Fallback_View when the
+ * browser has no 2D context.
  */
 export function Player({
   storyboard,
@@ -114,8 +99,10 @@ export function Player({
   ratio = DEFAULT_ASPECT_RATIO,
   measure = fallbackMeasure,
   disabled = false,
+  remainingMs,
+  stage = defaultStage,
 }: PlayerProps) {
-  const prefersReducedMotion = usePrefersReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion(stage.reducedMotion);
   const reduced = reducedMotion ?? prefersReducedMotion;
   const screenRef = useRef<HTMLDivElement>(null);
   const screenWidth = useElementWidth(screenRef);
@@ -133,7 +120,29 @@ export function Player({
   const scene = isEmpty ? undefined : storyboard.scenes[current];
 
   const spec = getAspectRatio(ratio);
-  const layout = useMemo(() => (scene ? layoutScene(scene, ratio, measure) : null), [scene, ratio, measure]);
+  const isLast = !isEmpty && current === total - 1;
+  // Variant, layout, and motion plan once per scene and ratio (Requirements 6.6, 19.4);
+  // a failure shows the Fallback_View for that scene.
+  const built = useMemo((): { layout: SceneLayout; source: PaintSource | null } | null => {
+    if (!scene) return null;
+    try {
+      const variant = detectVariant(scene);
+      const layout = layoutScene(scene, variant, ratio, measure);
+      try {
+        const plan = buildMotionPlan(layout, variant, scene.index, scene.durationMs, isLast);
+        return { layout, source: { layout, plan, template: scene.template } };
+      } catch {
+        return { layout, source: null };
+      }
+    } catch {
+      return null;
+    }
+  }, [scene, ratio, measure, isLast]);
+  const sceneId = scene ? `${current}|${scene.template}|${scene.durationMs}|${storyboard.createdAt}|${scene.text}` : '';
+  const playback = useMemo(
+    () => ({ playing, remainingMs: remainingMs ?? scene?.durationMs ?? 0 }),
+    [playing, remainingMs, scene?.durationMs],
+  );
   const [ratioW, ratioH] = spec.id.split(':');
   const fit = useMemo(() => (region ? fitStage(region, ratio) : null), [region, ratio]);
   const screenStyle = {
@@ -141,18 +150,9 @@ export function Player({
     '--sb-ratio-h': ratioH,
     ...(fit ? { width: `${fit.width}px`, height: `${fit.height}px` } : {}),
   } as CSSProperties;
-  const stageStyle: CSSProperties = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: `${spec.width}px`,
-    height: `${spec.height}px`,
-    padding: 0,
-    transform: `scale(${screenWidth / spec.width})`,
-    transformOrigin: '0 0',
-    fontFamily: FONT_FAMILY,
-    letterSpacing: 'normal',
-  };
+  const stageSize = fit
+    ? { width: fit.width, height: fit.height }
+    : { width: screenWidth, height: (screenWidth * spec.height) / spec.width };
 
   return (
     <section className="sb-player" aria-label="Preview">
@@ -164,14 +164,21 @@ export function Player({
           data-raised={fit?.raised ? 'true' : undefined}
           style={screenStyle}
         >
-          {scene && layout ? (
+          {scene && built ? (
             <>
+              <StageCanvas
+                scene={scene}
+                layout={built.layout}
+                source={built.source}
+                sceneId={sceneId}
+                playback={playback}
+                reducedMotion={reduced}
+                size={stageSize}
+                deps={stage}
+              />
               <span className={`sb-player__tag sb-badge sb-badge--${scene.template}`}>
                 {TEMPLATE_LABELS[scene.template]}
               </span>
-              <div className="sb-stage" style={stageStyle}>
-                <SceneView scene={scene} layout={layout} reducedMotion={reduced} />
-              </div>
             </>
           ) : (
             <div className="sb-player__empty" role="status">

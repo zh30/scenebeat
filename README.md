@@ -12,7 +12,7 @@ SceneBeat turns a podcast or video transcript into an animated motion storyboard
   3. `big-number`: a number, percentage, currency amount, or Chinese numeral with a unit (`万`, `亿`, `倍`, `%`)
   4. `keyword-highlight`: the fallback, showing 1 to 3 keywords from the sentence
 - **Reading-pace durations**: `1000 + 250 × English words + 200 × Chinese characters` ms, clamped to 2000 to 8000 ms.
-- **Player** with Play, Pause, Previous, and Next, a "current / total" position label, animated transitions, and an opacity-only fade when the OS requests reduced motion.
+- **Player** with Play, Pause, Previous, and Next, a "current / total" position label, motion scenes painted on a canvas (details below), and an opacity-only fade when the OS requests reduced motion.
 - **Storyboard list** showing every scene with its template, the current scene, and per-template counts. Click a row to jump to that scene.
 - **Scene editing** in the storyboard list (details below): change a scene's template, fix its text, or reset it to the automatic result.
 - **Video shape**: pick 16:9, 9:16, 1:1, or 4:5. The preview takes the same shape and line breaks as the exported video.
@@ -57,6 +57,17 @@ Edited scenes show an "Edited" marker; untouched scenes show none. While a video
 
 Edits survive changes elsewhere in the transcript. Each edit is tied to its original sentence text (and, for repeated sentences, to which copy it is), so it stays with that sentence when you change other sentences. If you change or delete the sentence itself, or press "Clear" or "Load sample", the edit is dropped.
 
+### Scene visuals
+
+Each template has several looks, picked from the sentence itself (no settings, nothing extra in the storyboard JSON):
+
+- **Big number**: currency, percent (with a bar that fills to the value), multiplier, scaled count (`万`, `亿`, `million`), or plain. Numbers count up to their value, and an up or down arrow appears when the sentence says the value rose or fell.
+- **Quote**: short quotes are centred under a large quote mark; long ones are left-aligned beside a drawn rule. A named speaker ("Lisa Su said", "张老师说") becomes the attribution line; pronouns such as "she" or "她" don't count.
+- **Timeline**: a year, a date (the year above, the day as the hero), a sequence step (`first`, `then`, `最后`) on a track with three nodes, or plain.
+- **Keyword highlight**: a statement or a question; the first keyword gets a marker sweep, the others an underline.
+
+The Player and the video export use one canvas renderer, so the preview shows exactly the frames the video will have. Elements enter one after another in under a second, then stay still while you read; every scene except the last leaves in a quick 240 ms exit. With reduced motion the preview only fades; the exported video always has full motion. Chinese lines never start with closing punctuation, and in 9:16 the text stays clear of the top 12% and bottom 20%, where TikTok and Reels put their buttons. Only system fonts are used.
+
 ### Video shapes
 
 | Shape | Size (pixels) | Good for |
@@ -66,7 +77,7 @@ Edits survive changes elsewhere in the transcript. Each edit is tied to its orig
 | 1:1 | 1080 × 1080 | Square |
 | 4:5 | 1080 × 1350 | Portrait post · Instagram |
 
-16:9 is selected when the app opens. Changing the shape keeps your edits and the current playback position. Text that doesn't fit the frame is shrunk (down to 40% of its normal size) and, if it still doesn't fit, cut off with `…`.
+16:9 is selected when the app opens. Changing the shape keeps your edits and the current playback position. Text that doesn't fit the frame is shrunk in steps (each kind of text has a minimum size) and, if it still doesn't fit, cut off with `…`.
 
 ### Video export
 
@@ -177,6 +188,21 @@ jsdom computes no sizes and has no native picker, so the compact scene list is c
 8. Contrast (DevTools colour picker): the scene number, chip text, and "Edited" are at least 4.5:1 against their backgrounds; action icons and the selected-row border are at least 3:1.
 9. Reduced motion (DevTools **Rendering → prefers-reduced-motion: reduce**): selecting rows, opening the editor, and showing the buttons change instantly.
 10. Screen reader (VoiceOver): a row reads as "3 Then we launched the beta. Edited, button, current"; the chip reads "Template for scene 3, Timeline, pop-up button" (or "combo box").
+
+### Manual scene visuals checklist
+
+Real glyphs, canvas pixels, frame pacing, and screen readers can't be checked in jsdom. Run `pnpm dev` in Chrome and load the sample.
+
+1. Step through every scene look (use the template chip to force templates on a few unrelated sentences) in 16:9, 9:16, 1:1, and 4:5.
+2. Check the timing at normal speed and slowed 4× (DevTools Animations panel): staggered elements read as one sequence, nothing moves while you read, and the exit is quick.
+3. Export MP4 (and WebM by disabling MP4 support) for each shape. Compare the preview and the file at the start, mid-entrance, the settled frame, and mid-exit of the same scene, and check that the export skips no frames.
+4. Turn on reduced motion in the operating system: the preview only fades (200 ms), and the exported video is unchanged.
+5. Lay a TikTok or Reels screenshot over a 9:16 frame: text and decorations stay clear of the top 12% and the bottom 20%.
+6. Record a 30-second Performance trace of the preview at 1920×1080: the painter's self time is at most 8 ms at the 95th percentile, and at most 2% of frames take over 20 ms.
+7. Read a scene with VoiceOver or NVDA: the text alternative is read once, and the position label is the only live announcement.
+8. Check Chinese line breaks in long quotes and statements: no line starts with a closing bracket or with punctuation such as `，` or `。`.
+9. Stub `HTMLCanvasElement.prototype.getContext` to return `null` and reload: the Player shows the settled text as DOM and fades between scenes.
+10. Watch the count-up of a value with a prefix (for example `$25,000` in "Revenue reached $25,000.") in 16:9 and 9:16. The right edge stays fixed, so `$` sits at its final position while digits appear from the right, and a gap shows early in the count. If the gap looks wrong, switch to a centred count-up (see "Count-up anchor" in the scene-visuals design).
 
 ## Link preview image
 

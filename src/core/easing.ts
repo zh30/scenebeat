@@ -1,11 +1,3 @@
-/** Duration of the scene-enter Motion_Transition, in ms (matches the Player CSS). */
-export const ENTER_TRANSITION_MS = 450;
-
-/** Vertical start offset of the enter transition, in logical px (the CSS `--sb-enter-offset`). */
-export const ENTER_OFFSET_PX = 48;
-
-const ENTER_START_SCALE = 0.98;
-
 /**
  * CSS-style cubic Bézier easing with control points (x1, y1) and (x2, y2);
  * endpoints are fixed at (0, 0) and (1, 1). x1 and x2 must lie in [0, 1].
@@ -63,28 +55,16 @@ export function cubicBezier(
   };
 }
 
-/** The `--sb-ease` curve from `app.css`. */
-const ease = cubicBezier(0.22, 1, 0.36, 1);
+/** The scene motion easing curves (shared by the Player preview and the exported video). */
+export const EASE = {
+  /** Entrances: `cubic-bezier(0.23, 1, 0.32, 1)`. */
+  expoOut: cubicBezier(0.23, 1, 0.32, 1),
+  /** Line, bar, and sweep draws; count-up: `cubic-bezier(0.25, 1, 0.5, 1)`. */
+  quartOut: cubicBezier(0.25, 1, 0.5, 1),
+  /** Quote mark and timeline marker (overshoot): `cubic-bezier(0.34, 1.56, 0.64, 1)`. */
+  popOut: cubicBezier(0.34, 1.56, 0.64, 1),
+  /** Exit: `cubic-bezier(0.4, 0, 1, 1)`. */
+  exitIn: cubicBezier(0.4, 0, 1, 1),
+} as const;
 
-export interface EnterState {
-  opacity: number;
-  translateY: number;
-  scale: number;
-}
-
-/**
- * Enter-transition state `elapsedMs` after a scene starts. From
- * ENTER_TRANSITION_MS on it is exactly `{ opacity: 1, translateY: 0, scale: 1 }`.
- */
-export function enterTransition(elapsedMs: number): EnterState {
-  if (!(elapsedMs < ENTER_TRANSITION_MS)) {
-    return { opacity: 1, translateY: 0, scale: 1 };
-  }
-  const p = Math.min(1, Math.max(0, elapsedMs / ENTER_TRANSITION_MS));
-  const q = Math.min(1, Math.max(0, ease(p)));
-  return {
-    opacity: q,
-    translateY: ENTER_OFFSET_PX * (1 - q),
-    scale: ENTER_START_SCALE + (1 - ENTER_START_SCALE) * q,
-  };
-}
+export type EaseName = keyof typeof EASE;

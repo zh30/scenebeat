@@ -173,7 +173,7 @@ describe('App scene editing (Req 1.5, 2.10, 7.1 to 7.4)', () => {
     expect(countOf('quote')).toBe(1);
     expect(countOf('keyword-highlight')).toBe(2);
     expect(playerTag(container)).toBe('Quote');
-    expect(container.querySelector('.sb-stage blockquote.sb-quote__text')).not.toBeNull();
+    expect(container.querySelector('.sb-scene blockquote.sb-quote__text')).not.toBeNull();
     expect(rowEdited(container, 2)).toBe(true);
     expect(rowEdited(container, 1)).toBe(false);
 

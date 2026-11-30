@@ -3,6 +3,8 @@
 import fc from 'fast-check';
 import { ASPECT_RATIOS, type AspectRatioId } from '../../src/core/aspectRatio';
 import { buildStoryboard } from '../../src/core/buildStoryboard';
+import { deriveData, leadingLabel } from '../../src/core/deriveData';
+import { buildEditedStoryboard } from '../../src/core/editedStoryboard';
 import type { InstallEvent } from '../../src/core/installPrompt';
 import type { LayoutMode, ViewportSize } from '../../src/core/layoutMode';
 import { PANELS, type PanelEvent, type PanelId, type PanelState } from '../../src/core/panelState';
@@ -786,3 +788,896 @@ export const reachableRowControlsArb: fc.Arbitrary<RowControls> = listControlsIn
     return fc.oneof(...picks).map((i) => rows[i]);
   },
 );
+
+// ---------------------------------------------------------------------------
+// scenebeat-scene-visuals (P76 to P91)
+//
+// Output types are local plain data: the modules under test (sceneVariant,
+// direction, speaker, lineBreak, sceneMotion, previewClock) are not imported
+// here. Aspect_Ratios reuse `aspectRatioIdArb`, Display_Durations reuse
+// `displayDuration`, and measure functions reuse the `MeasureFn` shape above.
+// Every word list below is copied from requirements.md, so property tests can
+// use them as the reference model.
+// ---------------------------------------------------------------------------
+
+const joinChars = (cs: readonly string[]): string => cs.join('');
+const digitArb = fc.constantFrom(...'0123456789'.split(''));
+
+/** Groups an integer digit string every three digits from the right with `sep`. */
+function groupThousands(digits: string, sep: string): string {
+  const head = digits.length % 3 || 3;
+  const groups = [digits.slice(0, head)];
+  for (let i = head; i < digits.length; i += 3) groups.push(digits.slice(i, i + 3));
+  return groups.join(sep);
+}
+
+// ----- Number_Parts (P84, P85, value families) -----------------------------
+
+/** A Number_Part and the pieces it was built from. */
+export interface NumberPartCase {
+  /** The Number_Part string, e.g. `1,234.50`. */
+  text: string;
+  /** Integer digits without separators (1 to 15 digits; `0` or no leading zero). */
+  integerDigits: string;
+  /** Decimal digits after `.`, or `''`. */
+  decimals: string;
+  /** Thousands separator used between three-digit groups, or null (none). */
+  separator: ',' | '，' | null;
+}
+
+const integerDigitsArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 1, arbitrary: fc.constant('0') },
+  {
+    weight: 4,
+    arbitrary: fc
+      .tuple(fc.constantFrom(...'123456789'.split('')), fc.array(digitArb, { maxLength: 3 }))
+      .map(([h, t]) => h + joinChars(t)),
+  },
+  {
+    weight: 4,
+    arbitrary: fc
+      .tuple(fc.constantFrom(...'123456789'.split('')), fc.array(digitArb, { maxLength: 14 }))
+      .map(([h, t]) => h + joinChars(t)),
+  },
+);
+
+/**
+ * Number_Parts: 1 to 15 integer digits (no leading zero except `0` itself),
+ * optional `,` or `，` thousands separators (only when there are more than
+ * three integer digits, one character used throughout), optional `.` and 1 to
+ * 4 decimal digits.
+ */
+export const numberPartArb: fc.Arbitrary<NumberPartCase> = fc
+  .record({
+    int: integerDigitsArb,
+    sep: fc.constantFrom<',' | '，' | null>(null, ',', '，'),
+    dec: fc.oneof(
+      { weight: 2, arbitrary: fc.constant('') },
+      { weight: 1, arbitrary: fc.array(digitArb, { minLength: 1, maxLength: 4 }).map(joinChars) },
+    ),
+  })
+  .map(({ int, sep, dec }) => {
+    const separator = sep !== null && int.length > 3 ? sep : null;
+    const grouped = separator === null ? int : groupThousands(int, separator);
+    return { text: grouped + (dec === '' ? '' : `.${dec}`), integerDigits: int, decimals: dec, separator };
+  });
+
+/** Number_Part strings biased to the 0 to 150 range (Percent_Bar and comparison-bar limits). */
+const familyNumberArb: fc.Arbitrary<string> = fc.oneof(
+  numberPartArb.map((n) => n.text),
+  fc.integer({ min: 0, max: 150 }).map(String),
+  fc.constantFrom('0', '1', '1.5', '2', '20', '20.5', '21', '99.9', '100', '100.5', '101'),
+);
+
+// ----- Big-number value families (P76, P77) --------------------------------
+
+/** Intended Scene_Variant family of a generated big-number value. */
+export type BigNumberFamily =
+  | 'currency'
+  | 'percent'
+  | 'multiplier-suffix'
+  | 'multiplier-text'
+  | 'scaled-count'
+  | 'plain'
+  | 'chinese-numeral';
+
+/** The big-number Scene_Variant each family must produce (criteria 1.2 to 1.6). */
+export const BIG_NUMBER_FAMILY_VARIANT: Record<
+  BigNumberFamily,
+  'currency' | 'percent' | 'multiplier' | 'scaled-count' | 'plain'
+> = {
+  currency: 'currency',
+  percent: 'percent',
+  'multiplier-suffix': 'multiplier',
+  'multiplier-text': 'multiplier',
+  'scaled-count': 'scaled-count',
+  plain: 'plain',
+  'chinese-numeral': 'plain',
+};
+
+/** A big-number `value` inside an Effective_Text `before + value + after`. */
+export interface BigNumberCase {
+  family: BigNumberFamily;
+  value: string;
+  before: string;
+  after: string;
+  text: string;
+}
+
+export const CURRENCY_SYMBOLS = ['$', '¥', '€', '£'] as const;
+export const SCALED_COUNT_SUFFIXES = ['万', '亿', '千', 'k', 'K', 'M', 'B', 'thousand', 'million', 'billion'] as const;
+
+// Text before the value: no digits, no currency symbols, never empty-and-spaced.
+const valueBefore = fc.constantFrom(
+  '', 'Revenue grew ', 'We raised ', 'The price is ', 'About ', 'Costs fell by ',
+  '我们的收入增长了 ', '用户少了', '成本降低了', '大约', '今年卖出了',
+);
+// Text after the value that never makes criterion 1.4 match.
+const safeAfter = fc.constantFrom(
+  '', '.', '。', '！', ' people', ' of revenue.', '的用户。', ', up from last year.', '，比去年多。',
+  ' xylophones', 'xyz', ' Xbox sales.',
+);
+// Text after the value that makes criterion 1.4 match: x / X / × (optionally
+// after one space) then a non-letter, or ` times`.
+const multiplierAfter = fc.oneof(
+  fc
+    .tuple(
+      fc.constantFrom('x', 'X', '×', ' x', ' X', ' ×'),
+      fc.constantFrom(' faster', ' growth.', '.', ',', '，', '!', '。'),
+    )
+    .map(([m, f]) => m + f),
+  fc.constantFrom('', '.', ' more', ' faster.').map((f) => ` times${f}`),
+);
+const optSpace = fc.constantFrom('', ' ');
+
+const familyValue: Record<BigNumberFamily, fc.Arbitrary<string>> = {
+  currency: fc.oneof(
+    fc
+      .tuple(
+        fc.constantFrom(...CURRENCY_SYMBOLS),
+        optSpace,
+        familyNumberArb,
+        fc.constantFrom('', '', ' million', ' billion', 'k', 'M', '万', '亿', ' thousand'),
+      )
+      .map(([c, s, n, u]) => c + s + n + u),
+    fc
+      .tuple(familyNumberArb, optSpace, fc.constantFrom('元', '万元', '亿元'))
+      .map(([n, s, u]) => n + s + u),
+  ),
+  percent: fc.tuple(familyNumberArb, optSpace, fc.constantFrom('%', '％')).map(([n, s, u]) => n + s + u),
+  'multiplier-suffix': fc.tuple(familyNumberArb, optSpace, fc.constant('倍')).map(([n, s, u]) => n + s + u),
+  'multiplier-text': familyNumberArb,
+  'scaled-count': fc
+    .tuple(familyNumberArb, optSpace, fc.constantFrom(...SCALED_COUNT_SUFFIXES))
+    .map(([n, s, u]) => n + s + u),
+  plain: fc.oneof(
+    familyNumberArb,
+    fc.constantFrom('Revenue', '我们', 'Hello', '42 people'.split(' ')[0]),
+  ),
+  'chinese-numeral': fc.constantFrom('三倍', '十亿', '两万', '五%', '一百万', '三千亿', '零％'),
+};
+
+/**
+ * Big-number values of every family (currency by prefix or by `元`/`万元`/`亿元`
+ * suffix, percent, multiplier by `倍` suffix and by following text, scaled
+ * count, plain numbers and Leading_Labels, Chinese numerals) inside surrounding
+ * text. The `before` text has no digits, so the first occurrence of `value` in
+ * `text` is at `before.length`. By construction the variant of criteria 1.1 to
+ * 1.6 equals `BIG_NUMBER_FAMILY_VARIANT[family]`. Texts are trimmed.
+ */
+export const bigNumberCaseArb: fc.Arbitrary<BigNumberCase> = fc
+  .constantFrom<BigNumberFamily>(
+    'currency', 'percent', 'multiplier-suffix', 'multiplier-text', 'scaled-count', 'plain', 'chinese-numeral',
+  )
+  .chain((family) => {
+    // Families checked before multiplier may be followed by any text; the
+    // others must not be followed by a multiplier marker.
+    const after =
+      family === 'multiplier-text'
+        ? multiplierAfter
+        : family === 'currency' || family === 'percent' || family === 'multiplier-suffix'
+          ? fc.oneof(safeAfter, multiplierAfter)
+          : safeAfter;
+    return fc.record({
+      family: fc.constant(family),
+      value: familyValue[family],
+      before: valueBefore,
+      after,
+    });
+  })
+  .map((c) => ({ ...c, text: c.before + c.value + c.after }));
+
+// ----- Direction words (P78) ------------------------------------------------
+
+/** Up_Words: Chinese substrings (criterion 2.2). */
+export const UP_WORDS_ZH = ['增长', '增加', '上涨', '上升', '提升', '提高', '翻倍', '翻番', '涨', '多了'] as const;
+/** Up_Words: English whole words, ignoring case (criterion 2.2). */
+export const UP_WORDS_EN = [
+  'up', 'rise', 'rises', 'rose', 'risen', 'rising', 'grow', 'grows', 'grew', 'grown', 'growth',
+  'increase', 'increases', 'increased', 'gain', 'gained', 'jump', 'jumped', 'surge', 'surged',
+  'double', 'doubled', 'triple', 'tripled',
+] as const;
+/** Down_Words: Chinese substrings (criterion 2.3). */
+export const DOWN_WORDS_ZH = ['下降', '减少', '下跌', '降低', '跌', '缩减', '缩水', '少了'] as const;
+/** Down_Words: English whole words, ignoring case (criterion 2.3). */
+export const DOWN_WORDS_EN = [
+  'down', 'fall', 'falls', 'fell', 'fallen', 'drop', 'drops', 'dropped', 'decrease', 'decreases',
+  'decreased', 'decline', 'declined', 'cut', 'shrink', 'shrank',
+] as const;
+/** Comparatives that count as Up_Words unless the next word is `than` (criterion 2.4). */
+export const UP_COMPARATIVES = ['more', 'higher'] as const;
+/** Comparatives that count as Down_Words unless the next word is `than` (criterion 2.4). */
+export const DOWN_COMPARATIVES = ['fewer', 'less', 'lower'] as const;
+/**
+ * English filler: no Up_Word, Down_Word, comparative, or `than`.
+ */
+export const DIRECTION_FILLER_EN = [
+  'revenue', 'users', 'the', 'team', 'people', 'this', 'year', 'we', 'sales', 'about', 'percent',
+  'shipped', 'customers', 'now', 'it', 'by',
+] as const;
+/**
+ * Chinese filler: shares no character with any Chinese Up_Word or Down_Word,
+ * so joining tokens never creates one across a token boundary.
+ */
+export const DIRECTION_FILLER_ZH = ['我们', '今年', '用户', '收入', '公司', '大约', '人', '的', '产品', '去年', '比'] as const;
+
+/** One token of a direction text and the count it adds under Requirement 2. */
+export interface DirectionToken {
+  text: string;
+  effect: 'up' | 'down' | 'none';
+}
+
+/** A direction text and the tokens it was joined from. */
+export interface DirectionCase {
+  text: string;
+  tokens: DirectionToken[];
+}
+
+/** Random letter case for an English token: lower, Capitalized, or UPPER. */
+const englishCase = (word: string): fc.Arbitrary<string> =>
+  fc.constantFrom(
+    word.toLowerCase(),
+    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+    word.toUpperCase(),
+  );
+
+const comparativeToken = (words: readonly string[], effect: 'up' | 'down'): fc.Arbitrary<DirectionToken> =>
+  fc
+    .tuple(fc.constantFrom(...words), fc.boolean())
+    .chain(([w, than]) =>
+      englishCase(than ? `${w} than` : w).map((text) => ({ text, effect: than ? ('none' as const) : effect })),
+    );
+
+/** One direction token: Up_Word, Down_Word, comparative with or without `than`, or filler (EN or ZH). */
+export const directionTokenArb: fc.Arbitrary<DirectionToken> = fc.oneof(
+  fc.constantFrom(...UP_WORDS_ZH).map((text) => ({ text, effect: 'up' as const })),
+  fc.constantFrom(...UP_WORDS_EN).chain(englishCase).map((text) => ({ text, effect: 'up' as const })),
+  fc.constantFrom(...DOWN_WORDS_ZH).map((text) => ({ text, effect: 'down' as const })),
+  fc.constantFrom(...DOWN_WORDS_EN).chain(englishCase).map((text) => ({ text, effect: 'down' as const })),
+  comparativeToken(UP_COMPARATIVES, 'up'),
+  comparativeToken(DOWN_COMPARATIVES, 'down'),
+  {
+    weight: 3,
+    arbitrary: fc.oneof(
+      fc.constantFrom(...DIRECTION_FILLER_EN).chain(englishCase),
+      fc.constantFrom(...DIRECTION_FILLER_ZH),
+      fc.constantFrom('35%', '300', '2万', '$3.5'),
+    ).map((text) => ({ text, effect: 'none' as const })),
+  },
+);
+
+/**
+ * Texts of 0 to 8 direction tokens joined by non-empty separators (space,
+ * `, `, `，`, `。`), so English whole words stay whole. A comparative tagged
+ * `up` or `down` is never followed by the word `than` anywhere later in the
+ * text's word sequence. Reference model: `up` with an Up_Word and no
+ * Down_Word, `down` with a Down_Word and no Up_Word, else `none`.
+ */
+export const directionCaseArb: fc.Arbitrary<DirectionCase> = fc
+  .array(fc.tuple(directionTokenArb, fc.constantFrom(' ', ', ', '，', '。')), { maxLength: 8 })
+  .map((pairs) => ({
+    tokens: pairs.map(([t]) => t),
+    text: pairs.map(([t, sep], i) => (i === 0 ? t.text : sep + t.text)).join(''),
+  }));
+
+// ----- Speaker forms (P79) --------------------------------------------------
+
+/** English `<V>` (criterion 3.3). */
+export const SPEECH_VERBS_EN = [
+  'said', 'says', 'asked', 'asks', 'told us', 'wrote', 'writes', 'explained', 'added', 'replied',
+] as const;
+/** Chinese `<V>` (criterion 3.6). */
+export const SPEECH_VERBS_ZH = ['说', '说道', '表示', '问', '问道', '写道', '指出', '强调', '提到', '回答', '感叹', '讲'] as const;
+/** Fixed Chinese `<M>` (criterion 3.6). */
+export const SPEECH_MODIFIERS_ZH = ['也', '还', '又', '曾', '曾经', '就', '便'] as const;
+/** English pronouns that are never a Speaker (criterion 3.5). */
+export const PRONOUNS_EN = ['He', 'She', 'They', 'I', 'We', 'You', 'It'] as const;
+/** Chinese pronouns that are never a Speaker (criterion 3.7). */
+export const PRONOUNS_ZH = ['他', '她', '它', '我', '你', '他们', '她们', '我们', '你们', '大家'] as const;
+
+const SPEAKER_NAMES_EN = ['Lisa', 'Su', 'Tim', 'Cook', 'Ada', 'Grace', 'Hopper', 'Jensen', 'Huang', 'Marie', 'Satya'];
+const SPEAKER_NOUNS_EN = ['host', 'guest', 'team', 'lead', 'product', 'manager', 'founder', 'editor'];
+
+/**
+ * Accepted English `<S>` (criterion 3.5): one to four capitalized names, or
+ * `the`/`The`/`our`/`Our`/`my`/`My` plus one or two lowercase words.
+ */
+export const englishSpeakerArb: fc.Arbitrary<string> = fc.oneof(
+  fc.array(fc.constantFrom(...SPEAKER_NAMES_EN), { minLength: 1, maxLength: 4 }).map((w) => w.join(' ')),
+  fc
+    .tuple(
+      fc.constantFrom('the', 'The', 'our', 'Our', 'my', 'My'),
+      fc.array(fc.constantFrom(...SPEAKER_NOUNS_EN), { minLength: 1, maxLength: 2 }),
+    )
+    .map(([d, w]) => [d, ...w].join(' ')),
+);
+
+/**
+ * Accepted Chinese `<S>` (criterion 3.7): 1 to 8 code points of Han, Latin,
+ * spaces, or `·`, never a pronoun. None ends with a modifier character, `着`,
+ * or `地`, and none contains a speech verb, so `<S><M><V>` splits one way only.
+ */
+export const chineseSpeakerArb: fc.Arbitrary<string> = fc.constantFrom(
+  '主持人', '张三', '李老师', '王小明', '马斯克', '埃隆·马斯克', '嘉宾', '老王', 'Lisa', 'Tim Cook', '苏姿丰',
+);
+
+/**
+ * Chinese `<M>`: empty, a fixed modifier, or one Han character plus `着` or
+ * `地`. Longer Han runs (`激动地`) are left out: with them `<S><M>` has more
+ * than one split and the Speaker is ambiguous.
+ */
+export const chineseModifierArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constant(''),
+  fc.constantFrom(...SPEECH_MODIFIERS_ZH),
+  fc.constantFrom('笑着', '急着', '叹着', '轻轻地'.slice(1)),
+);
+
+const englishQuoteArb = fc.constantFrom('We ship', 'Stay hungry', 'Keep it simple', 'Ship it now', 'Why not');
+const chineseQuoteArb = fc.constantFrom('慢慢来。', '保持好奇', '我们会坚持下去', '这是第一步！', '为什么不呢？');
+
+/** Which P79 text form a SpeakerCase uses. */
+export type SpeakerForm = 'en-before' | 'en-after' | 'en-after-verb-first' | 'zh-before';
+
+/** A quotation text with an attribution and the Speaker it must yield. */
+export interface SpeakerCase {
+  form: SpeakerForm;
+  /** The `<S>` placed in the text (an accepted Speaker or a pronoun). */
+  subject: string;
+  verb: string;
+  /** Chinese `<M>` (`''` for English forms). */
+  modifier: string;
+  /** Quoted text without delimiters. */
+  quote: string;
+  text: string;
+  /** Expected Speaker: `subject`, or null when `subject` is a pronoun. */
+  expected: string | null;
+}
+
+/**
+ * Speaker texts in the P79 forms: `S V, "Q"`, `"Q," S V.`, `"Q," V S.`, and
+ * `S<M>V：「Q」` (with `“”`/`『』` delimiters and `：`/`:`/`，`/`,`/no trailing
+ * mark), optionally after a lead clause ending in `,` or `，`. In about one case
+ * in four the subject is a pronoun and `expected` is null.
+ */
+export const speakerCaseArb: fc.Arbitrary<SpeakerCase> = fc.oneof(
+  fc
+    .record({
+      form: fc.constantFrom<SpeakerForm>('en-before', 'en-after', 'en-after-verb-first'),
+      pronoun: fc.boolean().map((b) => b && Math.random() < 2), // placeholder replaced below
+      subject: fc.oneof(
+        { weight: 3, arbitrary: englishSpeakerArb.map((s) => ({ s, accepted: true })) },
+        { weight: 1, arbitrary: fc.constantFrom(...PRONOUNS_EN).map((s) => ({ s, accepted: false })) },
+      ),
+      verb: fc.constantFrom(...SPEECH_VERBS_EN),
+      quote: englishQuoteArb,
+      delims: fc.constantFrom<[string, string]>(['"', '"'], ['“', '”']),
+      lead: fc.constantFrom('', '', 'After the show, ', 'In the end; '),
+    })
+    .map(({ form, subject, verb, quote, delims: [o, c], lead }) => {
+      const text =
+        form === 'en-before'
+          ? `${lead}${subject.s} ${verb}, ${o}${quote}${c}`
+          : form === 'en-after'
+            ? `${o}${quote},${c} ${subject.s} ${verb}.`
+            : `${o}${quote},${c} ${verb} ${subject.s}.`;
+      return {
+        form,
+        subject: subject.s,
+        verb,
+        modifier: '',
+        quote,
+        text,
+        expected: subject.accepted ? subject.s : null,
+      };
+    }),
+  fc
+    .record({
+      subject: fc.oneof(
+        { weight: 3, arbitrary: chineseSpeakerArb.map((s) => ({ s, accepted: true })) },
+        { weight: 1, arbitrary: fc.constantFrom(...PRONOUNS_ZH).map((s) => ({ s, accepted: false })) },
+      ),
+      modifier: chineseModifierArb,
+      verb: fc.constantFrom(...SPEECH_VERBS_ZH),
+      quote: chineseQuoteArb,
+      delims: fc.constantFrom<[string, string]>(['「', '」'], ['“', '”'], ['『', '』']),
+      mark: fc.constantFrom('：', '：', ':', '，', ',', ''),
+      lead: fc.constantFrom('', '', '采访的最后，', '节目里，'),
+    })
+    .map(({ subject, modifier, verb, quote, delims: [o, c], mark, lead }) => ({
+      form: 'zh-before' as const,
+      subject: subject.s,
+      verb,
+      modifier,
+      quote,
+      text: `${lead}${subject.s}${modifier}${verb}${mark}${o}${quote}${c}`,
+      expected: subject.accepted ? subject.s : null,
+    })),
+);
+
+// ----- Timeline labels (P76) ------------------------------------------------
+
+/** Timeline Scene_Variant a generated label must produce (criteria 4.2 to 4.5). */
+export type TimelineLabelKind = 'year' | 'date' | 'sequence' | 'plain';
+
+/** A timeline `label` inside an Effective_Text, with its expected Variant_Details. */
+export interface TimelineCase {
+  kind: TimelineLabelKind;
+  label: string;
+  text: string;
+  /** Expected Date_Parts (criterion 4.6), or null. */
+  dateParts: { year: string; day: string } | null;
+  /** Expected Step_Position for `sequence` (criterion 4.4), else null. */
+  step: 1 | 2 | 3 | null;
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+  'November', 'December', 'Jan', 'Feb', 'Mar', 'Apr', 'Jun', 'Jul', 'Aug', 'Sept', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+const yearArb = fc.integer({ min: 1000, max: 2999 }).map(String);
+const monthArb = fc.integer({ min: 1, max: 12 });
+const dayArb = fc.integer({ min: 1, max: 28 });
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** Sequence markers (criterion 4.4) with their Step_Position. */
+export const SEQUENCE_MARKERS: ReadonlyArray<readonly [string, 1 | 2 | 3]> = [
+  ['first', 1], ['then', 2], ['next', 2], ['after that', 2], ['finally', 3],
+  ['首先', 1], ['然后', 2], ['接着', 2], ['之后', 2], ['最后', 3],
+];
+
+const timelineBefore = fc.constantFrom('', 'In ', 'Back in ', '我们在', '回到');
+const timelineAfter = fc.constantFrom('', '.', ' we started.', '，我们开始了。', '。');
+
+const labelOnly = (kind: TimelineLabelKind, label: fc.Arbitrary<string>) =>
+  label.map((l) => ({ kind, label: l, dateParts: null, step: null }));
+
+const timelineLabelArb: fc.Arbitrary<Omit<TimelineCase, 'text'>> = fc.oneof(
+  labelOnly('year', yearArb),
+  labelOnly('year', fc.integer({ min: 1, max: 2999 }).map((y) => `${y}年`)),
+  // Dates with Date_Parts.
+  fc
+    .tuple(yearArb, monthArb, fc.option(dayArb, { nil: null }))
+    .map(([y, m, d]) => {
+      const day = `${m}月${d === null ? '' : `${d}日`}`;
+      return { kind: 'date' as const, label: `${y}年${day}`, dateParts: { year: `${y}年`, day }, step: null };
+    }),
+  fc
+    .tuple(fc.constantFrom(...MONTH_NAMES), dayArb, yearArb, fc.constantFrom(', ', ' '))
+    .map(([mo, d, y, sep]) => ({
+      kind: 'date' as const,
+      label: `${mo} ${d}${sep}${y}`,
+      dateParts: { year: y, day: `${mo} ${d}` },
+      step: null,
+    })),
+  // Dates without Date_Parts.
+  labelOnly('date', fc.tuple(monthArb, dayArb).map(([m, d]) => `${m}月${d}日`)),
+  labelOnly('date', fc.tuple(yearArb, monthArb, dayArb).map(([y, m, d]) => `${y}-${pad2(m)}-${pad2(d)}`)),
+  labelOnly('date', fc.tuple(monthArb, dayArb).map(([m, d]) => `${m}/${d}`)),
+  labelOnly('date', fc.tuple(monthArb, dayArb, yearArb).map(([m, d, y]) => `${m}/${d}/${y}`)),
+  labelOnly('date', fc.tuple(fc.constantFrom(...MONTH_NAMES), dayArb).map(([mo, d]) => `${mo} ${d}`)),
+  // Sequence markers in any letter case.
+  fc
+    .constantFrom(...SEQUENCE_MARKERS)
+    .chain(([marker, step]) =>
+      (/[a-z]/.test(marker) ? englishCase(marker) : fc.constant(marker)).map((label) => ({
+        kind: 'sequence' as const,
+        label,
+        dateParts: null,
+        step,
+      })),
+    ),
+);
+
+const leadingLabelWords = fc.constantFrom(
+  'Revenue', 'Hello', 'podcast', 'creators', '我们今天讨论内容创作的方法', '视频', '3000', '999', '12345',
+  '“Hello”', '(Note)', 'we', 'talk',
+);
+
+/**
+ * Timeline labels: four-digit years 1000 to 2999, `<digits>年` years, dates
+ * with Date_Parts (`2025年3月5日`, `2025年3月`, `March 5, 2025`, `March 5 2025`),
+ * dates without (`3月5日`, ISO, `M/D`, `M/D/Y`, `March 5`), sequence markers in
+ * any letter case, and Leading_Labels (`plain`, from `leadingLabel` of a text
+ * with no year, date, or marker; includes `3000`, `999`, `12345`). Year, date,
+ * and marker labels sit inside a digit-free `before` and `after` text.
+ */
+export const timelineCaseArb: fc.Arbitrary<TimelineCase> = fc.oneof(
+  { weight: 4, arbitrary: fc
+    .tuple(timelineLabelArb, timelineBefore, timelineAfter)
+    .map(([c, b, a]) => ({ ...c, text: (b + c.label + a).trim() })) },
+  {
+    weight: 1,
+    arbitrary: fc
+      .array(leadingLabelWords, { minLength: 1, maxLength: 4 })
+      .map((words) => {
+        const text = words.join(' ');
+        return { kind: 'plain' as const, label: leadingLabel(text), text, dateParts: null, step: null };
+      }),
+  },
+);
+
+// ----- Keyword-highlight scenes (P76, P86) ----------------------------------
+
+const KEYWORD_VOCAB = [
+  'creators', 'podcast', 'video', 'audience', 'story', 'editing', 'rhythm', 'scene',
+  '内容创作', '视频', '观众', '节奏', '故事', '剪辑',
+];
+// Never a substring of a text built from KEYWORD_VOCAB.
+const ABSENT_KEYWORDS = ['zebra', 'quasar', '火星', '咖啡'];
+const keywordEnding = fc.constantFrom('', '.', '。', '!', '?', '？', '?”', '？」', '?)', '？）', '?』');
+
+/** A keyword-highlight Scene with keywords that do and do not occur in its text. */
+export interface KeywordSceneCase {
+  scene: Scene;
+  /** The keywords that occur in `scene.text` (any order). */
+  occurring: string[];
+  /** Text ending: `question` when it ends with `?`/`？` plus optional closers. */
+  variant: 'statement' | 'question';
+}
+
+/**
+ * Keyword-highlight Scenes: text of 1 to 8 vocabulary words (with space or no
+ * separator) plus an ending (`.`, `。`, `?`, `？`, optionally followed by
+ * closing quotes or brackets); 1 to 3 keywords mixing words from the text and
+ * words that never occur (sometimes all absent, Requirement 5.7).
+ */
+export const keywordSceneArb: fc.Arbitrary<KeywordSceneCase> = fc
+  .record({
+    words: fc.array(fc.constantFrom(...KEYWORD_VOCAB), { minLength: 1, maxLength: 8 }),
+    sep: fc.constantFrom(' ', ''),
+    ending: keywordEnding,
+    durationMs: displayDuration,
+  })
+  .chain(({ words, sep, ending, durationMs }) => {
+    const present = [...new Set(words)];
+    return fc
+      .tuple(
+        fc.subarray(present, { maxLength: Math.min(3, present.length) }),
+        fc.subarray(ABSENT_KEYWORDS, { maxLength: Math.min(3, ABSENT_KEYWORDS.length) }),
+      )
+      .filter(([p, a]) => p.length + a.length >= 1 && p.length + a.length <= 3)
+      .chain(([p, a]) => fc.shuffledSubarray([...p, ...a], { minLength: p.length + a.length }))
+      .map((keywords) => {
+        const text = words.join(sep) + ending;
+        const scene: Scene = {
+          index: 0,
+          text,
+          template: 'keyword-highlight',
+          templateSource: 'auto',
+          durationMs,
+          data: { keywords },
+        };
+        return {
+          scene,
+          occurring: keywords.filter((k) => text.includes(k)),
+          variant: /[?？]/.test(ending) ? ('question' as const) : ('statement' as const),
+        };
+      });
+  });
+
+// ----- Validator-accepted Scenes of every template (P76, P80 to P83, P89, P90)
+
+const sceneOf = (
+  template: SceneTemplate,
+  text: string,
+  data: Scene['data'],
+  durationMs: number,
+  templateSource: 'auto' | 'manual' = 'manual',
+): Scene => ({ index: 0, text, template, templateSource, durationMs, data });
+
+/** Scenes from `buildEditedStoryboard` over generated transcripts and overrides. */
+const editedStoryboardSceneArb: fc.Arbitrary<Scene> = storyboardWithOverrides
+  .map(({ auto, overrides }) => buildEditedStoryboard(auto, overrides).scenes)
+  .filter((scenes) => scenes.length > 0)
+  .chain((scenes) => fc.constantFrom(...scenes))
+  .map((s) => ({ ...s, index: 0 }));
+
+const unrelatedSceneText: fc.Arbitrary<string> = fc
+  .oneof(nonEmptyEditedText, fc.string({ unit: 'grapheme', minLength: 1, maxLength: 60 }))
+  .map(normalizeEditedText)
+  .filter((t) => t !== '');
+
+/** A Manual_Template forced on unrelated text, with Data_Deriver data (fallbacks included). */
+const manualSceneArb: fc.Arbitrary<Scene> = fc
+  .tuple(sceneTemplate, unrelatedSceneText, displayDuration)
+  .map(([template, text, d]) => sceneOf(template, text, deriveData(template, text), d));
+
+/** Validator-accepted but unusual data: empty strings, non-occurring values, odd keywords. */
+const oddDataSceneArb: fc.Arbitrary<Scene> = fc
+  .tuple(sceneTemplate, unrelatedSceneText, displayDuration)
+  .chain(([template, text, d]) => {
+    const anyString = fc.oneof(
+      fc.constantFrom('', ' ', '三倍', 'Revenue', '$', '%', '0', '00012', '1234567890123456789', '“', '年'),
+      fc.string({ unit: 'grapheme', maxLength: 20 }),
+    );
+    const data: fc.Arbitrary<Scene['data']> =
+      template === 'keyword-highlight'
+        ? fc.array(anyString, { minLength: 1, maxLength: 3 }).map((keywords) => ({ keywords }))
+        : template === 'big-number'
+          ? anyString.map((value) => ({ value }))
+          : template === 'quote'
+            ? anyString.map((quote) => ({ quote }))
+            : anyString.map((label) => ({ label }));
+    return data.map((dt) => sceneOf(template, text, dt, d));
+  });
+
+/**
+ * Scenes that the Storyboard_Validator accepts (as version `"1.1"` scenes with
+ * `templateSource`; `index` is 0, so re-index when wrapping them in a
+ * Storyboard), covering every template: edited-storyboard scenes, family
+ * scenes (big-number values, timeline labels, speaker quotes, keyword
+ * scenes), Manual_Templates on unrelated text, and unusual but valid data.
+ */
+export const visualSceneArb: fc.Arbitrary<Scene> = fc.oneof(
+  { weight: 2, arbitrary: editedStoryboardSceneArb },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(bigNumberCaseArb, displayDuration)
+      .map(([c, d]) => sceneOf('big-number', c.text, { value: c.value }, d, 'auto')),
+  },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(timelineCaseArb, displayDuration)
+      .map(([c, d]) => sceneOf('timeline', c.text, { label: c.label }, d, 'auto')),
+  },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(speakerCaseArb, displayDuration)
+      .map(([c, d]) => sceneOf('quote', c.text, { quote: c.quote }, d, 'auto')),
+  },
+  { weight: 1, arbitrary: keywordSceneArb.map((c) => c.scene) },
+  { weight: 2, arbitrary: manualSceneArb },
+  { weight: 1, arbitrary: oddDataSceneArb },
+);
+
+// ----- Line breaking (P87, P88) ---------------------------------------------
+
+/** Line_Start_Prohibited characters (criterion 11.1). */
+export const LINE_START_PROHIBITED_CHARS = [
+  '，', '。', '、', '．', '：', '；', '！', '？', '）', '」', '』', '》', '〉', '】', '〕', '”', '’',
+  '…', '‥', '·', 'ー', '々', ',', '.', ';', ':', '!', '?', ')', ']', '}', '%', '％',
+] as const;
+/** Line_End_Prohibited characters (criterion 11.2). */
+export const LINE_END_PROHIBITED_CHARS = [
+  '（', '「', '『', '《', '〈', '【', '〔', '“', '‘', '(', '[', '{', '$', '¥', '€', '£',
+] as const;
+
+type MixedTokenKind = 'han' | 'kana' | 'latin' | 'group' | 'start' | 'end' | 'pair' | 'space';
+interface MixedToken {
+  kind: MixedTokenKind;
+  text: string;
+}
+
+/** A Number_Unit_Group placed in a mixed text, at UTF-16 offset `start`. */
+export interface NumberUnitGroupAt {
+  start: number;
+  text: string;
+}
+
+/** A mixed CJK/Latin block text and the Number_Unit_Groups placed in it. */
+export interface MixedTextCase {
+  text: string;
+  groups: NumberUnitGroupAt[];
+}
+
+/** Number_Unit_Groups (criterion 11.3): optional currency, number, optional unit. */
+export const numberUnitGroupArb: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.constantFrom('', '', '$', '¥', '€', '£'),
+    fc.oneof(numberPartArb.map((n) => n.text), fc.integer({ min: 0, max: 999 }).map(String)),
+    fc.constantFrom('', '%', '％', '万', '亿', '千', '倍', '元', 'x', '×'),
+  )
+  .map(([c, n, u]) => c + n + u);
+
+const mixedTokenArb: fc.Arbitrary<MixedToken> = fc.oneof(
+  {
+    weight: 6,
+    arbitrary: fc
+      .constantFrom('中', '文', '我', '们', '今', '天', '讨', '论', '视', '频', '创', '作', '的', '是', '好')
+      .map((text) => ({ kind: 'han' as const, text })),
+  },
+  { weight: 1, arbitrary: fc.constantFrom('の', 'ア', 'カ', 'す').map((text) => ({ kind: 'kana' as const, text })) },
+  {
+    weight: 3,
+    arbitrary: fc
+      .constantFrom('SceneBeat', 'podcast', 'AI', 'video', "don't", 'e-mail', 'v1.2', 'a/b', 'user@host', 'extraordinarily')
+      .map((text) => ({ kind: 'latin' as const, text })),
+  },
+  { weight: 2, arbitrary: numberUnitGroupArb.map((text) => ({ kind: 'group' as const, text })) },
+  { weight: 3, arbitrary: fc.constantFrom(...LINE_START_PROHIBITED_CHARS).map((text) => ({ kind: 'start' as const, text })) },
+  { weight: 2, arbitrary: fc.constantFrom(...LINE_END_PROHIBITED_CHARS).map((text) => ({ kind: 'end' as const, text })) },
+  { weight: 1, arbitrary: fc.constantFrom('……', '——').map((text) => ({ kind: 'pair' as const, text })) },
+  { weight: 2, arbitrary: fc.constantFrom(' ', ' ', '  ').map((text) => ({ kind: 'space' as const, text })) },
+);
+
+const WORDISH: ReadonlySet<MixedTokenKind> = new Set<MixedTokenKind>(['latin', 'group']);
+const EXTENDS_GROUP_BEFORE = new Set(['$', '¥', '€', '£', '.', ',', '，']);
+const EXTENDS_GROUP_AFTER = new Set(['%', '％', '.', ',', '，']);
+
+/** True when `a` directly followed by `b` would merge or extend a word or Number_Unit_Group. */
+function needsSpace(a: MixedToken, b: MixedToken): boolean {
+  if (WORDISH.has(a.kind) && WORDISH.has(b.kind)) return true;
+  if (b.kind === 'group' && EXTENDS_GROUP_BEFORE.has(a.text)) return true;
+  if (a.kind === 'group' && EXTENDS_GROUP_AFTER.has(b.text)) return true;
+  return false;
+}
+
+/**
+ * Mixed Chinese, kana, and Latin text (1 to 60 tokens) with Latin runs that
+ * have in-word punctuation, Number_Unit_Groups, Line_Start_Prohibited and
+ * Line_End_Prohibited characters, `……` and `——` pairs, and spaces. A space is
+ * inserted wherever adjacency would merge two runs or extend a group, so each
+ * listed group is exactly one Number_Unit_Group of the text. May start or end
+ * with a prohibited character or a space.
+ */
+export const mixedTextArb: fc.Arbitrary<MixedTextCase> = fc
+  .array(mixedTokenArb, { minLength: 1, maxLength: 60 })
+  .map((tokens) => {
+    let text = '';
+    const groups: NumberUnitGroupAt[] = [];
+    tokens.forEach((tok, i) => {
+      if (i > 0 && needsSpace(tokens[i - 1], tok)) text += ' ';
+      if (tok.kind === 'group') groups.push({ start: text.length, text: tok.text });
+      text += tok.text;
+    });
+    return { text, groups };
+  });
+
+// ----- Monotone measure functions (P85, P87 to P89) -------------------------
+
+const CJK_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u;
+
+/**
+ * Monotone measure functions: the width of a text is the sum of positive
+ * per-code-point widths, each proportional to `font.sizePx`, so adding
+ * characters never makes a text narrower. Either the hashed factors of
+ * `measureFn` or class widths (CJK about 1 em, Latin letters and digits 0.45
+ * to 0.7 em, other characters 0.25 to 1 em).
+ */
+export const monotoneMeasureFn: fc.Arbitrary<MeasureFn> = fc.oneof(
+  measureFn,
+  fc
+    .record({
+      cjk: fc.double({ min: 0.9, max: 1.1, noNaN: true }),
+      latin: fc.double({ min: 0.45, max: 0.7, noNaN: true }),
+      other: fc.double({ min: 0.25, max: 1, noNaN: true }),
+    })
+    .map(({ cjk, latin, other }) => {
+      const fn: MeasureFn = (text, font) => {
+        let w = 0;
+        for (const ch of text) {
+          const f = CJK_RE.test(ch) ? cjk : /[A-Za-z0-9]/.test(ch) ? latin : other;
+          w += f * font.sizePx;
+        }
+        return w;
+      };
+      return fn;
+    }),
+);
+
+/** Font sizes in px for line-breaking properties (Floor_Sizes up to `hero` defaults). */
+export const fontSizePxArb: fc.Arbitrary<number> = fc.oneof(
+  fc.constantFrom(26, 30, 34, 42, 44, 62, 68, 78, 88, 96, 180, 220),
+  fc.integer({ min: 10, max: 240 }),
+);
+
+// ----- Durations, motion modes, elapsed times (P80 to P83, P86, P90) --------
+
+/** Display_Durations in [2000, 8000], biased to 2000, 3500 (where 0.4 × D = 1400), and 8000. */
+export const sceneDurationArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 1, arbitrary: fc.constantFrom(2000, 2001, 2400, 3499, 3500, 3501, 7999, 8000) },
+  { weight: 3, arbitrary: displayDuration },
+);
+
+/** Motion_Mode (`full` for the Video_Renderer, `reduced` for a reduced-motion Player). */
+export type MotionModeValue = 'full' | 'reduced';
+export const motionModeArb: fc.Arbitrary<MotionModeValue> = fc.constantFrom<MotionModeValue>('full', 'reduced');
+
+/**
+ * Elapsed times in [0, durationMs], biased to 0, the Settle_Time
+ * `min(1400, 0.4 × D)` and its neighbours, 200 and 250 ms, the Exit_Start
+ * `D - 240` and its neighbours, `D - 1`, and `D`; plus uniform integers and doubles.
+ */
+export const elapsedTimeArb = (durationMs: number): fc.Arbitrary<number> => {
+  const settle = Math.min(1400, 0.4 * durationMs);
+  const exit = durationMs - 240;
+  const marks = [0, 200, 250, settle - 1, settle, settle + 1, exit - 1, exit, exit + 1, durationMs - 1, durationMs]
+    .filter((t) => t >= 0 && t <= durationMs);
+  return fc.oneof(
+    { weight: 2, arbitrary: fc.constantFrom(...marks) },
+    { weight: 3, arbitrary: fc.integer({ min: 0, max: durationMs }) },
+    { weight: 1, arbitrary: fc.double({ min: 0, max: durationMs, noNaN: true }) },
+  );
+};
+
+/** A Display_Duration and an elapsed time inside it. */
+export const durationAndElapsedArb: fc.Arbitrary<{ durationMs: number; elapsedMs: number }> = sceneDurationArb.chain(
+  (durationMs) => elapsedTimeArb(durationMs).map((elapsedMs) => ({ durationMs, elapsedMs })),
+);
+
+// ----- Playback event sequences (P91) ---------------------------------------
+
+/**
+ * One playback event for the Preview_Clock at clock time `atMs`: play, pause,
+ * a scene change (new Scene with its Display_Duration), a retime of the
+ * current Scene (new Display_Duration), or an Aspect_Ratio change.
+ */
+export type PlaybackEventSpec =
+  | { type: 'play'; atMs: number }
+  | { type: 'pause'; atMs: number }
+  | { type: 'scene-change'; atMs: number; durationMs: number }
+  | { type: 'retime'; atMs: number; durationMs: number }
+  | { type: 'ratio-change'; atMs: number; ratio: AspectRatioId };
+
+/** The first Scene and play state at `startMs`, then events at strictly increasing times. */
+export interface PlaybackScenario {
+  startMs: number;
+  initial: { durationMs: number; playing: boolean };
+  events: PlaybackEventSpec[];
+}
+
+type PlaybackEventBody =
+  | { type: 'play' }
+  | { type: 'pause' }
+  | { type: 'scene-change'; durationMs: number }
+  | { type: 'retime'; durationMs: number }
+  | { type: 'ratio-change'; ratio: AspectRatioId };
+
+const playbackEventBodyArb: fc.Arbitrary<PlaybackEventBody> = fc.oneof(
+  fc.constant({ type: 'play' as const }),
+  fc.constant({ type: 'pause' as const }),
+  sceneDurationArb.map((durationMs) => ({ type: 'scene-change' as const, durationMs })),
+  sceneDurationArb.map((durationMs) => ({ type: 'retime' as const, durationMs })),
+  aspectRatioIdArb.map((ratio) => ({ type: 'ratio-change' as const, ratio })),
+);
+
+/** Gaps between events: often inside the Entrance_Phase, sometimes past a whole Scene. */
+const eventGapArb = fc.oneof(
+  { weight: 3, arbitrary: fc.integer({ min: 1, max: 1500 }) },
+  { weight: 2, arbitrary: fc.integer({ min: 1, max: 9000 }) },
+  { weight: 1, arbitrary: fc.double({ min: 0.5, max: 400, noNaN: true }) },
+);
+
+/**
+ * Playback scenarios: a start time 0 to 1,000,000 ms, a first Scene (duration
+ * and play state), and up to 20 play, pause, scene-change, retime, and
+ * ratio-change events at strictly increasing times. Play while playing and
+ * pause while paused can occur (they must leave the clock unchanged).
+ */
+export const playbackScenarioArb: fc.Arbitrary<PlaybackScenario> = fc
+  .record({
+    startMs: fc.integer({ min: 0, max: 1_000_000 }),
+    initial: fc.record({ durationMs: sceneDurationArb, playing: fc.boolean() }),
+    steps: fc.array(fc.tuple(eventGapArb, playbackEventBodyArb), { maxLength: 20 }),
+  })
+  .map(({ startMs, initial, steps }) => {
+    let at = startMs;
+    const events = steps.map(([gap, body]): PlaybackEventSpec => {
+      at += gap;
+      return { ...body, atMs: at };
+    });
+    return { startMs, initial, events };
+  });
