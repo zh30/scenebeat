@@ -43,6 +43,18 @@ describe('breakLines', () => {
     expect(lines.join('')).toBe('Supercalifragilistic');
   });
 
+  it('keeps leading whitespace with the next group instead of a line of its own', () => {
+    const font: FontSpec = { sizePx: 10, weight: 400 };
+    const measure = (t: string) => [...t].length * 10;
+    for (const text of [' ，', '  。好', ' Hello']) {
+      const lines = breakLines(text, font, measure, { maxWidth: 10 });
+      expect(lines.join('')).toBe(text);
+      expect(lines.every((l) => l.trim() !== '')).toBe(true);
+      lines.slice(1).forEach((l) => expect(LINE_START_PROHIBITED.has([...l][0])).toBe(false));
+    }
+    expect(breakLines(' Hello', font, measure, { maxWidth: 50 })).toEqual([' Hello']);
+  });
+
   it('returns no lines for empty text', () => {
     expect(breakLines('', font, measure, { maxWidth: 100 })).toEqual([]);
     expect(breakLines('   ', font, measure, { maxWidth: 100 })).toEqual([]);

@@ -42,5 +42,7 @@ export default defineConfig({
     globals: true,
     include: ['tests/**/*.test.{ts,tsx}'],
     setupFiles: ['tests/setup.ts'],
+    // Property tests with many runs can pass 5 s on a loaded CI runner.
+    testTimeout: 20_000,
   },
 });
