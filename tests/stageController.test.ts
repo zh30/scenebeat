@@ -9,7 +9,7 @@ import { fallbackMeasure } from '../src/video/measure';
 import type { PaintSource } from '../src/video/scenePainter';
 import { createStageController } from '../src/video/stageController';
 import { createManualStage } from './manualStage';
-import { framesOf } from './recordingContext';
+import { framesOf, withoutScale } from './recordingContext';
 
 function src(text: string, durationMs = 3000, ratio: '16:9' | '9:16' = '16:9', isLast = false): PaintSource {
   const a = assignTemplate(text);
@@ -96,6 +96,85 @@ describe('stage controller', () => {
     expect(stage.pendingCount()).toBe(1);
     stage.advanceTo(5016);
     expect(framesOf(stage.rec.calls)).toHaveLength(1);
+  });
+
+  describe('suspension (scenebeat-presenter-mode Requirements 3.6, 8.3)', () => {
+    const QUOTE = 'Lisa Su said, "We ship."';
+
+    /** The Settled_Frame: the last frame a paused scene paints once its entrance has run. */
+    function settledFrame(): string[] {
+      const { stage, c } = setup();
+      c.setSize(480, 270);
+      c.setInput(src(QUOTE), 'a', { playing: false, remainingMs: 3000 });
+      for (let t = 16; stage.pendingCount() > 0; t += 16) {
+        stage.rec.reset();
+        stage.advanceTo(t);
+      }
+      const frames = framesOf(stage.rec.calls);
+      return withoutScale(frames[frames.length - 1] ?? []);
+    }
+
+    it('cancels the pending frame and paints nothing on setInput or setSize, while the clock still updates', () => {
+      const { stage, c, canvas } = setup();
+      c.setSize(480, 270);
+      c.setInput(src(QUOTE), 'a', { playing: true, remainingMs: 3000 });
+      stage.advanceTo(400);
+      expect(stage.pendingCount()).toBe(1);
+      const cancelledBefore = stage.cancelled.length;
+      stage.rec.reset();
+      c.suspend();
+      expect(stage.pendingCount()).toBe(0);
+      expect(stage.cancelled.length).toBe(cancelledBefore + 1);
+
+      stage.advanceTo(1000);
+      c.setInput(src(QUOTE), 'a', { playing: false, remainingMs: 2000 });
+      c.setSize(960, 540);
+      expect(canvas).toEqual({ width: 960, height: 540 });
+      expect(stage.rec.calls).toEqual([]);
+      expect(stage.pendingCount()).toBe(0);
+      expect(c.elapsed()).toBe(1000);
+
+      c.setInput(src('Revenue grew 40% in 2024.'), 'b', { playing: true, remainingMs: 3000 });
+      stage.advanceTo(1500);
+      expect(c.elapsed()).toBe(500);
+      expect(stage.rec.calls).toEqual([]);
+      expect(stage.pendingCount()).toBe(0);
+    });
+
+    it('resumeSettled paints the Settled_Frame once and requests no frames', () => {
+      const { stage, c } = setup();
+      c.setSize(480, 270);
+      c.setInput(src(QUOTE), 'a', { playing: false, remainingMs: 3000 });
+      c.suspend();
+      stage.advanceTo(100);
+      stage.rec.reset();
+      c.resumeSettled();
+      const frames = framesOf(stage.rec.calls);
+      expect(frames).toHaveLength(1);
+      expect(withoutScale(frames[0] ?? [])).toEqual(settledFrame());
+      expect(c.elapsed()).toBe(1200);
+      expect(stage.pendingCount()).toBe(0);
+      stage.advanceTo(5000);
+      expect(c.elapsed()).toBe(1200);
+      expect(framesOf(stage.rec.calls)).toHaveLength(1);
+    });
+
+    it('resumeSettled jumps to the Settle_Time when the clock was mid-entrance while playing', () => {
+      const { stage, c } = setup();
+      c.setSize(480, 270);
+      c.setInput(src(QUOTE), 'a', { playing: true, remainingMs: 3000 });
+      stage.advanceTo(300);
+      c.suspend();
+      stage.advanceTo(320);
+      expect(c.elapsed()).toBe(320);
+      stage.rec.reset();
+      c.resumeSettled();
+      const frames = framesOf(stage.rec.calls);
+      expect(frames).toHaveLength(1);
+      expect(withoutScale(frames[0] ?? [])).toEqual(settledFrame());
+      expect(c.elapsed()).toBe(1200);
+      expect(stage.pendingCount()).toBe(0);
+    });
   });
 
   it('cancels the pending frame on dispose', () => {

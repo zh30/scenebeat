@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type MutableRefObject, type RefObject } from 'react';
 import type { SceneLayout } from '../core/sceneLayout';
 import type { Scene } from '../core/types';
 import { useElementSize } from '../layout/useElementSize';
@@ -19,6 +19,19 @@ export interface StageCanvasProps {
   /** Stage_Frame size in CSS px. */
   size: { width: number; height: number };
   deps: StageDeps;
+  /**
+   * While true the controller paints nothing and requests no frames; a change
+   * back to false paints the current Scene's Settled_Frame once
+   * (scenebeat-presenter-mode criteria 3.6, 8.3).
+   */
+  suspended?: boolean;
+  /** Holds the controller's elapsed time while a controller exists, else null (criterion 5.2). */
+  handleRef?: MutableRefObject<StageHandle | null>;
+}
+
+/** Read access to the stage controller's clock (scenebeat-presenter-mode criterion 5.2). */
+export interface StageHandle {
+  elapsed(): number;
 }
 
 /**
@@ -26,7 +39,18 @@ export interface StageCanvasProps {
  * 20). It creates a stage controller and forwards props to it; painting runs
  * outside React. Without a 2D context it shows the Fallback_View instead.
  */
-export function StageCanvas({ scene, layout, source, sceneId, playback, reducedMotion, size, deps }: StageCanvasProps) {
+export function StageCanvas({
+  scene,
+  layout,
+  source,
+  sceneId,
+  playback,
+  reducedMotion,
+  size,
+  deps,
+  suspended = false,
+  handleRef,
+}: StageCanvasProps) {
   const [failed, setFailed] = useState(false);
   const canvasMode = !failed && source !== null && deps.supports2d();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -60,6 +84,25 @@ export function StageCanvas({ scene, layout, source, sceneId, playback, reducedM
   useLayoutEffect(() => {
     controllerRef.current?.setInput(source, sceneId, playback);
   }, [canvasMode, deps, source, sceneId, playback.playing, playback.remainingMs]);
+
+  // Declared after the input effect, so a suspended controller already holds
+  // the latest clock when it resumes (scenebeat-presenter-mode 3.6, 8.3).
+  const wasSuspended = useRef(false);
+  useLayoutEffect(() => {
+    const c = controllerRef.current;
+    if (suspended) c?.suspend();
+    else if (wasSuspended.current) c?.resumeSettled();
+    wasSuspended.current = suspended;
+  }, [canvasMode, deps, suspended]);
+
+  useLayoutEffect(() => {
+    if (!handleRef) return undefined;
+    const c = controllerRef.current;
+    handleRef.current = c ? { elapsed: () => c.elapsed() } : null;
+    return () => {
+      handleRef.current = null;
+    };
+  }, [canvasMode, deps, handleRef]);
 
   if (!canvasMode) {
     const scale = size.width / layout.width;

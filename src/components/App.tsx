@@ -25,6 +25,8 @@ import { selectLayout, type LayoutMode } from '../core/layoutMode';
 import { downloadTabBadge, initialPanelState, panelReducer, PANELS, type PanelId } from '../core/panelState';
 import { defaultLayoutDeps, type LayoutDeps } from '../layout/deps';
 import { defaultStageDeps, type StageDeps } from '../video/stageDeps';
+import { defaultPresenterDeps, type PresenterDeps } from '../presenter/deps';
+import { usePresenter } from '../presenter/usePresenter';
 import { useRootScrollLock } from '../layout/useRootScrollLock';
 import { useViewport } from '../layout/useViewport';
 import { useElementSize } from '../layout/useElementSize';
@@ -54,6 +56,7 @@ import { browserVideoEnv, detectVideoSupport } from '../video/support';
 import { AspectRatioPicker } from './AspectRatioPicker';
 import { ExportPanel, type ExportFormat, type SubtitleFormat } from './ExportPanel';
 import { Player } from './Player';
+import { PresentationSurface } from './PresentationSurface';
 import { SceneTotal } from './SceneTotal';
 import { StoryboardList, type SceneEditorBindings } from './StoryboardList';
 import { TabBar } from './TabBar';
@@ -63,14 +66,35 @@ import '../styles/app.css';
 /** Delay between the last edit and storyboard regeneration (Req 1.5). */
 export const REGENERATE_DEBOUNCE_MS = 300;
 
-/** Returns `value` once it has stopped changing for `delayMs`. */
-function useDebouncedValue<T>(value: T, delayMs: number): T {
+/**
+ * Returns `value` once it has stopped changing for `delayMs`, and a `flush`
+ * that clears the pending timeout and applies the latest `value` at once
+ * (presenter-mode 4.1).
+ */
+function useDebouncedValue<T>(value: T, delayMs: number): [T, () => void] {
   const [debounced, setDebounced] = useState(value);
+  const latestRef = useRef(value);
+  latestRef.current = value;
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
+    const id = setTimeout(() => {
+      timeoutRef.current = null;
+      setDebounced(value);
+    }, delayMs);
+    timeoutRef.current = id;
+    return () => {
+      clearTimeout(id);
+      if (timeoutRef.current === id) timeoutRef.current = null;
+    };
   }, [value, delayMs]);
-  return debounced;
+  const flush = useCallback((): void => {
+    if (timeoutRef.current !== null) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    setDebounced(latestRef.current);
+  }, []);
+  return [debounced, flush];
 }
 
 const EMPTY_OVERRIDES: SceneOverrides = {};
@@ -146,10 +170,12 @@ function SceneBeat({
   pwa: pwaProp,
   layout: layoutProp,
   stage: stageProp,
+  presenter: presenterProp,
 }: {
   pwa?: PwaDeps;
   layout?: LayoutDeps;
   stage?: StageDeps;
+  presenter?: PresenterDeps;
 }) {
   // One deps object per mount: startServiceWorker registers once per deps object.
   const [defaultDeps] = useState<PwaDeps | null>(() => (pwaProp === undefined ? defaultPwaDeps() : null));
@@ -158,6 +184,10 @@ function SceneBeat({
   const layout = layoutProp ?? (defaultLayout as LayoutDeps);
   const [defaultStage] = useState<StageDeps | null>(() => (stageProp === undefined ? defaultStageDeps() : null));
   const stage = stageProp ?? (defaultStage as StageDeps);
+  const [defaultPresenter] = useState<PresenterDeps | null>(() =>
+    presenterProp === undefined ? defaultPresenterDeps() : null,
+  );
+  const presenterDeps = presenterProp ?? (defaultPresenter as PresenterDeps);
 
   // Storage notices. Updates requested before mount are queued, then applied.
   const [storeNotices, setStoreNotices] = useState<StoreNotices>({ tooLarge: false, unavailable: false });
@@ -189,7 +219,7 @@ function SceneBeat({
   const { mode, active } = panelState;
 
   const [text, setText] = useState(start.work.transcript);
-  const debouncedText = useDebouncedValue(text, REGENERATE_DEBOUNCE_MS);
+  const [debouncedText, flushRegeneration] = useDebouncedValue(text, REGENERATE_DEBOUNCE_MS);
   const auto = useMemo(() => buildStoryboard(debouncedText), [debouncedText]);
   const ranks = useMemo(() => occurrenceRanks(auto.scenes.map((s) => s.text)), [auto]);
 
@@ -214,7 +244,10 @@ function SceneBeat({
     () => JSON.stringify(auto.scenes.map((s) => [s.text, s.durationMs])),
     [auto],
   );
-  const { state, play, pause, next, prev, select: selectScene, retime } = usePlayback(durations, resetKey);
+  const { state, play, pause, next, prev, select: selectScene, retime, dispatch: dispatchPlayback } = usePlayback(
+    durations,
+    resetKey,
+  );
   // Selecting a scene keeps the Active_Panel (Req 5.10).
   const select = (index: number): void => {
     selectScene(index);
@@ -281,9 +314,48 @@ function SceneBeat({
     if (!lost) return;
     document.getElementById(STEP_HEADING_IDS[active])?.focus();
   }, [pendingReplace, active]);
+  // Presenter_Mode (presenter-mode design: App). Nothing of it is written to storage (10.6).
+  const total = storyboard.scenes.length;
+  const latestRef = useRef({ index: state.index, total });
+  useLayoutEffect(() => {
+    latestRef.current = { index: state.index, total };
+  });
+  const presenter = usePresenter(presenterDeps, {
+    index: state.index,
+    playing: state.playing,
+    total,
+    storyboardKey: storyboard,
+    pause,
+    play,
+    select: selectScene,
+    tick: (elapsedMs) => dispatchPlayback({ type: 'tick', elapsedMs }),
+  });
+  const presenting = presenter.state.phase === 'open';
+  const presentButtonRef = useRef<HTMLButtonElement>(null);
+  // Flush the Regeneration_Delay and pause first, so the presentation opens on the
+  // current Storyboard; `open` requests fullscreen within the click (1.4, 1.5, 4.1, 4.2).
+  const handlePresent = (): void => {
+    flushSync(() => {
+      flushRegeneration();
+      pause();
+    });
+    presenter.open(latestRef.current.index, latestRef.current.total);
+  };
+  // The App_Frame and the Notice_Area are inert behind the surface (2.8).
+  useLayoutEffect(() => {
+    frameRef.current?.toggleAttribute('inert', presenting);
+    noticeRef.current?.toggleAttribute('inert', presenting);
+  }, [presenting]);
+  // Focus returns to the Present_Button after each close (8.4).
+  const { closeCount } = presenter;
+  useLayoutEffect(() => {
+    if (closeCount === 0) return;
+    presentButtonRef.current?.focus();
+  }, [closeCount]);
+
   useLaunchIntent(pwa.launch, {
     ready: true,
-    renderInProgress: locked,
+    renderInProgress: locked || presenting,
     currentTranscript: text,
     sampleTranscript: SAMPLE_TRANSCRIPT,
     onApply: applyLaunch,
@@ -291,7 +363,7 @@ function SceneBeat({
   });
 
   // Install, update, and offline-ready (Req 6 to 9).
-  const pwaUi = usePwa(pwa, { renderInProgress: locked, editing, flushWork: store.flush });
+  const pwaUi = usePwa(pwa, { renderInProgress: locked, editing, presenting, flushWork: store.flush });
 
   // Every edit pauses playback and keeps the position (Req 7.2, 7.3).
   const stopForEdit = () => {
@@ -332,8 +404,6 @@ function SceneBeat({
     },
     onEditStart: () => stopForEdit(),
   };
-
-  const total = storyboard.scenes.length;
 
   // Layout wiring (design: App wiring, steps 3 to 5 and 8).
   const [textFieldFocused, setTextFieldFocused] = useState(false);
@@ -454,6 +524,9 @@ function SceneBeat({
                 ratio={ratio}
                 measure={measure}
                 disabled={locked}
+                onPresent={handlePresent}
+                presentButtonRef={presentButtonRef}
+                suspended={presenting}
               />
             </AppPanel>
 
@@ -541,6 +614,24 @@ function SceneBeat({
         }}
         onKeep={() => setPendingReplace(null)}
       />
+
+      {presenter.state.phase === 'open' && (
+        <PresentationSurface
+          storyboard={storyboard}
+          index={state.index}
+          playing={state.playing}
+          remainingMs={state.remainingMs}
+          ratio={ratio}
+          measure={measure}
+          stage={stage}
+          presenter={presenterDeps}
+          state={presenter.state}
+          surfaceRef={presenter.surfaceRef}
+          stageHandleRef={presenter.stageHandleRef}
+          onCommand={(c) => presenter.send({ type: 'command', command: c })}
+          onAutoAdvance={(on) => presenter.send({ type: 'set-mode', mode: on ? 'auto' : 'manual' })}
+        />
+      )}
     </>
   );
 }
@@ -599,12 +690,14 @@ export interface AppProps {
   layout?: LayoutDeps;
   /** 2D canvas, frame clock, and reduced-motion preference for the Player stage. Defaults to `defaultStageDeps()`. */
   stage?: StageDeps;
+  /** Fullscreen, Wake_Lock, visibility, screen size, keys, and timers for Presenter_Mode. Defaults to `defaultPresenterDeps()`. */
+  presenter?: PresenterDeps;
 }
 
-export function App({ pwa, layout, stage }: AppProps = {}) {
+export function App({ pwa, layout, stage, presenter }: AppProps = {}) {
   return (
     <AppErrorBoundary>
-      <SceneBeat pwa={pwa} layout={layout} stage={stage} />
+      <SceneBeat pwa={pwa} layout={layout} stage={stage} presenter={presenter} />
     </AppErrorBoundary>
   );
 }

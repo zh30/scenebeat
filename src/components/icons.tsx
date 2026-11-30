@@ -27,3 +27,23 @@ export const ResetIcon = () => (
     <path d="M4 5v5h5" /><path d="M5.6 15a7 7 0 1 0 1.4-7.3L4 10" />
   </svg>
 );
+/** Screen with a play mark: start Presenter_Mode. */
+export const PresentIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4" />
+    <path d="M10.5 8.2v4.6l3.8-2.3-3.8-2.3Z" fill="currentColor" />
+  </svg>
+);
+/** Four corners pointing inward: leave the presentation. */
+export const ExitPresentIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+  </svg>
+);
+/** Play mark followed by a forward chevron: advance on its own. */
+export const AutoAdvanceIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 6.5v11a.8.8 0 0 0 1.2.7l8.6-5.5a.8.8 0 0 0 0-1.4L5.2 5.8a.8.8 0 0 0-1.2.7Z" fill="currentColor" />
+    <path d="M16 6l6 6-6 6" />
+  </svg>
+);

@@ -6,7 +6,9 @@ import { updateGate, type UpdateView } from '../src/core/updateGate';
 const RENDER_NOTE = 'Available after the video finishes';
 const EDIT_NOTE = 'Finish editing to reload';
 
-function view(inputs: Partial<{ renderInProgress: boolean; editing: boolean; later: boolean }> = {}): UpdateView {
+function view(
+  inputs: Partial<{ renderInProgress: boolean; editing: boolean; later: boolean; presenting: boolean }> = {},
+): UpdateView {
   return updateGate({ updateAvailable: true, renderInProgress: false, editing: false, later: false, ...inputs });
 }
 
@@ -54,6 +56,19 @@ describe('UpdateToast', () => {
     expect(reloadButton().disabled).toBe(true);
     expect(screen.getByText(EDIT_NOTE)).toBeTruthy();
     expect(screen.queryByText(RENDER_NOTE)).toBeNull();
+    fireEvent.click(reloadButton());
+    expect(onReload).not.toHaveBeenCalled();
+  });
+
+  it('disables Reload during a Presentation and leaves the note unchanged', () => {
+    expect(view({ presenting: true }).note).toBe(view().note);
+    expect(view({ presenting: true, editing: true }).note).toBe(view({ editing: true }).note);
+    expect(view({ presenting: true, renderInProgress: true }).note).toBe(view({ renderInProgress: true }).note);
+
+    const { onReload } = setup(view({ presenting: true }));
+    expect(reloadButton().disabled).toBe(true);
+    expect(screen.queryByText(RENDER_NOTE)).toBeNull();
+    expect(screen.queryByText(EDIT_NOTE)).toBeNull();
     fireEvent.click(reloadButton());
     expect(onReload).not.toHaveBeenCalled();
   });

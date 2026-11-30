@@ -1,0 +1,1100 @@
+{
+  "pbtResults": {
+    "1.15 Write property test for navigation in `tests/properties/p93-presenter-navigation.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037574229
+    },
+    "1.14 Write property test for the key map in `tests/properties/p92-presenter-keys.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037583668
+    },
+    "1.17 Write property test for the fit in `tests/properties/p95-presentation-fit.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037699755
+    },
+    "1.18 Write property test for control visibility in `tests/properties/p96-control-visibility.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037715946
+    },
+    "1.20 Write property test for the single close in `tests/properties/p98-single-close.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037716024
+    },
+    "1.16 Write property test for the manual hold in `tests/properties/p94-manual-hold.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037749970
+    },
+    "1.19 Write property test for the wake lock in `tests/properties/p97-wake-lock-policy.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796038010588
+    },
+    "1.21 Write property test for the advance mode in `tests/properties/p99-advance-mode.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796037907203
+    }
+  },
+  "executionHistory": {
+    "1.1 Implement `src/core/presenterKeys.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728758
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036773761
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036889650
+      }
+    ],
+    "1.2 Implement `src/core/presenterState.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728762
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037051586
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037189633
+      }
+    ],
+    "1.3 Implement `src/core/presentationFit.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728769
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036774052
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036891863
+      }
+    ],
+    "1.4 Implement `src/core/controlVisibility.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728771
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036774922
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036892059
+      }
+    ],
+    "1.5 Implement `src/core/wakeLockPolicy.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728773
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036776537
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036893125
+      }
+    ],
+    "1.6 Add `settledClock` to `src/core/previewClock.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728774
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036776543
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036894472
+      }
+    ],
+    "1.7 Add the `presenting` input to `src/core/updateGate.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728775
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036962139
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037036429
+      }
+    ],
+    "1.8 Add the presenter generators to `tests/properties/arbitraries.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728777
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037225176
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037422018
+      }
+    ],
+    "1.9 Add `settledClock` cases to `tests/previewClock.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728778
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037052919
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037190731
+      }
+    ],
+    "1.10 Add the `presenting` case to `tests/UpdateToast.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728780
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037053411
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037191340
+      }
+    ],
+    "2. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728782
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038029774
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038111203
+      }
+    ],
+    "3.1 Add `suspend` and `resumeSettled` to `src/video/stageController.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728783
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038122831
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038253964
+      }
+    ],
+    "3.2 Add the suspension cases to `tests/stageController.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728785
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038265299
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038395259
+      }
+    ],
+    "3.3 Add `suspended` and `handleRef` to `src/components/StageCanvas.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728786
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038268645
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038393833
+      }
+    ],
+    "3.4 Add the `suspended` and `handleRef` cases to `tests/StageCanvas.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728789
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038395685
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038514841
+      }
+    ],
+    "3.5 Extract `useStageSource` to `src/components/stageSource.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728791
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038123531
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038255013
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728793
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038515523
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038587559
+      }
+    ],
+    "5.1 Implement `src/presenter/deps.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728794
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038587851
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038677449
+      }
+    ],
+    "5.2 Implement `src/presenter/fullscreen.ts` and `src/presenter/wakeLock.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728795
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038588898
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038820884
+      }
+    ],
+    "5.3 Add the fake deps helper `tests/manualPresenter.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728797
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038689003
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038821385
+      }
+    ],
+    "5.4 Implement `src/presenter/browserDeps.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728798
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038836871
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038994709
+      }
+    ],
+    "5.6 Implement `src/presenter/useWakeLock.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728799
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038690226
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038821897
+      }
+    ],
+    "5.7 Implement `src/presenter/useControlVisibility.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728800
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038691663
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038823359
+      }
+    ],
+    "5.8 Implement `src/presenter/usePresenterKeys.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728802
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038691789
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038823660
+      }
+    ],
+    "5.9 Implement `src/presenter/usePresenter.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728803
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038837704
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038997464
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728804
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038997555
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039082983
+      }
+    ],
+    "7.1 Add the icons to `src/components/icons.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728805
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039093719
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039381821
+      }
+    ],
+    "7.2 Implement `src/components/PresenterControls.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728807
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039394653
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039513282
+      }
+    ],
+    "7.3 Implement `src/components/PresentationSurface.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728809
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039525398
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039708395
+      }
+    ],
+    "7.4 Add the Present_Button and `suspended` to `src/components/Player.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728811
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039395584
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039514427
+      }
+    ],
+    "7.5 Add the Present_Button cases to `tests/Player.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728812
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039526334
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039709396
+      }
+    ],
+    "7.6 Pass `presenting` through `src/pwa/usePwa.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728813
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039094733
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039382572
+      }
+    ],
+    "7.7 Wire Presenter_Mode in `src/components/App.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728815
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039710764
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039869263
+      }
+    ],
+    "7.8 Pass the browser deps in `src/main.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728816
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039869536
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039933770
+      }
+    ],
+    "7.9 Add the Presenter_Mode styles to `src/styles/app.css`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728817
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039095908
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039383270
+      }
+    ],
+    "7.10 Re-run and adapt the existing layout tests": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728818
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039869947
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039936206
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728820
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039934719
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040032371
+      }
+    ],
+    "10.1 Update `.kiro/steering/tech.md`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728821
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040491755
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040659770
+      }
+    ],
+    "10.2 Update `.kiro/steering/structure.md`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728822
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040492521
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040662153
+      }
+    ],
+    "10.3 Update `.kiro/steering/product.md`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728823
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040492830
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040662164
+      }
+    ],
+    "10.4 Update `README.md`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728824
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040493787
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040662850
+      }
+    ],
+    "11. Final checkpoint - Build, test, and check the PWA output": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036728826
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040663910
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040776061
+      }
+    ],
+    "1.11 Write unit tests in `tests/presenterKeys.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036919465
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037473104
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037617984
+      }
+    ],
+    "1.12 Write unit tests in `tests/presenterState.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036920845
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037473295
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037617995
+      }
+    ],
+    "1.13 Write unit tests in `tests/presentationFit.test.ts`, `tests/controlVisibility.test.ts`, and `tests/wakeLockPolicy.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036921843
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037474311
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037618147
+      }
+    ],
+    "1.14 Write property test for the key map in `tests/properties/p92-presenter-keys.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036923030
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037475758
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037619724
+      }
+    ],
+    "1.15 Write property test for navigation in `tests/properties/p93-presenter-navigation.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036924067
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037476679
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037620709
+      }
+    ],
+    "1.16 Write property test for the manual hold in `tests/properties/p94-manual-hold.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036924942
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037621493
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037805035
+      }
+    ],
+    "1.17 Write property test for the fit in `tests/properties/p95-presentation-fit.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036927212
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037622791
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037805181
+      }
+    ],
+    "1.18 Write property test for control visibility in `tests/properties/p96-control-visibility.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036927455
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037623837
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037805500
+      }
+    ],
+    "1.19 Write property test for the wake lock in `tests/properties/p97-wake-lock-policy.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036928879
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037624759
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038029766
+      }
+    ],
+    "1.20 Write property test for the single close in `tests/properties/p98-single-close.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036929473
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037625785
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037806985
+      }
+    ],
+    "1.21 Write property test for the advance mode in `tests/properties/p99-advance-mode.property.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036931438
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037807975
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037941210
+      }
+    ],
+    "5.5 Write unit tests in `tests/presenterFullscreen.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036931959
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038838229
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038995746
+      }
+    ],
+    "9.1 Write App tests in `tests/App.presenter.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036932897
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040034477
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040486502
+      }
+    ],
+    "9.2 Write component tests in `tests/PresentationSurface.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036934353
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040035447
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040486530
+      }
+    ],
+    "9.3 Write the manual-hold test in `tests/presenterManualHold.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036935459
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040037298
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040486787
+      }
+    ],
+    "9.4 Write the parity test in `tests/presenterParity.test.tsx`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036936720
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040037903
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040487930
+      }
+    ],
+    "9.5 Write CSS tests in `tests/presenterCss.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036937639
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040038161
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040488869
+      }
+    ],
+    "9.6 Write the smoke test in `tests/presenterRepo.test.ts`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796036938263
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040490342
+      },
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040658496
+      }
+    ],
+    "1. Add the pure Presenter_Mode logic in `src/core/`": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796037422021
+      }
+    ],
+    "3. Extend the stage plumbing": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038514843
+      }
+    ],
+    "5. Add the `src/presenter/` browser layer and hooks": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796038997466
+      }
+    ],
+    "7. Build the Presenter_Mode UI and wire the app": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796039936209
+      }
+    ],
+    "9. Add the component, parity, and repository tests": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040486505
+      }
+    ],
+    "10. Update the steering files and the README": [
+      {
+        "executionId": "65bbb4e1-b11e-499f-88ad-f2ce5e12f099",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796040662852
+      }
+    ]
+  }
+}

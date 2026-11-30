@@ -1,6 +1,6 @@
 // Unit tests for the Preview_Clock (scenebeat-scene-visuals Requirement 18).
 import { describe, expect, it } from 'vitest';
-import { elapsedAt, needsFrames, nextClock, type ClockInput } from '../src/core/previewClock';
+import { elapsedAt, needsFrames, nextClock, settledClock, type ClockInput } from '../src/core/previewClock';
 
 const input = (over: Partial<ClockInput> = {}): ClockInput => ({
   sceneId: 'a',
@@ -53,5 +53,34 @@ describe('Preview_Clock', () => {
     const c = nextClock(null, input({ exitStartMs: null, remainingMs: 0 }), 0);
     expect(elapsedAt(c, 100)).toBe(3000);
     expect(needsFrames(c, 100)).toBe(false);
+  });
+});
+
+// scenebeat-presenter-mode criterion 8.3: the Player after Presenter_Mode closes.
+describe('settledClock', () => {
+  const playingMid = nextClock(null, input({ remainingMs: 2500 }), 0); // elapsed 500, mid-entrance
+  const replay = nextClock(null, input({ playing: false }), 0);
+  const frozenExit = nextClock(nextClock(null, input(), 0), input({ playing: false, remainingMs: 100 }), 2900);
+
+  it.each([
+    ['playing mid-entrance', playingMid, 200],
+    ['replay', replay, 300],
+    ['frozen in the Exit_Phase', frozenExit, 2900],
+  ])('freezes at the Settle_Time from %s and needs no frames', (_name, c, now) => {
+    const s = settledClock(c, now);
+    expect(s.mode).toBe('frozen');
+    expect(s.playing).toBe(false);
+    expect(elapsedAt(s, now)).toBe(1200);
+    expect(elapsedAt(s, now + 10_000)).toBe(1200);
+    expect(needsFrames(s, now)).toBe(false);
+    expect(needsFrames(s, now + 10_000)).toBe(false);
+  });
+
+  it('keeps the settled clock on a later paused input for the same sceneId', () => {
+    const s = settledClock(playingMid, 200);
+    const next = nextClock(s, input({ playing: false, remainingMs: 2500 }), 900);
+    expect(next).toBe(s);
+    expect(elapsedAt(next, 900)).toBe(1200);
+    expect(needsFrames(next, 900)).toBe(false);
   });
 });

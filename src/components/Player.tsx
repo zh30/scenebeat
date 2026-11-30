@@ -1,17 +1,15 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Ref, type RefObject } from 'react';
 import { DEFAULT_ASPECT_RATIO, getAspectRatio, type AspectRatioId } from '../core/aspectRatio';
-import { layoutScene, type MeasureText, type SceneLayout } from '../core/sceneLayout';
-import { buildMotionPlan } from '../core/sceneMotion';
-import { detectVariant } from '../core/sceneVariant';
+import type { MeasureText } from '../core/sceneLayout';
 import { fitStage, type RegionSize } from '../core/stageFit';
 import type { Storyboard } from '../core/types';
 import { useElementSize } from '../layout/useElementSize';
 import { formatPosition } from '../playback/positionLabel';
 import { fallbackMeasure } from '../video/measure';
-import type { PaintSource } from '../video/scenePainter';
 import { defaultStageDeps, type ReducedMotionSource, type StageDeps } from '../video/stageDeps';
-import { NextIcon, PauseIcon, PlayIcon, PrevIcon } from './icons';
+import { NextIcon, PauseIcon, PlayIcon, PresentIcon, PrevIcon } from './icons';
 import { StageCanvas } from './StageCanvas';
+import { useStageSource } from './stageSource';
 import { TEMPLATE_LABELS } from './templateLabels';
 
 /**
@@ -75,6 +73,12 @@ export interface PlayerProps {
   remainingMs?: number;
   /** Canvas, frame clock, and reduced-motion preference for the stage. Defaults to `defaultStageDeps()`. */
   stage?: StageDeps;
+  /** Opens Presenter_Mode; the Present_Button renders only when given (presenter-mode 1.1). */
+  onPresent?: () => void;
+  /** Ref to the Present_Button, so focus can return to it on close (presenter-mode 8.4). */
+  presentButtonRef?: Ref<HTMLButtonElement>;
+  /** Suspends the Preview_Canvas while Presenter_Mode is open (presenter-mode 3.6, 8.3). */
+  suspended?: boolean;
 }
 
 const defaultStage = defaultStageDeps();
@@ -101,6 +105,9 @@ export function Player({
   disabled = false,
   remainingMs,
   stage = defaultStage,
+  onPresent,
+  presentButtonRef,
+  suspended = false,
 }: PlayerProps) {
   const prefersReducedMotion = usePrefersReducedMotion(stage.reducedMotion);
   const reduced = reducedMotion ?? prefersReducedMotion;
@@ -114,31 +121,10 @@ export function Player({
   if (regionSize.width >= 1 && regionSize.height >= 1) lastRegionRef.current = regionSize;
   const region = lastRegionRef.current;
 
-  const total = storyboard.scenes.length;
+  const { scene, current, total, built, sceneId } = useStageSource(storyboard, index, ratio, measure);
   const isEmpty = total === 0;
-  const current = isEmpty ? 0 : Math.min(Math.max(0, index), total - 1);
-  const scene = isEmpty ? undefined : storyboard.scenes[current];
 
   const spec = getAspectRatio(ratio);
-  const isLast = !isEmpty && current === total - 1;
-  // Variant, layout, and motion plan once per scene and ratio (Requirements 6.6, 19.4);
-  // a failure shows the Fallback_View for that scene.
-  const built = useMemo((): { layout: SceneLayout; source: PaintSource | null } | null => {
-    if (!scene) return null;
-    try {
-      const variant = detectVariant(scene);
-      const layout = layoutScene(scene, variant, ratio, measure);
-      try {
-        const plan = buildMotionPlan(layout, variant, scene.index, scene.durationMs, isLast);
-        return { layout, source: { layout, plan, template: scene.template } };
-      } catch {
-        return { layout, source: null };
-      }
-    } catch {
-      return null;
-    }
-  }, [scene, ratio, measure, isLast]);
-  const sceneId = scene ? `${current}|${scene.template}|${scene.durationMs}|${storyboard.createdAt}|${scene.text}` : '';
   const playback = useMemo(
     () => ({ playing, remainingMs: remainingMs ?? scene?.durationMs ?? 0 }),
     [playing, remainingMs, scene?.durationMs],
@@ -175,6 +161,7 @@ export function Player({
                 reducedMotion={reduced}
                 size={stageSize}
                 deps={stage}
+                suspended={suspended}
               />
               <span className={`sb-player__tag sb-badge sb-badge--${scene.template}`}>
                 {TEMPLATE_LABELS[scene.template]}
@@ -229,9 +216,24 @@ export function Player({
         >
           <NextIcon />
         </button>
-        <span className="sb-player__position" aria-live="polite">
-          {isEmpty ? '0 / 0' : formatPosition(current, total)}
-        </span>
+        <div className="sb-player__aside">
+          <span className="sb-player__position" aria-live="polite">
+            {isEmpty ? '0 / 0' : formatPosition(current, total)}
+          </span>
+          {onPresent ? (
+            <button
+              type="button"
+              className="sb-button sb-present-button"
+              aria-label="Present full screen"
+              ref={presentButtonRef}
+              onClick={onPresent}
+              disabled={disabled || isEmpty}
+            >
+              <PresentIcon />
+              <span>Present</span>
+            </button>
+          ) : null}
+        </div>
       </div>
     </section>
   );

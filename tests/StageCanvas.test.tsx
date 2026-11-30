@@ -1,9 +1,10 @@
 // Component tests for the Player's canvas stage (scenebeat-scene-visuals
 // Requirements 16.5, 17.2, 17.3, 17.5, 18.2, 18.3, 18.6, 18.7, 20.1 to 20.3, 21.6).
-import { Profiler } from 'react';
+import { Profiler, createRef, type MutableRefObject } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Player, type PlayerProps } from '../src/components/Player';
+import { StageCanvas, type StageCanvasProps, type StageHandle } from '../src/components/StageCanvas';
 import { TEMPLATE_LABELS } from '../src/components/templateLabels';
 import { layoutScene } from '../src/core/sceneLayout';
 import { buildMotionPlan } from '../src/core/sceneMotion';
@@ -191,5 +192,84 @@ describe('StageCanvas with a 2D context', () => {
     expected.reset();
     painter.paint(expected.ctx, src, plan.settleMs, 'reduced', scale);
     expect(painted[painted.length - 1]).toEqual(framesOf(expected.calls)[0]);
+  });
+});
+
+// scenebeat-presenter-mode criteria 3.6, 8.3 (and the StageHandle of 5.2).
+describe('StageCanvas suspended and handleRef', () => {
+  const scene = scenes[0];
+  const variant = detectVariant(scene);
+  const layout = layoutScene(scene, variant, '16:9', fallbackMeasure);
+  const plan = buildMotionPlan(layout, variant, scene.index, scene.durationMs, true);
+  const source = { layout, plan, template: scene.template };
+  const size = { width: SCREEN_WIDTH, height: (SCREEN_WIDTH * 9) / 16 };
+
+  function renderStage(deps: StageDeps, overrides: Partial<StageCanvasProps> = {}) {
+    const props: StageCanvasProps = {
+      scene,
+      layout,
+      source,
+      sceneId: 'scene-0',
+      playback: { playing: true, remainingMs: scene.durationMs },
+      reducedMotion: false,
+      size,
+      deps,
+      ...overrides,
+    };
+    const utils = render(<StageCanvas {...props} />);
+    return { ...utils, update: (next: Partial<StageCanvasProps>) => utils.rerender(<StageCanvas {...props} {...next} />) };
+  }
+
+  function settledFrame(stage: ManualStage, canvas: HTMLCanvasElement) {
+    const painter = createScenePainter({ createTile: stage.deps.createTile });
+    const expected = createRecordingContext();
+    const scale = canvas.width / layout.width;
+    painter.paint(expected.ctx, source, plan.settleMs, 'full', scale);
+    expected.reset();
+    painter.paint(expected.ctx, source, plan.settleMs, 'full', scale);
+    return framesOf(expected.calls)[0];
+  }
+
+  it('requests no frames and paints nothing while suspended, then paints the Settled_Frame once', () => {
+    const stage = createManualStage();
+    const { container, update } = renderStage(stage.deps);
+    act(() => stage.advanceTo(100));
+    expect(stage.pendingCount()).toBe(1);
+
+    update({ suspended: true });
+    expect(stage.pendingCount()).toBe(0);
+    stage.rec.reset();
+    update({ suspended: true, playback: { playing: false, remainingMs: scene.durationMs - 300 } });
+    update({ suspended: true, playback: { playing: true, remainingMs: scene.durationMs - 300 } });
+    act(() => stage.advanceTo(400));
+    expect(stage.pendingCount()).toBe(0);
+    expect(stage.rec.calls).toHaveLength(0);
+
+    update({ suspended: false, playback: { playing: false, remainingMs: scene.durationMs - 300 } });
+    const painted = framesOf(stage.rec.calls);
+    expect(painted).toHaveLength(1);
+    expect(painted[0]).toEqual(settledFrame(stage, canvasEl(container)!));
+    expect(stage.pendingCount()).toBe(0);
+  });
+
+  it('exposes the controller elapsed time through handleRef, and null after unmount', () => {
+    const stage = createManualStage();
+    const handleRef = createRef<StageHandle>() as MutableRefObject<StageHandle | null>;
+    const { unmount } = renderStage(stage.deps, { handleRef });
+    expect(handleRef.current?.elapsed()).toBe(0);
+    act(() => stage.advanceTo(100));
+    expect(handleRef.current?.elapsed()).toBe(100);
+    act(() => stage.advanceTo(116));
+    expect(handleRef.current?.elapsed()).toBe(116);
+    unmount();
+    expect(handleRef.current).toBeNull();
+  });
+
+  it('leaves handleRef null without a 2D context', () => {
+    const stage = createManualStage({ supports2d: false });
+    const handleRef = createRef<StageHandle>() as MutableRefObject<StageHandle | null>;
+    const { container } = renderStage(stage.deps, { handleRef });
+    expect(canvasEl(container)).toBeNull();
+    expect(handleRef.current).toBeNull();
   });
 });

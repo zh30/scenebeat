@@ -9,6 +9,17 @@ import type { InstallEvent } from '../../src/core/installPrompt';
 import type { LayoutMode, ViewportSize } from '../../src/core/layoutMode';
 import { PANELS, type PanelEvent, type PanelId, type PanelState } from '../../src/core/panelState';
 import type { RegionBox, TargetBox } from '../../src/core/reveal';
+import type { VisibilityEvent } from '../../src/core/controlVisibility';
+import type { ScreenSize } from '../../src/core/presentationFit';
+import {
+  NEXT_KEYS,
+  PREVIOUS_KEYS,
+  type KeyInput,
+  type NavigationCommand,
+  type SurfaceKind,
+} from '../../src/core/presenterKeys';
+import type { AdvanceMode, PresenterEvent } from '../../src/core/presenterState';
+import { initialWakeLock, wakeLockStep, type WakeLockEvent } from '../../src/core/wakeLockPolicy';
 import {
   listControls,
   type ListControlsInput,
@@ -1680,4 +1691,301 @@ export const playbackScenarioArb: fc.Arbitrary<PlaybackScenario> = fc
       return { ...body, atMs: at };
     });
     return { startMs, initial, events };
+  });
+
+// ---------------------------------------------------------------------------
+// scenebeat-presenter-mode (P92 to P99): key inputs, Presenter_Event,
+// Visibility_Event, and Wake_Lock event sequences, Screen_Sizes, and
+// Display_Duration lists with Navigation_Command sequences
+// ---------------------------------------------------------------------------
+
+/** `false` three times as often as `true`, so modifier-free keys stay common. */
+const mostlyFalseArb: fc.Arbitrary<boolean> = fc.oneof(
+  { weight: 3, arbitrary: fc.constant(false) },
+  { weight: 1, arbitrary: fc.constant(true) },
+);
+
+/** Every Navigation_Command, including `exit`. */
+export const navigationCommandArb: fc.Arbitrary<NavigationCommand> = fc.constantFrom<NavigationCommand>(
+  'next',
+  'previous',
+  'first',
+  'last',
+  'exit',
+);
+
+/** The Navigation_Commands that move the index (no `exit`). */
+export type MoveCommand = Exclude<NavigationCommand, 'exit'>;
+export const moveCommandArb: fc.Arbitrary<MoveCommand> = fc.constantFrom<MoveCommand>('next', 'previous', 'first', 'last');
+
+export const surfaceKindArb: fc.Arbitrary<SurfaceKind> = fc.constantFrom<SurfaceKind>('pending', 'fullscreen', 'overlay');
+
+/** Keys with a fixed rule in the Key_Map (navigation table plus Escape, F5, Tab). */
+export const PRESENTER_RULE_KEYS: readonly string[] = [
+  ...NEXT_KEYS,
+  ...PREVIOUS_KEYS,
+  'Home',
+  'End',
+  'Escape',
+  'F5',
+  'Tab',
+];
+
+/** `KeyboardEvent.key` values: rule keys, printable characters, other named keys, and random strings. */
+export const presenterKeyArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 4, arbitrary: fc.constantFrom(...PRESENTER_RULE_KEYS) },
+  { weight: 2, arbitrary: fc.oneof(fc.string({ minLength: 1, maxLength: 1 }), fc.constantFrom('a', 'K', '5', '。', '字')) },
+  { weight: 1, arbitrary: fc.constantFrom('Shift', 'Control', 'F1', 'F12', 'Insert', 'Delete', 'ArrowRightX', 'enter', 'escape', 'Spacebar', 'Unidentified') },
+  { weight: 1, arbitrary: fc.string({ maxLength: 12 }) },
+);
+
+/** One keydown as seen by `mapPresenterKey`. */
+export const keyInputArb: fc.Arbitrary<KeyInput> = fc.record({
+  key: presenterKeyArb,
+  repeat: mostlyFalseArb,
+  ctrlKey: mostlyFalseArb,
+  metaKey: mostlyFalseArb,
+  altKey: mostlyFalseArb,
+  shiftKey: fc.boolean(),
+  onButton: fc.boolean(),
+  surface: surfaceKindArb,
+});
+
+/** Scene indices around `[0, 19]`, including negatives and values past the end. */
+const presenterIndexArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 4, arbitrary: fc.integer({ min: 0, max: 19 }) },
+  { weight: 1, arbitrary: fc.integer({ min: -3, max: 24 }) },
+);
+
+type OpenEvent = Extract<PresenterEvent, { type: 'open' }>;
+type SyncEvent = Extract<PresenterEvent, { type: 'sync' }>;
+
+/** `open` with an index, a total in `[minTotal, 20]` (default 0), and Fullscreen API availability. */
+export const presenterOpenEventArb = (opts: { minTotal?: number } = {}): fc.Arbitrary<OpenEvent> =>
+  fc.record({
+    type: fc.constant('open' as const),
+    index: presenterIndexArb,
+    total: fc.integer({ min: opts.minTotal ?? 0, max: 20 }),
+    fullscreenAvailable: fc.boolean(),
+  });
+
+/** `sync` with a random `playbackIndex`, `playing`, `total` in `[minTotal, 20]` (default 0), and `storyboardChanged`. */
+export const presenterSyncEventArb = (opts: { minTotal?: number } = {}): fc.Arbitrary<SyncEvent> =>
+  fc.record({
+    type: fc.constant('sync' as const),
+    total: fc.integer({ min: opts.minTotal ?? 0, max: 20 }),
+    storyboardChanged: mostlyFalseArb,
+    playbackIndex: presenterIndexArb,
+    playing: fc.boolean(),
+  });
+
+export interface PresenterEventOptions {
+  /** Include `open` events (P98 interleavings). Default false. */
+  open?: boolean;
+  /** Include `command exit`. Default true. */
+  exit?: boolean;
+  /** Include `fullscreen-entered`, `fullscreen-failed`, and `fullscreen-left`. Default true. */
+  fullscreen?: boolean;
+  /** Lowest `total` of `sync` (and `open`) events; 1 keeps the Storyboard non-empty. Default 0. */
+  minSyncTotal?: number;
+}
+
+/** One Presenter_Event: `command`, `set-mode`, `hidden`, the fullscreen events, `sync`, and optionally `open`. */
+export const presenterEventArb = (opts: PresenterEventOptions = {}): fc.Arbitrary<PresenterEvent> => {
+  const minTotal = opts.minSyncTotal ?? 0;
+  const arbs: Array<fc.WeightedArbitrary<PresenterEvent>> = [
+    {
+      weight: 4,
+      arbitrary: (opts.exit ?? true ? navigationCommandArb : moveCommandArb).map(
+        (command): PresenterEvent => ({ type: 'command', command }),
+      ),
+    },
+    {
+      weight: 2,
+      arbitrary: fc.constantFrom<AdvanceMode>('manual', 'auto').map((mode): PresenterEvent => ({ type: 'set-mode', mode })),
+    },
+    { weight: 1, arbitrary: fc.constant<PresenterEvent>({ type: 'hidden' }) },
+    { weight: 3, arbitrary: presenterSyncEventArb({ minTotal }) },
+  ];
+  if (opts.fullscreen ?? true) {
+    arbs.push({
+      weight: 2,
+      arbitrary: fc.constantFrom<PresenterEvent>(
+        { type: 'fullscreen-entered' },
+        { type: 'fullscreen-failed' },
+        { type: 'fullscreen-left' },
+      ),
+    });
+  }
+  if (opts.open ?? false) arbs.push({ weight: 1, arbitrary: presenterOpenEventArb({ minTotal }) });
+  return fc.oneof(...arbs);
+};
+
+/** Up to 40 Presenter_Events. */
+export const presenterEventsArb = (opts: PresenterEventOptions = {}): fc.Arbitrary<PresenterEvent[]> =>
+  fc.array(presenterEventArb(opts), { maxLength: 40 });
+
+/** An opening `open` event (total 1 to 20) followed by up to 40 Presenter_Events. */
+export interface PresenterScenario {
+  open: OpenEvent;
+  events: PresenterEvent[];
+}
+
+export const presenterScenarioArb = (opts: PresenterEventOptions = {}): fc.Arbitrary<PresenterScenario> =>
+  fc.record({ open: presenterOpenEventArb({ minTotal: 1 }), events: presenterEventsArb(opts) });
+
+// ----- Visibility_Event sequences (P96) -------------------------------------
+
+/**
+ * Control_Visibility timelines: an opening time, Visibility_Events whose
+ * times never decrease (`atMs` is the time of each event, also for those
+ * without an `at` field), and a query time at or after the last event, biased
+ * to the 2000 ms Controls_Hide_Delay boundary.
+ */
+export interface VisibilityScenario {
+  openAt: number;
+  events: Array<{ atMs: number; event: VisibilityEvent }>;
+  queryAt: number;
+}
+
+type VisibilityBody =
+  | { type: 'activity' }
+  | { type: 'reveal' }
+  | { type: 'focus'; inside: boolean; keyboard: boolean }
+  | { type: 'hover'; inside: boolean }
+  | { type: 'navigation' };
+
+const visibilityBodyArb: fc.Arbitrary<VisibilityBody> = fc.oneof(
+  fc.constant({ type: 'activity' as const }),
+  fc.constant({ type: 'reveal' as const }),
+  fc.record({ type: fc.constant('focus' as const), inside: fc.boolean(), keyboard: fc.boolean() }),
+  fc.record({ type: fc.constant('hover' as const), inside: fc.boolean() }),
+  fc.constant({ type: 'navigation' as const }),
+);
+
+/** Non-negative gaps between Visibility_Events: 0, around the hide delay, and wider. */
+const visibilityGapArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 1, arbitrary: fc.constantFrom(0, 1, 1999, 2000, 2001) },
+  { weight: 3, arbitrary: fc.integer({ min: 0, max: 3000 }) },
+  { weight: 1, arbitrary: fc.double({ min: 0, max: 5000, noNaN: true }) },
+);
+
+export const visibilityScenarioArb: fc.Arbitrary<VisibilityScenario> = fc
+  .record({
+    openAt: fc.integer({ min: 0, max: 1_000_000 }),
+    steps: fc.array(fc.tuple(visibilityGapArb, visibilityBodyArb), { maxLength: 30 }),
+    queryGap: visibilityGapArb,
+  })
+  .map(({ openAt, steps, queryGap }) => {
+    let at = openAt;
+    const events = steps.map(([gap, body]) => {
+      at += gap;
+      const event: VisibilityEvent =
+        body.type === 'activity' || body.type === 'reveal' ? { type: body.type, at } : body;
+      return { atMs: at, event };
+    });
+    return { openAt, events, queryAt: at + queryGap };
+  });
+
+// ----- Wake_Lock event sequences (P97) ---------------------------------------
+
+/** Initial page visibility and Wake_Lock events. */
+export interface WakeLockScenario {
+  initialVisible: boolean;
+  events: WakeLockEvent[];
+}
+
+type WakeLockIntent = WakeLockEvent['type'];
+
+/**
+ * Wake_Lock scenarios: random `open`, `close`, `visible`, `hidden`, and
+ * `released` events; `granted` and `rejected` stand for the browser's answer
+ * to a request, so each one is kept only while a `request` effect of
+ * `wakeLockStep` is still unanswered (it may arrive after `close`) and is
+ * dropped otherwise.
+ */
+export const wakeLockScenarioArb: fc.Arbitrary<WakeLockScenario> = fc
+  .record({
+    initialVisible: fc.boolean(),
+    // Answers are weighted up because many are dropped for lack of a pending request.
+    intents: fc.array(
+      fc.oneof(
+        { weight: 1, arbitrary: fc.constantFrom<WakeLockIntent>('open', 'close', 'visible', 'hidden', 'released') },
+        { weight: 1, arbitrary: fc.constantFrom<WakeLockIntent>('granted', 'rejected') },
+      ),
+      { maxLength: 40 },
+    ),
+  })
+  .map(({ initialVisible, intents }) => {
+    let state = initialWakeLock(initialVisible);
+    let unanswered = 0;
+    const events: WakeLockEvent[] = [];
+    for (const type of intents) {
+      if (type === 'granted' || type === 'rejected') {
+        if (unanswered === 0) continue;
+        unanswered -= 1;
+      }
+      const event: WakeLockEvent = { type };
+      const step = wakeLockStep(state, event);
+      unanswered += step.effects.filter((effect) => effect === 'request').length;
+      state = step.state;
+      events.push(event);
+    }
+    return { initialVisible, events };
+  });
+
+// ----- Screen_Sizes (P95) ----------------------------------------------------
+
+/** One Screen_Size dimension: 1 to 8000 CSS px (integers and fractions), or below 1, or NaN. */
+export const screenDimensionArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 3, arbitrary: fc.integer({ min: 1, max: 8000 }) },
+  { weight: 2, arbitrary: fc.double({ min: 1, max: 8000, noNaN: true }) },
+  { weight: 1, arbitrary: fc.constantFrom(1, 8000, 0, 0.5, -1, Number.NaN) },
+  { weight: 1, arbitrary: fc.double({ min: -1000, max: 0.999, noNaN: true }) },
+);
+
+export const screenSizeArb: fc.Arbitrary<ScreenSize> = fc.record({
+  width: screenDimensionArb,
+  height: screenDimensionArb,
+});
+
+// ----- Manual hold scenarios (P94) -------------------------------------------
+
+/** A Navigation_Command (no `exit`) at clock time `atMs`. */
+export interface TimedCommand {
+  atMs: number;
+  command: MoveCommand;
+}
+
+/**
+ * Display_Durations of 1 to 20 Scenes, a start index, an opening time, up to
+ * 20 Navigation_Commands at strictly increasing times after it, and an end
+ * time after the last command (sometimes past a whole Display_Duration).
+ */
+export interface ManualHoldScenario {
+  durations: number[];
+  startIndex: number;
+  openAtMs: number;
+  commands: TimedCommand[];
+  endMs: number;
+}
+
+export const manualHoldScenarioArb: fc.Arbitrary<ManualHoldScenario> = fc
+  .array(sceneDurationArb, { minLength: 1, maxLength: 20 })
+  .chain((durations) =>
+    fc.record({
+      durations: fc.constant(durations),
+      startIndex: fc.integer({ min: 0, max: durations.length - 1 }),
+      openAtMs: fc.integer({ min: 0, max: 1_000_000 }),
+      steps: fc.array(fc.tuple(eventGapArb, moveCommandArb), { maxLength: 20 }),
+      endGap: fc.oneof(eventGapArb, fc.integer({ min: 8000, max: 20000 })),
+    }),
+  )
+  .map(({ durations, startIndex, openAtMs, steps, endGap }) => {
+    let at = openAtMs;
+    const commands = steps.map(([gap, command]): TimedCommand => {
+      at += gap;
+      return { atMs: at, command };
+    });
+    return { durations, startIndex, openAtMs, commands, endMs: at + endGap };
   });
