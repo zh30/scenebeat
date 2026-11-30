@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Player, type PlayerProps } from '../src/components/Player';
 import { FALLBACK_FADE_MS } from '../src/components/SceneView';
 import { TEMPLATE_LABELS } from '../src/components/templateLabels';
@@ -362,5 +363,64 @@ describe('Player disabled prop (Req 15.3)', () => {
   it('keeps the controls enabled by default', () => {
     renderPlayer({ index: 1 });
     expect(button('Play').disabled).toBe(false);
+  });
+});
+
+describe('Player Present_Button (presenter-mode Req 1.1, 1.2, 1.3, 11.1)', () => {
+  const present = () => screen.getByRole('button', { name: 'Present full screen' }) as HTMLButtonElement;
+
+  it('shows the visible text "Present" with the accessible name "Present full screen"', () => {
+    renderPlayer({ onPresent: vi.fn() });
+    const btn = present();
+    expect(btn.textContent).toBe('Present');
+    expect(btn.querySelector('svg')).not.toBeNull();
+    expect(btn.disabled).toBe(false);
+  });
+
+  it('sits in the playback controls after the position label', () => {
+    const { container } = renderPlayer({ onPresent: vi.fn() });
+    const controls = screen.getByRole('group', { name: 'Playback controls' });
+    const btn = present();
+    const label = container.querySelector('.sb-player__position') as HTMLElement;
+    expect(controls.contains(btn)).toBe(true);
+    expect(label.compareDocumentPosition(btn) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('is reached with Tab after Next and activated with Enter and Space', async () => {
+    const user = userEvent.setup();
+    const onPresent = vi.fn();
+    renderPlayer({ index: 1, onPresent });
+    button('Next').focus();
+    await user.tab();
+    expect(document.activeElement).toBe(present());
+    await user.keyboard('{Enter}');
+    expect(onPresent).toHaveBeenCalledTimes(1);
+    await user.keyboard(' ');
+    expect(onPresent).toHaveBeenCalledTimes(2);
+  });
+
+  it('forwards presentButtonRef to the button', () => {
+    const ref = { current: null as HTMLButtonElement | null };
+    renderPlayer({ onPresent: vi.fn(), presentButtonRef: ref });
+    expect(ref.current).toBe(present());
+  });
+
+  it('is disabled when the Storyboard has no Scenes', () => {
+    renderPlayer({ storyboard: emptyStoryboard, onPresent: vi.fn() });
+    expect(present().disabled).toBe(true);
+  });
+
+  it('is disabled with the disabled prop (Render_Job in progress)', () => {
+    const onPresent = vi.fn();
+    renderPlayer({ index: 1, disabled: true, onPresent });
+    expect(present().disabled).toBe(true);
+    fireEvent.click(present());
+    expect(onPresent).not.toHaveBeenCalled();
+  });
+
+  it('renders no Present_Button without onPresent', () => {
+    renderPlayer();
+    expect(screen.queryByRole('button', { name: 'Present full screen' })).toBeNull();
+    expect(screen.queryByText('Present')).toBeNull();
   });
 });

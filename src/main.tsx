@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './components/App';
 import { createBrowserLayoutDeps } from './layout/browserDeps';
+import { createBrowserPresenterDeps } from './presenter/browserDeps';
 import { createBrowserPwaDeps } from './pwa/browserDeps';
 import { createBrowserStageDeps } from './video/stageDeps';
 
@@ -14,9 +15,10 @@ if (!rootElement) {
 const pwaDeps = createBrowserPwaDeps();
 const layoutDeps = createBrowserLayoutDeps();
 const stageDeps = createBrowserStageDeps();
+const presenterDeps = createBrowserPresenterDeps();
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App pwa={pwaDeps} layout={layoutDeps} stage={stageDeps} />
+    <App pwa={pwaDeps} layout={layoutDeps} stage={stageDeps} presenter={presenterDeps} />
   </StrictMode>,
 );

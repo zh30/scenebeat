@@ -32,6 +32,8 @@ export const OFFLINE_READY_MS = 8000;
 export interface PwaStatus {
   renderInProgress: boolean;
   editing: boolean;
+  /** A Presentation is in progress (default false); disables Reload. Requirement 10.2. */
+  presenting?: boolean;
   /** Writes pending Saved_Work now (the Work_Store `flush`). */
   flushWork(): void;
 }
@@ -164,6 +166,7 @@ export function usePwa(deps: PwaDeps, status: PwaStatus): PwaApi {
     renderInProgress: status.renderInProgress,
     editing: status.editing,
     later: updateLater,
+    presenting: status.presenting ?? false,
   });
 
   const { flushWork } = status;

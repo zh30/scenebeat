@@ -13,6 +13,7 @@ SceneBeat turns a podcast or video transcript into an animated motion storyboard
   4. `keyword-highlight`: the fallback, showing 1 to 3 keywords from the sentence
 - **Reading-pace durations**: `1000 + 250 × English words + 200 × Chinese characters` ms, clamped to 2000 to 8000 ms.
 - **Player** with Play, Pause, Previous, and Next, a "current / total" position label, motion scenes painted on a canvas (details below), and an opacity-only fade when the OS requests reduced motion.
+- **Presenting**: show the scenes full screen on black, one at a time, and step through them with the keyboard or a presentation clicker (details below).
 - **Storyboard list** showing every scene with its template, the current scene, and per-template counts. Click a row to jump to that scene.
 - **Scene editing** in the storyboard list (details below): change a scene's template, fix its text, or reset it to the automatic result.
 - **Video shape**: pick 16:9, 9:16, 1:1, or 4:5. The preview takes the same shape and line breaks as the exported video.
@@ -67,6 +68,25 @@ Each template has several looks, picked from the sentence itself (no settings, n
 - **Keyword highlight**: a statement or a question; the first keyword gets a marker sweep, the others an underline.
 
 The Player and the video export use one canvas renderer, so the preview shows exactly the frames the video will have. Elements enter one after another in under a second, then stay still while you read; every scene except the last leaves in a quick 240 ms exit. With reduced motion the preview only fades; the exported video always has full motion. Chinese lines never start with closing punctuation, and in 9:16 the text stays clear of the top 12% and bottom 20%, where TikTok and Reels put their buttons. Only system fonts are used.
+
+### Presenting
+
+Click **Present** in the Player controls (next to the position label) to show the storyboard full screen on a black background, starting at the current scene. The scene keeps the selected video shape and is fitted to the screen. Present is available in every layout, and disabled when there are no scenes or while a video is rendering. If you pasted text a moment ago, SceneBeat builds the storyboard from it first.
+
+- **Moving between scenes**: each scene plays its entrance and then stays on screen until you move on. Use these keys, which also cover most presentation clickers:
+
+  | Action | Keys |
+  |---|---|
+  | Next scene | Right arrow, Down arrow, Page Down, Space, Enter |
+  | Previous scene | Left arrow, Up arrow, Page Up, Backspace |
+  | First / last scene | Home / End |
+
+  A held key moves one scene per press, and keys pressed with Ctrl, Cmd, or Alt are left to the browser. A clicker's "start show" button (F5) does not reload the page. Clicking or tapping the stage only shows the controls.
+- **Controls**: Previous, Next, the scene position, **Auto-advance**, and **Exit presentation** sit at the bottom of the screen. They and the mouse pointer hide after 2 seconds without mouse movement and come back when you move the mouse or press Tab. Clicker presses don't bring them back.
+- **Auto-advance**: off when the presentation starts. Turn it on to play the scenes with their preview timing, continuing from the current frame. It stops on the last scene, and turns off when you switch to another tab or app.
+- **Leaving**: press **Escape** or click **Exit presentation**. The Player then shows the scene you ended on, paused, with your text, edits, and open editor unchanged, and focus returns to Present.
+- **iPhone and other browsers without full screen**: the presentation covers the whole window instead (including the notch areas, with the controls kept clear of them). Escape and Exit presentation close it the same way.
+- **Screen stays on**: while presenting, SceneBeat asks the browser to keep the display awake, and asks again when you come back to the tab. Browsers that don't support this, or refuse, simply let the screen dim as usual.
 
 ### Video shapes
 
@@ -203,6 +223,20 @@ Real glyphs, canvas pixels, frame pacing, and screen readers can't be checked in
 8. Check Chinese line breaks in long quotes and statements: no line starts with a closing bracket or with punctuation such as `，` or `。`.
 9. Stub `HTMLCanvasElement.prototype.getContext` to return `null` and reload: the Player shows the settled text as DOM and fades between scenes.
 10. Watch the count-up of a value with a prefix (for example `$25,000` in "Revenue reached $25,000.") in 16:9 and 9:16. The right edge stays fixed, so `$` sits at its final position while digits appear from the right, and a gap shows early in the count. If the gap looks wrong, switch to a centred count-up (see "Count-up anchor" in the scene-visuals design).
+
+### Manual presenting checklist
+
+Real fullscreen changes, clicker keys, the screen wake lock, pointer hiding, canvas sharpness on large displays, and screen reader announcements can't be checked in jsdom. Run `pnpm dev` (or `pnpm build && pnpm preview`) and load the sample.
+
+1. Chrome, Edge, and Safari on macOS with a second display or projector: paste a transcript and press Present at once; step with the arrow keys and Space; move the window to the other display while presenting (the stage refits, with no blur); leave with Escape and with "Exit presentation". The editor is where you left it and focus is on Present.
+2. A presentation clicker sending Page Up and Page Down (and, if it has them, F5 and Escape): one scene per press, no page reload, and the controls stay hidden.
+3. Safari on iPhone: the presentation covers the screen including the notch areas, the controls stay inside the safe area, rotating refits the stage, and the close button works.
+4. An iPad (Safari, prefixed fullscreen): the presentation enters full screen, and the system swipe-down exit closes it once.
+5. Reduced motion on (macOS and iOS): the stage only fades, and the controls appear and disappear without a fade.
+6. Screen wake lock: set the laptop's screen timeout to 1 minute and present without Auto-advance for 2 minutes without input; the screen stays on. Switch to another app and back: the lock is requested again (Chrome DevTools **Application** shows no errors).
+7. A 4K display at device pixel ratio 1 and 2: text edges are sharp at both, and the Performance panel shows frame paint times close to the 1920×1080 budget at ratio 1 (the canvas is 3840×2160 in both cases).
+8. Auto-advance: turn it on while a scene is holding (no jump back to the entrance), let it run to the end (it stops on the last scene and the toggle turns off), and switch tabs while it runs (it is off when you return).
+9. VoiceOver: the dialog is announced as "Presentation", the position is announced on each scene change, and the scene text can be read by moving the virtual cursor.
 
 ## Link preview image
 

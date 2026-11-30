@@ -88,17 +88,19 @@ function greedy(groups: readonly string[], width: number, font: FontSpec, measur
       current += g;
       continue;
     }
-    if (current !== '') {
+    // A whitespace-only line is never emitted: it stays with what follows.
+    if (current.trim() !== '') {
       lines.push(current);
       current = '';
     }
+    // Fits on its own (leading whitespace from the text start may overhang).
     if (fits(g)) {
-      current = g;
+      current += g;
       continue;
     }
     // Wider than the line on its own: split by code points.
     for (const cp of g) {
-      if (current === '' || fits(current + cp)) current += cp;
+      if (current.trim() === '' || fits(current + cp)) current += cp;
       else {
         lines.push(current);
         current = cp;

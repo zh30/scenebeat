@@ -73,3 +73,8 @@ export function needsFrames(c: ClockState, nowMs: number): boolean {
   if (c.mode === 'replay') return t < c.settleMs;
   return false;
 }
+
+/** The clock frozen at the Settle_Time, for the Player after Presenter_Mode closes (scenebeat-presenter-mode criterion 8.3). */
+export function settledClock(c: ClockState, nowMs: number): ClockState {
+  return { ...c, mode: 'frozen', playing: false, anchorMs: c.settleMs, anchorAt: nowMs };
+}

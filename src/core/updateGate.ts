@@ -12,6 +12,8 @@ export interface UpdateInputs {
   editing: boolean;
   /** The user chose "Later" on this launch. */
   later: boolean;
+  /** A Presentation is in progress (default false). */
+  presenting?: boolean;
 }
 
 export type UpdateNote = 'Available after the video finishes' | 'Finish editing to reload';
@@ -24,7 +26,7 @@ export interface UpdateView {
 
 export function updateGate(i: UpdateInputs): UpdateView {
   const visible = i.updateAvailable && !i.later;
-  const reloadEnabled = visible && !i.renderInProgress && !i.editing;
+  const reloadEnabled = visible && !i.renderInProgress && !i.editing && !(i.presenting ?? false);
   // The render note takes precedence over the editing note.
   const note: UpdateView['note'] = !visible
     ? null

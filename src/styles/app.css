@@ -815,13 +815,55 @@ input[type='text'],
   background: var(--sb-accent);
 }
 
+/*
+ * Player controls (presenter-mode Req 1.6): a 1fr auto 1fr grid. The three
+ * transport buttons fill the centre (one auto track each, so the centre group
+ * is `auto` wide), the equal 1fr side tracks keep it centred, and the
+ * .sb-player__aside (position label and Present_Button) sits right-aligned in
+ * the last track. In compact and in a Player narrower than 520 px the aside
+ * takes its own centred second row, so the Present_Button fits at 320 px.
+ */
 .sb-player__controls {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 14px;
+}
+
+/* The first transport button starts the centre; the next two follow it. */
+.sb-player__controls > :first-child {
+  grid-column-start: 2;
+}
+
+.sb-player__aside,
+.sb-player__controls > .sb-player__position {
+  grid-column: -2 / -1;
+  justify-self: end;
+}
+
+.sb-player__aside {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 14px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sb-app[data-layout='compact'] .sb-player__aside,
+.sb-app[data-layout='compact'] .sb-player__controls > .sb-player__position {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+}
+
+/* Below 520 px of Player width (the Panel is an inline-size container). */
+@container (max-width: 519.98px) {
+  .sb-player__aside,
+  .sb-player__controls > .sb-player__position {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
 }
 
 .sb-icon-button,
@@ -876,11 +918,34 @@ input[type='text'],
 }
 
 .sb-player__position {
-  position: absolute;
-  right: 0;
   color: var(--sb-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Present_Button: a small secondary button, icon and text (presenter-mode Req 1.1, 1.6). */
+.sb-present-button {
+  flex: none;
+  gap: 6px;
+  padding: 0 14px;
+  background: var(--sb-surface-2);
+  border-color: var(--sb-line);
+  color: var(--sb-ink);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.sb-present-button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-present-button:hover:not(:disabled) {
+    border-color: var(--sb-faint);
+  }
 }
 
 /* ---------- Scenes (stage content) ---------- */
@@ -2245,4 +2310,147 @@ input[type='text'],
   .sb-dialog--fallback {
     animation: sb-scene-fade 150ms linear both;
   }
+}
+
+/* ---------- Presenter mode ---------- */
+
+/*
+ * Presentation_Surface: black, above everything, the whole screen in both the
+ * Fullscreen_Surface and the Overlay_Surface (presenter-mode Req 2.3, 2.5).
+ */
+.sb-present {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  outline: none;
+}
+
+.sb-present:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+
+.sb-present:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+}
+
+.sb-present::backdrop {
+  background: #000;
+}
+
+/* Presentation_Stage: left, top, width, and height come from fitPresentation (Req 2.4). */
+.sb-present__stage {
+  position: absolute;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Pointer stays hidden with the controls (Req 7.2). */
+.sb-present[data-controls='hidden'] {
+  cursor: none;
+}
+
+/*
+ * Presenter_Controls: a translucent bar at the bottom centre, clear of the
+ * safe-area insets (Req 2.7). They fade in 200 ms, without a transition in
+ * reduced motion (Req 7.9), and take no pointer input while hidden (Req 7.7).
+ */
+.sb-present__controls {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  /* max-content beats the 50% shrink-to-fit limit of left: 50%; the max keeps it inside the insets. */
+  width: max-content;
+  max-width: calc(100% - max(16px, env(safe-area-inset-left, 0px)) - max(16px, env(safe-area-inset-right, 0px)));
+  padding: 6px 8px;
+  transform: translateX(calc((env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) / 2 - 50%));
+  border-radius: 28px;
+  background: rgba(20, 20, 20, 0.78);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: #fff;
+  opacity: 1;
+  transition: opacity 200ms var(--sb-ease);
+}
+
+.sb-present[data-controls='hidden'] .sb-present__controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sb-present[data-motion='reduced'] .sb-present__controls {
+  transition: none;
+}
+
+.sb-present__controls button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sb-present[data-controls='hidden'] .sb-present__controls button {
+  cursor: none;
+}
+
+.sb-present__controls button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-present__controls button:hover:not([aria-disabled='true']) {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Previous at the first Scene, Next at the last (aria-disabled keeps them focusable). */
+.sb-present__controls button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Auto-advance toggle on. */
+.sb-present__controls button[aria-pressed='true'] {
+  background: var(--sb-accent-soft);
+  color: var(--sb-accent);
+}
+
+/* Visible focus inside the surface: --sb-accent is 8.9:1 against black (Req 11.7). */
+.sb-present :focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 2px;
+}
+
+.sb-present__position {
+  min-width: 4.5em;
+  padding: 0 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
 }
