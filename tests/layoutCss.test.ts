@@ -1,5 +1,5 @@
 // Feature: scenebeat-app-layout. Layout rules checked from the text of app.css and index.html.
-// **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 4.3, 4.4, 4.7, 4.8, 4.9, 6.3, 6.9, 8.2, 11.2, 11.4, 11.6, 13.4, 15.6, 16.1, 16.2, 16.4, 16.8**
+// **Validates: Requirements 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 4.3, 4.4, 4.7, 4.8, 4.9, 4.10, 6.3, 6.9, 8.2, 11.2, 11.4, 11.6, 13.4, 15.6, 16.1, 16.2, 16.4, 16.8**
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -118,62 +118,101 @@ describe('Column minimum widths (Req 4.7)', () => {
     expect(columns.some((v) => count(v, /minmax\(320px/g) === 2 && count(v, /minmax\(/g) === 2)).toBe(true);
   });
 
-  const WIDE_TEMPLATE = 'minmax(320px, 1fr) minmax(470px, 1.4fr) minmax(362px, 1.2fr)';
+  const WIDE_TEMPLATE = 'minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)';
   const normalise = (v: string) => v.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').trim();
-  const wideColumns = rules
-    .filter((r) => !inMedia(r) && r.selectors.some((s) => normalise(s) === ".sb-app[data-layout='wide'] .sb-panels"))
-    .flatMap((r) => values(r, 'grid-template-columns'))
-    .map(normalise);
+  const wideRules = (selector: string) =>
+    rules.filter((r) => !inMedia(r) && r.selectors.some((s) => normalise(s) === selector));
+  const widePanels = wideRules(".sb-app[data-layout='wide'] .sb-panels");
+  const wideColumns = widePanels.flatMap((r) => values(r, 'grid-template-columns')).map(normalise);
 
-  it('has the wide three-column template minmax(320px, 1fr) minmax(470px, 1.4fr) minmax(362px, 1.2fr) (Req 4.7, 4.8)', () => {
+  it('has the wide three-column template minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px) (Req 4.7, 4.9)', () => {
     expect(wideColumns.length).toBeGreaterThan(0);
     expect(wideColumns[wideColumns.length - 1]).toBe(WIDE_TEMPLATE);
   });
 
+  it('removes the 1600px cap in wide with max-width: none on .sb-panels (Req 2.3, 4.9)', () => {
+    const maxWidths = widePanels.flatMap((r) => values(r, 'max-width'));
+    expect(maxWidths.length).toBeGreaterThan(0);
+    expect(maxWidths[maxWidths.length - 1]).toBe('none');
+  });
+
+  it('caps the wide Download content at 45rem, start-aligned (Req 4.10)', () => {
+    const exportRules = wideRules(".sb-app[data-layout='wide'] .sb-export-panel");
+    const maxWidths = exportRules.flatMap((r) => values(r, 'max-width'));
+    expect(maxWidths.length).toBeGreaterThan(0);
+    expect(maxWidths[maxWidths.length - 1]).toBe('45rem');
+    for (const r of exportRules) expect(values(r, 'margin-inline')).not.toContain('auto');
+  });
+
   describe('wide column widths derived from the template (Req 4.7 to 4.9)', () => {
     const FRAME_PADDING = 48;
-    const MAX_WIDTH = 1600;
     const GAPS = 40;
     const PANEL_OFFSET = 42;
     const LIST_OFFSET = 50;
 
+    /** Each track's minimum and maximum; an `fr` maximum is flexible (no maximum). */
     const tracks = (wideColumns[wideColumns.length - 1] ?? '')
-      .match(/minmax\(\s*(\d+(?:\.\d+)?)px\s*,\s*(\d+(?:\.\d+)?)fr\s*\)/g)!
+      .match(/minmax\([^)]*\)/g)!
       .map((t) => {
-        const [, min, fr] = /minmax\(\s*([\d.]+)px\s*,\s*([\d.]+)fr\s*\)/.exec(t)!;
-        return { min: Number(min), fr: Number(fr) };
+        const [, min, max, unit] = /minmax\(\s*([\d.]+)px\s*,\s*([\d.]+)(px|fr)\s*\)/.exec(t)!;
+        return { min: Number(min), max: unit === 'px' ? Number(max) : Infinity, flexible: unit === 'fr' };
       });
 
-    /** CSS grid flexible sizing: tracks whose fr share falls below their minimum stay at the minimum. */
+    /**
+     * Grid sizing without a cap: every track starts at its minimum; the free width is shared
+     * equally between the non-flexible tracks up to their maximums (a track freezes once it
+     * reaches its maximum); the flexible track takes the rest.
+     */
     function columnWidths(viewportWidth: number): number[] {
-      const area = Math.min(viewportWidth - FRAME_PADDING, MAX_WIDTH) - GAPS;
-      const fixed = new Set<number>();
-      for (;;) {
-        const free = area - tracks.reduce((s, t, i) => s + (fixed.has(i) ? t.min : 0), 0);
-        const frSum = tracks.reduce((s, t, i) => s + (fixed.has(i) ? 0 : t.fr), 0);
-        const unit = free / frSum;
-        const under = tracks.findIndex((t, i) => !fixed.has(i) && t.fr * unit < t.min);
-        if (under === -1) return tracks.map((t, i) => (fixed.has(i) ? t.min : t.fr * unit));
-        fixed.add(under);
+      const area = viewportWidth - FRAME_PADDING - GAPS;
+      const widths = tracks.map((t) => t.min);
+      let free = area - widths.reduce((s, w) => s + w, 0);
+      let growing = tracks.map((t, i) => (t.flexible ? -1 : i)).filter((i) => i >= 0);
+      while (free > 0 && growing.length > 0) {
+        const share = free / growing.length;
+        const capped = growing.filter((i) => tracks[i].max - widths[i] <= share);
+        if (capped.length === 0) {
+          for (const i of growing) widths[i] += share;
+          free = 0;
+          break;
+        }
+        for (const i of capped) {
+          free -= tracks[i].max - widths[i];
+          widths[i] = tracks[i].max;
+        }
+        growing = growing.filter((i) => !capped.includes(i));
       }
+      const flex = tracks.findIndex((t) => t.flexible);
+      if (flex >= 0 && free > 0) widths[flex] += free;
+      return widths;
     }
 
-    it('parses three tracks whose minimums sum to at most 1192', () => {
+    it('parses three tracks with one flexible centre track and minimums summing to at most 1192', () => {
       expect(tracks).toHaveLength(3);
+      expect(tracks.map((t) => t.flexible)).toEqual([false, true, false]);
       expect(tracks.reduce((s, t) => s + t.min, 0)).toBeLessThanOrEqual(1192);
     });
 
-    it.each([1280, 1440, 1600, 1920])('keeps the column minimums at %ipx', (width) => {
-      const [transcript, preview, scenes] = columnWidths(width);
+    it.each([
+      [1280, [340, 470, 382]],
+      [1366, [360, 484, 434]],
+      [1440, [360, 558, 434]],
+      [1920, [360, 1038, 434]],
+      [2560, [360, 1678, 434]],
+    ])('matches the measured column widths at %ipx', (width, expected) => {
+      const widths = columnWidths(width);
+      expect(widths).toEqual(expected);
+      expect(widths.reduce((s, w) => s + w, 0) + FRAME_PADDING + GAPS).toBe(width);
+      const [transcript, preview] = widths;
       expect(transcript).toBeGreaterThanOrEqual(320);
+      expect(transcript).toBeLessThanOrEqual(360);
       expect(preview - PANEL_OFFSET).toBeGreaterThanOrEqual(416);
-      expect(scenes).toBeGreaterThanOrEqual(362);
     });
 
-    it('gives the Scenes list at least 384px of content at 1440 and 424px from 1600', () => {
-      expect(columnWidths(1440)[2] - LIST_OFFSET).toBeGreaterThanOrEqual(384);
-      for (const width of [1600, 1920]) {
-        expect(columnWidths(width)[2] - LIST_OFFSET).toBeGreaterThanOrEqual(424);
+    it('gives the Scenes list 332px of content at 1280 and 384px from 1366', () => {
+      expect(columnWidths(1280)[2] - LIST_OFFSET).toBe(332);
+      for (const width of [1366, 1440, 1920, 2560]) {
+        expect(columnWidths(width)[2] - LIST_OFFSET).toBe(384);
       }
     });
   });

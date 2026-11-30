@@ -318,6 +318,37 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
     - Run `pnpm test`, `pnpm build`, and `pnpm check:pwa`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 13.7_
 
+- [x] 13. Full-width wide layout (user request: fixed side columns, the centre column takes the rest)
+  - [x] 13.1 Change the wide layout rules in `src/styles/app.css`
+    - In `.sb-app[data-layout='wide'] .sb-panels` replace `grid-template-columns: minmax(320px, 1fr) minmax(470px, 1.4fr) minmax(362px, 1.2fr)` with `minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)` and add `max-width: none`; keep the rows, the areas, the frame padding, and the safe-area padding
+    - Leave `max-width: 1600px` and `margin-inline: auto` in the base `.sb-panels` rule, so the `medium` and `compact` layouts do not change
+    - Replace the comment above the wide rule with the new derivation: Panel content box = border box − 42 px; 470 px keeps the Ratio_Options in one row (26rem) and a 16:9 stage 240 px tall at 1280; side tracks grow to 360 and 434 px before the centre gets the rest (from a 1352 px viewport); Scene_List_Width = Scenes − 50 = 332 at 1280 and 384 from 1352
+    - Add `.sb-app[data-layout='wide'] .sb-export-panel { max-width: 45rem; }` with a one-line comment (start-aligned, the three format cards stay one row); add no auto margins
+    - Leave the medium template, the Download height limit, the stage rules, and the container-query thresholds of the scene list as they are
+    - _Requirements: 2.3, 4.7, 4.8, 4.10_
+
+  - [x]* 13.2 Update `tests/layoutCss.test.ts` for the full-width wide layout
+    - Change `WIDE_TEMPLATE` and the case "has the wide three-column template …" to assert exactly `minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)` (whitespace-normalised, from the rule whose selector is `.sb-app[data-layout='wide'] .sb-panels`)
+    - Add a case asserting that the wide `.sb-panels` rule declares `max-width: none`, so the base 1600 px cap does not apply in `wide`
+    - Add a case asserting that `.sb-app[data-layout='wide'] .sb-export-panel` declares `max-width: 45rem` and no `margin-inline: auto`
+    - Rewrite the "wide column widths derived from the template" block: remove `MAX_WIDTH = 1600` and the cap; columns area = width − 48 − 40; parse each track's minimum and maximum (`1fr` = no maximum), start every track at its minimum, share the free width equally between the side tracks up to their maximums, give the rest to the centre track
+    - Assert at 1280, 1366, 1440, 1920, and 2560: the widths match the design's "Wide column widths" table (340 / 470 / 382 at 1280; 360 / 484 / 434 at 1366; 360 / 558 / 434 at 1440; 360 / 1038 / 434 at 1920; 360 / 1678 / 434 at 2560), the three widths plus 88 equal the viewport width, the Transcript is from 320 to 360, the Preview content (centre − 42) is ≥ 416, and the Scenes content (Scenes − 50) is 332 at 1280 and 384 from 1366
+    - Replace the case "gives the Scenes list at least 384px of content at 1440 and 424px from 1600" with "gives the Scenes list 384px of content from 1366"; the 424 px expectation is dropped (Req 4.8 amendment)
+    - Keep the medium-grid case and every other case unchanged
+    - _Requirements: 2.3, 4.7, 4.8, 4.9, 4.10_
+
+  - [x] 13.3 Update the README checklists and the steering product description
+    - `README.md` "Single-screen layout" table, row "Wide": replace "Content is capped at 1600 px and centred." with a sentence saying the columns fill the window: the Transcript and Scenes columns have fixed widths and the centre column (Preview above Download) takes the rest
+    - `README.md` layout checklist item 1: replace "(wide, content capped at 1600 px and centred)" with the wide sizes 1280×800, 1440×900, 1920×1080, and 2560×1440 and "panels fill the window"; item 1a: replace the sizes, the expected widths, and the list widths with those of the design's checklist item 1a (1280, 1366, 1440, 1600, 1920, 2560; list about 332 and 384), say that edited selected rows keep their buttons on a second line at every wide size, and add the Download content check (at most 720 px, left-aligned, three cards in one row)
+    - `README.md` scene-list checklist item 1: change "the wide side column at 1440×900 (about 401 px)" to "about 384 px", "600 px or more (wide 1920×1080)" to "384 px (wide 1920×1080)", and "At 1440×900 (about 401 px) … until the window is 1600 px wide" to say that at 384 px an unedited selected row shows its buttons on the first line and an edited one on a second line at every wide size
+    - `.kiro/steering/product.md` item 8 "App-like layout": after "three columns at 1280 px and wider (Transcript | Preview above Download | Scenes)" add that the columns fill the window, with fixed-width side columns and the centre column taking the rest; search `.kiro/steering/product.md`, `tech.md`, and `structure.md` for "1600" and change any match (none at the time of writing)
+    - Keep the content `tests/repo.test.ts` checks in `README.md`
+    - _Requirements: 2.3, 4.7, 4.8, 4.10_
+
+  - [x] 13.4 Checkpoint - Ensure all tests pass
+    - Run `pnpm test`, `pnpm build`, and `pnpm check:pwa`. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 13.7_
+
 ## Notes
 
 - Tasks marked with `*` are optional test tasks; the user plans to run all of them.
@@ -327,6 +358,7 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
 - Real layout, scrolling, paint timing, and on-screen keyboard behaviour cannot be verified in jsdom; they are covered by the pure-function properties, CSS text assertions, component tests with fake `LayoutDeps`, and the manual Chrome checklist in the README (task 9.4).
 - Section 11 holds the follow-up fixes from the manual Chrome check (amended criteria 4.3 and 4.4, new Requirements 15 and 16). It adds no property; P76 stays the next free number. Tasks 11.2 and 11.3 both edit `src/styles/app.css` and run in separate waves. Section 10 of `.kiro/specs/scenebeat-scene-list/tasks.md` also edits `src/styles/app.css` and `README.md`; run the two sections one after the other, not in parallel.
 - Section 12 changes the Wide_Layout column proportion (1 : 1.4 : 1.2) and minimums (320 / 470 / 362 px) after the Chrome measurement at 1440x900 (Req 4.7 to 4.9). It adds no property; P76 stays the next free number. Task 12.1 edits `src/styles/app.css`; 12.2 edits `tests/layoutCss.test.ts` and replaces the assertion on the old `minmax(440px …)` template; 12.3 edits `README.md`. The scene-list spec is not changed: its container-query thresholds (24rem, 26.5rem) stay.
+- Section 13 makes the Wide_Layout full width at the user's request: no 1600 px cap in `wide`, template `minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)`, and the Download_Panel content capped at 45rem (Req 2.3, 4.7 to 4.10). It replaces the section 12 proportion and its 424 px Scenes list expectation from 1600 px; the medium and compact layouts do not change. It adds no property; P76 stays the next free number. Task 13.1 edits `src/styles/app.css`; 13.2 edits `tests/layoutCss.test.ts`; 13.3 edits `README.md` and `.kiro/steering/product.md`. The scene-list spec documents are not edited; their manual checklist value for the wide side column ("about 336 px" in `.kiro/specs/scenebeat-scene-list/design.md`) is already stale and stays as a historical record.
 
 ## Task Dependency Graph
 
@@ -356,7 +388,10 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
     { "id": 20, "tasks": ["11.7"] },
     { "id": 21, "tasks": ["12.1"] },
     { "id": 22, "tasks": ["12.2", "12.3"] },
-    { "id": 23, "tasks": ["12.4"] }
+    { "id": 23, "tasks": ["12.4"] },
+    { "id": 24, "tasks": ["13.1"] },
+    { "id": 25, "tasks": ["13.2", "13.3"] },
+    { "id": 26, "tasks": ["13.4"] }
   ]
 }
 ```
