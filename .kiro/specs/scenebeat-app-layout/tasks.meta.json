@@ -1214,6 +1214,115 @@
         "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
         "timestamp": 1796015711590
       }
+    ],
+    "14.1 Change the wide grid and the Download height rules in `src/styles/app.css`": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017242345
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017261799
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017373840
+      }
+    ],
+    "14.2 Remove the wide Download content cap in `src/styles/app.css`": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017242348
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017375477
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017466600
+      }
+    ],
+    "14.5 Update the README and the steering product description": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017242351
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017469352
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017620233
+      }
+    ],
+    "14.6 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017242353
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017620991
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017678580
+      }
+    ],
+    "14.3 Update `tests/layoutCss.test.ts` for the full-height preview": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017258019
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017468132
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017618275
+      }
+    ],
+    "14.4 Extend `tests/App.layout.test.tsx` for the wide DOM order": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017258663
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017469340
+      },
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017619290
+      }
+    ],
+    "14. Full-height preview in the wide layout (user request: bigger picture, Download moved to the right column)": [
+      {
+        "executionId": "7e5b8e09-53d1-40f1-ac10-3e0163d7a8b8",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796017678583
+      }
     ]
   }
 }

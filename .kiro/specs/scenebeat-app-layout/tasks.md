@@ -349,6 +349,45 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
     - Run `pnpm test`, `pnpm build`, and `pnpm check:pwa`. Ensure all tests pass, ask the user if questions arise.
     - _Requirements: 13.7_
 
+- [x] 14. Full-height preview in the wide layout (user request: bigger picture, Download moved to the right column)
+  - [x] 14.1 Change the wide grid and the Download height rules in `src/styles/app.css`
+    - In `.sb-app[data-layout='wide'] .sb-panels` keep `grid-template-columns: minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)` and `max-width: none`; replace `grid-template-rows: minmax(0, 1fr)` with `minmax(var(--sb-scenes-min), 1fr) fit-content(max(var(--sb-download-min), min(60%, 100% - var(--sb-gap) - var(--sb-scenes-min))))` and `grid-template-areas: 'transcript centre scenes'` with `'transcript preview scenes' 'transcript preview download'`
+    - Add `.sb-app[data-layout='wide'] .sb-column { display: contents; }`, `.sb-app[data-layout='wide'] .sb-panel--preview { grid-area: preview; }`, and `.sb-app[data-layout='wide'] .sb-panel--download { grid-area: download; }`
+    - Change the selector `.sb-app:not([data-layout='compact']) .sb-column > .sb-panel--download` to `.sb-app[data-layout='medium'] .sb-column > .sb-panel--download`, keeping its `max-height` value, so the Preview_Need-based limit no longer applies in `wide`
+    - Update the "Grid placement per Layout_Mode" comment above `.sb-panels` (wide: Transcript | Preview | Scenes over Download), the comment above the wide rule (Download row = content up to max(10rem, min(60%, area − gap − 13rem)); Scenes takes the rest; Transcript and Preview span both rows), and the "Centre column" comment (the limit applies only in `medium`; in `wide` and `compact` `.sb-column` is `display: contents`)
+    - Leave the column template, the medium rows and areas, the compact rules, the stage rules, `--sb-preview-need` and the other custom properties, and the scene-list container queries unchanged; do not change `src/components/App.tsx` or the document order
+    - _Requirements: 4.1, 4.3, 4.11, 4.12, 10.6_
+
+  - [x] 14.2 Remove the wide Download content cap in `src/styles/app.css`
+    - Delete the rule `.sb-app[data-layout='wide'] .sb-export-panel { max-width: 45rem; }` and its comment
+    - Keep `@container (max-width: 520px) { .sb-format__options { grid-template-columns: 1fr; } }`, which stacks the three format cards in the 340 to 392 px Download_Panel content box; change its comment to name the wide right column as one of the narrow Panels
+    - No change to `src/components/ExportPanel.tsx`: the stacked cards, the SRT/WebVTT pills, and the 200 px Download button fit in 340 px
+    - _Requirements: 4.10_
+
+  - [x]* 14.3 Update `tests/layoutCss.test.ts` for the full-height preview
+    - Replace the case "caps the wide Download content at 45rem, start-aligned (Req 4.10)" with a case asserting that no top-level rule whose selector contains `[data-layout='wide']` and styles `sb-export-panel` sets `max-width`, and that an `@container` rule with `520px` sets `.sb-format__options` to `grid-template-columns: 1fr`
+    - Add cases on the rule `.sb-app[data-layout='wide'] .sb-panels`: `grid-template-areas` normalised (quotes and whitespace) equals the two rows `transcript preview scenes` and `transcript preview download`, so `download` is under `scenes` and `preview` fills both rows; `grid-template-rows` contains `var(--sb-scenes-min)`, `1fr`, `fit-content(`, `var(--sb-download-min)`, and `60%`
+    - Add cases asserting `.sb-app[data-layout='wide'] .sb-column` has `display: contents`, `.sb-app[data-layout='wide'] .sb-panel--preview` has `grid-area: preview`, and `.sb-app[data-layout='wide'] .sb-panel--download` has `grid-area: download`
+    - In "limits the Download_Panel height only outside compact", rename it to "limits the Download_Panel height only in medium" and change the selector to `.sb-app[data-layout='medium'] .sb-column > .sb-panel--download`; keep the checks for `var(--sb-download-min)`, `50%`, `var(--sb-preview-need)`, and that no other rule styling `sb-panel--download` sets `max-height` (so the Preview column has no Download cap in `wide`)
+    - Keep the column-width cases and every other case unchanged
+    - _Requirements: 4.3, 4.10, 4.11, 4.12, 4.13, 15.6_
+
+  - [x]* 14.4 Extend `tests/App.layout.test.tsx` for the wide DOM order
+    - With fake `LayoutDeps` at 1440x900 (`wide`): the Preview and Download Panels are still the children of `.sb-column`, in that order; the Panel DOM order is Transcript, Preview, Download, Scenes (reuse the existing order helper); the Player's Next button precedes the first Download control and that control precedes the "All scenes" heading in document order (`compareDocumentPosition`)
+    - Keep the existing per-mode order cases unchanged
+    - _Requirements: 10.6_
+
+  - [x] 14.5 Update the README and the steering product description
+    - `README.md` "Single-screen layout" table, row "Wide": "Three columns: Transcript on the left, Preview filling the centre, Scenes above Download on the right", keeping the sentence about fixed side widths and the centre taking the rest
+    - `README.md` layout checklist: in item 1a drop the Download content check (720 px, left-aligned, three cards in one row) and the "limited by height" note for 16:9 at 1920×1080 and 2560×1440; add item 1b with the sizes, the expected stage sizes per ratio, and the Download / Scenes heights of the design's checklist item 1b; in item 3a change "Repeat at 1280×800 and 1440×900 (wide)" to say the wide Preview has no Download below it; in item 10 add wide to the keyboard pass with its tab order (Transcript, Preview, Download at the bottom right, then Scenes)
+    - `.kiro/steering/product.md` item 8 "App-like layout": change "(Transcript | Preview above Download | Scenes)" to "(Transcript | Preview | Scenes above Download)"; search `.kiro/steering/structure.md` and `tech.md` for "Preview above Download" or "Preview over Download" in a wide context and change any match (none at the time of writing)
+    - Keep the content `tests/repo.test.ts` checks in `README.md`
+    - _Requirements: 4.1, 4.10, 4.11, 4.12, 10.6_
+
+  - [x] 14.6 Checkpoint - Ensure all tests pass
+    - Run `pnpm test`, `pnpm build`, and `pnpm check:pwa`. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 13.7_
+
 ## Notes
 
 - Tasks marked with `*` are optional test tasks; the user plans to run all of them.
@@ -359,6 +398,7 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
 - Section 11 holds the follow-up fixes from the manual Chrome check (amended criteria 4.3 and 4.4, new Requirements 15 and 16). It adds no property; P76 stays the next free number. Tasks 11.2 and 11.3 both edit `src/styles/app.css` and run in separate waves. Section 10 of `.kiro/specs/scenebeat-scene-list/tasks.md` also edits `src/styles/app.css` and `README.md`; run the two sections one after the other, not in parallel.
 - Section 12 changes the Wide_Layout column proportion (1 : 1.4 : 1.2) and minimums (320 / 470 / 362 px) after the Chrome measurement at 1440x900 (Req 4.7 to 4.9). It adds no property; P76 stays the next free number. Task 12.1 edits `src/styles/app.css`; 12.2 edits `tests/layoutCss.test.ts` and replaces the assertion on the old `minmax(440px …)` template; 12.3 edits `README.md`. The scene-list spec is not changed: its container-query thresholds (24rem, 26.5rem) stay.
 - Section 13 makes the Wide_Layout full width at the user's request: no 1600 px cap in `wide`, template `minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)`, and the Download_Panel content capped at 45rem (Req 2.3, 4.7 to 4.10). It replaces the section 12 proportion and its 424 px Scenes list expectation from 1600 px; the medium and compact layouts do not change. It adds no property; P76 stays the next free number. Task 13.1 edits `src/styles/app.css`; 13.2 edits `tests/layoutCss.test.ts`; 13.3 edits `README.md` and `.kiro/steering/product.md`. The scene-list spec documents are not edited; their manual checklist value for the wide side column ("about 336 px" in `.kiro/specs/scenebeat-scene-list/design.md`) is already stale and stays as a historical record.
+- Section 14 gives the Preview_Panel the full centre column in the Wide_Layout and moves the Download_Panel under the Scenes_Panel in the right column, at the user's request (Req 4.1, 4.3, 4.10 to 4.13, 10.6, 15.6). It changes CSS only: `.sb-column` becomes `display: contents` in `wide` and the Panels are placed by grid areas, so the markup and the document order stay. The medium and compact layouts and the column widths do not change. It adds no property; P76 stays the next free number. Tasks 14.1 and 14.2 both edit `src/styles/app.css` and run in separate waves; 14.3 edits `tests/layoutCss.test.ts`; 14.4 edits `tests/App.layout.test.tsx`; 14.5 edits `README.md` and `.kiro/steering/product.md`. Expected stage and Panel sizes are in the design's "Wide column heights (full-height Preview)" and checklist item 1b.
 
 ## Task Dependency Graph
 
@@ -391,7 +431,11 @@ The plan turns SceneBeat's scrolling page into a single-screen app in TypeScript
     { "id": 23, "tasks": ["12.4"] },
     { "id": 24, "tasks": ["13.1"] },
     { "id": 25, "tasks": ["13.2", "13.3"] },
-    { "id": 26, "tasks": ["13.4"] }
+    { "id": 26, "tasks": ["13.4"] },
+    { "id": 27, "tasks": ["14.1"] },
+    { "id": 28, "tasks": ["14.2"] },
+    { "id": 29, "tasks": ["14.3", "14.4", "14.5"] },
+    { "id": 30, "tasks": ["14.6"] }
   ]
 }
 ```
