@@ -29,6 +29,7 @@ jobs:
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
       VITE_SITE_URL: ${{ vars.SITE_URL }}
+      VITE_WEBMCP_ORIGIN_TRIAL: ${{ vars.WEBMCP_ORIGIN_TRIAL_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:

@@ -47,3 +47,35 @@ export const AutoAdvanceIcon = () => (
     <path d="M16 6l6 6-6 6" />
   </svg>
 );
+/** Circle with a question hook and dot: open the help guide. */
+export const QuestionIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" /><path d="M9.6 9.4a2.5 2.5 0 0 1 4.85.85c0 1.7-2.45 2.2-2.45 3.75" />
+    <circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none" />
+  </svg>
+);
+/** Two crossed strokes: close. */
+export const CloseIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 6l12 12M18 6 6 18" />
+  </svg>
+);
+/** Light bulb: a tip note. */
+export const TipIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" />
+  </svg>
+);
+/** Circled i: an information note. */
+export const InfoIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9" /><path d="M12 11v5.5" />
+    <circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none" />
+  </svg>
+);
+/** Padlock: a privacy note. */
+export const LockIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+  </svg>
+);

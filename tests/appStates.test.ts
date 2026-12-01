@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CAPTURE_SELECTOR,
   CLEAN_CHECK_SOURCE,
+  EDITED_CURRENT_SELECTOR,
   SETTLE_WAIT_MS,
+  captureSelector,
   planCapture,
   type CleanExpectation,
   type Step,
@@ -15,6 +17,7 @@ import {
   type AppState,
   type ShowcaseEntry,
 } from '../src/pwa/showcase.ts';
+import { GUIDE_IMAGES, type GuideImageId } from '../src/content/guideImages.ts';
 
 // Requirements 2.3, 2.5, 5.6, 5.7, 5.8, 5.9: the capture planner and the in-page clean check.
 
@@ -32,6 +35,8 @@ function describeStep(step: Step): string {
     case 'hover':
     case 'wait-for':
       return `${step.kind} ${step.label} @ ${step.selector}`;
+    case 'key':
+      return `key ${step.label} @ ${step.key}${step.text === undefined ? '' : ` text ${step.text}`}`;
     case 'viewport':
       return `viewport ${step.form}`;
     case 'capture':
@@ -87,6 +92,31 @@ const TABLE: Record<ShowcaseEntry['id'], string[][]> = {
   ],
   N2: [[tab('Preview', 'preview'), ratio('9:16'), PAUSE, tab('Scenes', 'scenes'), ...PARK_BLUR]],
   N3: [[tab('Preview', 'preview'), ratio('9:16'), PAUSE, tab('Download', 'download'), ...PARK_BLUR]],
+};
+
+const wideStageSteps = (r: string, template: string): string[] => [ratio(r), PAUSE, ...select(template), ...PARK_BLUR];
+
+/** The per-state steps of every Guide_Image capture (Requirements 10.2, 10.4). */
+const GUIDE_TABLE: Record<GuideImageId, string[][]> = {
+  'transcript-panel': [[ratio('16:9'), PAUSE, 'wait-for Transcript panel @ [data-panel="transcript"]', ...PARK_BLUR]],
+  'scene-styles': ['big-number', 'quote', 'timeline', 'keyword-highlight'].map((t) => wideStageSteps('16:9', t)),
+  'scene-editing': [
+    [
+      ratio('16:9'),
+      PAUSE,
+      ...select('keyword-highlight'),
+      'key Tab to Template_Chip @ Tab',
+      'key Type-ahead Quote @ q text q',
+      'wait-for Edited current row @ .sb-list__item[data-current][data-edited]',
+      'wait-for Scenes panel @ [data-panel="scenes"]',
+      ...PARK_BLUR,
+    ],
+  ],
+  'video-shapes': ['16:9', '9:16', '1:1', '4:5'].map((r) => wideStageSteps(r, 'big-number')),
+  'preview-desktop': [wideStageSteps('16:9', 'big-number')],
+  'preview-phone': TABLE.N1,
+  presenting: TABLE.W3,
+  'download-panel': TABLE.N3,
 };
 
 const CAPTURES: Record<ShowcaseEntry['id'], string[]> = {
@@ -180,6 +210,81 @@ describe('planCapture', () => {
   it('waits at least 1500 ms before the clean check, and maps capture targets to selectors', () => {
     expect(SETTLE_WAIT_MS).toBeGreaterThanOrEqual(1500);
     expect(CAPTURE_SELECTOR).toEqual({ frame: ':root', stage: '.sb-player__screen', surface: '.sb-present' });
+  });
+
+  it.each(GUIDE_IMAGES.map((image) => [image.id] as const))(
+    'guide image %s matches the capture plan table',
+    (id) => {
+      const image = GUIDE_IMAGES.find((g) => g.id === id);
+      if (image === undefined) throw new Error(`no Guide_Image ${id}`);
+      expect(image.captures).toHaveLength(GUIDE_TABLE[id].length);
+      image.captures.forEach((state, i) => {
+        const form = state.layout === 'compact' ? 'narrow' : 'wide';
+        const steps = planCapture(state, form);
+        expect(steps[0]).toEqual({ kind: 'viewport', form });
+        expect(steps.slice(5, -3).map(describeStep)).toEqual(GUIDE_TABLE[id][i]);
+        expect(steps.slice(-3).map((s) => s.kind)).toEqual(['settle', 'clean-check', 'capture']);
+        expect(steps[steps.length - 1]).toEqual({ kind: 'capture', target: state.capture });
+        expect(() => captureSelector(state)).not.toThrow();
+      });
+    },
+  );
+
+  it('retemplates with Tab and type-ahead, then waits for the edited current row before settle', () => {
+    const state = GUIDE_IMAGES.find((g) => g.id === 'scene-editing')?.captures[0];
+    if (state === undefined) throw new Error('no scene-editing capture');
+    const steps = planCapture(state, 'wide');
+    const tabAt = steps.findIndex((s) => s.kind === 'key' && s.key === 'Tab');
+    const clickRowAt = steps.findIndex((s) => s.kind === 'click' && s.label === 'Scene row (keyword-highlight)');
+    const settleAt = steps.findIndex((s) => s.kind === 'settle');
+    expect(clickRowAt).toBeGreaterThan(0);
+    expect(steps.slice(tabAt, tabAt + 3)).toEqual([
+      { kind: 'key', key: 'Tab', label: 'Tab to Template_Chip' },
+      { kind: 'key', key: 'q', text: 'q', label: 'Type-ahead Quote' },
+      { kind: 'wait-for', selector: EDITED_CURRENT_SELECTOR, label: 'Edited current row' },
+    ]);
+    expect(tabAt).toBe(clickRowAt + 1);
+    expect(tabAt + 2).toBeLessThan(settleAt);
+    const check = steps.find((s) => s.kind === 'clean-check');
+    if (check?.kind !== 'clean-check') throw new Error('no clean-check');
+    expect(check.expect).toEqual({
+      layout: 'wide',
+      ratio: '16:9',
+      presenting: false,
+      panel: 'scenes',
+      editedCurrent: true,
+    });
+    expect(EDITED_CURRENT_SELECTOR).toBe('.sb-list__item[data-current][data-edited]');
+  });
+
+  it('gives the capture selector of every guide image target', () => {
+    const selectors = GUIDE_IMAGES.flatMap((g) => g.captures.map(captureSelector));
+    expect(selectors).toEqual([
+      '[data-panel="transcript"]',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '[data-panel="scenes"]',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '.sb-player__screen',
+      '.sb-player',
+      ':root',
+      '.sb-present',
+      '[data-panel="download"]',
+    ]);
+  });
+
+  it('gives the capture selector of every target', () => {
+    const base: AppState = { layout: 'wide', ratio: '16:9', capture: 'frame' };
+    expect(captureSelector(base)).toBe(':root');
+    expect(captureSelector({ ...base, capture: 'stage' })).toBe('.sb-player__screen');
+    expect(captureSelector({ ...base, capture: 'surface' })).toBe('.sb-present');
+    expect(captureSelector({ ...base, capture: 'panel', panel: 'download' })).toBe('[data-panel="download"]');
+    expect(captureSelector({ ...base, capture: 'player' })).toBe('.sb-player');
+    expect(() => captureSelector({ ...base, capture: 'panel' })).toThrow();
   });
 });
 
@@ -330,5 +435,25 @@ describe('CLEAN_CHECK_SOURCE', () => {
     Object.defineProperty(rows, 'scrollTop', { value: 120, configurable: true });
     expect(check({ ...COMPACT, listAtTop: true })).toEqual(['scene list is scrolled to 120, expected 0']);
     expect(check(COMPACT)).toEqual([]);
+  });
+
+  it('reports a current scene row that is not edited when editedCurrent is set', () => {
+    const MISSING = 'the current scene row is not edited (.sb-list__item[data-current][data-edited])';
+    const item = (): Element => {
+      const found = document.querySelector('.sb-list__item');
+      if (found === null) throw new Error('no row');
+      return found;
+    };
+    page();
+    expect(check({ ...WIDE, editedCurrent: true })).toEqual([MISSING]);
+    item().setAttribute('data-current', '');
+    expect(check({ ...WIDE, editedCurrent: true })).toEqual([MISSING]);
+    item().removeAttribute('data-current');
+    item().setAttribute('data-edited', '');
+    expect(check({ ...WIDE, editedCurrent: true })).toEqual([MISSING]);
+    item().setAttribute('data-current', '');
+    expect(check({ ...WIDE, editedCurrent: true })).toEqual([]);
+    page();
+    expect(check(WIDE)).toEqual([]);
   });
 });

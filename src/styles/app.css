@@ -216,6 +216,8 @@ input[type='text'],
   min-width: 0;
   min-height: 44px;
   margin-bottom: 8px;
+  /* The narrow-bar rule of the Help_Button reads this width (help-guide Req 1.5). */
+  container: sb-appbar / inline-size;
 }
 
 .sb-appbar h1 {
@@ -224,6 +226,79 @@ input[type='text'],
 
 .sb-appbar .sb-install {
   margin-left: auto;
+}
+
+/*
+ * Help_Button: the last item of the App_Bar, a round ghost icon button
+ * (help-guide Req 1.1, 1.3, 1.4). Pushed to the right on its own, and right
+ * after the Install_UI when that is shown (the Install_UI takes the auto margin).
+ */
+.sb-help-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  /* --sb-muted on --sb-bg is 7.37:1. */
+  color: var(--sb-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--sb-ease),
+    color 120ms var(--sb-ease);
+}
+
+.sb-install + .sb-help-button {
+  margin-left: 0;
+}
+
+.sb-help-button svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-help-button:hover {
+    background: var(--sb-surface-2);
+    color: var(--sb-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .sb-help-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/*
+ * Narrow App_Bar (Req 1.5): the product name is hidden visually (the mark
+ * stays), and the Install_UI and the Help_Button sit 8 px apart. A container
+ * query cannot restyle its own container, so the 12 px gap of .sb-appbar is
+ * narrowed through a -4 px margin on the Help_Button instead.
+ */
+@container sb-appbar (width < 23rem) {
+  .sb-appbar .sb-brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sb-appbar:has(.sb-install) .sb-install + .sb-help-button {
+    margin-left: -4px;
+  }
 }
 
 /* iOS Add to Home Screen instructions: a row below the App_Bar (Req 2.6). */
@@ -2458,4 +2533,693 @@ input[type='text'],
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
+}
+
+/* ---------- Help guide (HelpDialog, GuideContents, GuideArticle, GuideFigure) ---------- */
+
+/*
+ * Help_Dialog (help-guide Req 2, 4). The panel follows data-layout, never a
+ * width or height media query (Req 4.3); the only width threshold is the
+ * 720 px container query on the dialog itself (Req 4.4). The page behind it
+ * never scrolls: only the Article_Region does (Req 4.1, 4.2).
+ */
+.sb-help {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100vw - 48px);
+  height: min(100vh - 48px, 60rem);
+  height: min(100dvh - 48px, 60rem);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sb-line);
+  border-radius: 20px;
+  background: var(--sb-surface);
+  color: var(--sb-ink);
+  font-family: var(--sb-font);
+  line-height: 1.5;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+  container: sb-help / inline-size;
+}
+
+.sb-help::backdrop {
+  background: rgba(8, 7, 6, 0.72);
+}
+
+/* Fallback path (no native modal dialog): a fixed backdrop that centres the panel. */
+.sb-help-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 7, 6, 0.72);
+  overscroll-behavior: contain;
+}
+
+.sb-help--fallback {
+  position: relative;
+}
+
+/* Compact: a full-screen sheet; the Safe_Area_Insets pad the header and the region. */
+.sb-help[data-layout='compact'] {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.sb-help[open],
+.sb-help--fallback {
+  animation: sb-dialog-in 180ms var(--sb-ease) both;
+}
+
+/* No exit animation; no entrance either with reduced motion (Req 2.12, 2.13). */
+@media (prefers-reduced-motion: reduce) {
+  .sb-help[open],
+  .sb-help--fallback {
+    animation: none;
+  }
+}
+
+/* Header: brand mark, title, close button. */
+.sb-help__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 3.5rem;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--sb-line);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 138, 61, 0.08), transparent 55%),
+    var(--sb-surface);
+}
+
+.sb-help[data-layout='compact'] .sb-help__header {
+  min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0
+    max(20px, env(safe-area-inset-left, 0px));
+}
+
+.sb-help__mark {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--sb-accent);
+  box-shadow: 0 0 0 3px var(--sb-accent-soft);
+}
+
+.sb-help__title {
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.sb-help__title:focus {
+  outline: none;
+}
+
+.sb-help__title:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sb-help__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sb-muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 120ms var(--sb-ease),
+    color 120ms var(--sb-ease);
+}
+
+.sb-help__close svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-help__close:hover {
+    background: var(--sb-surface-2);
+    color: var(--sb-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .sb-help__close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Article_Region: the dialog's only Scroll_Region (Req 4.1, 4.2). */
+.sb-help__region {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2rem 2.5rem 3rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container: sb-help-region / size;
+}
+
+.sb-help[data-layout='compact'] .sb-help__region {
+  padding: 1.25rem max(1rem, env(safe-area-inset-right, 0px)) calc(2rem + env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sb-help__region {
+    scroll-behavior: smooth;
+  }
+}
+
+.sb-help__region:focus {
+  outline: none;
+}
+
+.sb-help__region:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: -2px;
+}
+
+/* Stacked by default: the contents card, then the article. */
+.sb-help__layout {
+  max-width: 72ch;
+  margin: 0 auto;
+}
+
+/* Table_Of_Contents (stacked): a card above the article. */
+.sb-help__toc {
+  margin-bottom: 2.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 14px;
+  background: var(--sb-surface-2);
+}
+
+.sb-help__toc-label {
+  margin: 0 0 0.5rem;
+  padding-left: calc(0.75rem + 2px);
+  color: var(--sb-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.sb-help__toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: 1.5rem;
+}
+
+.sb-help__toc-item {
+  break-inside: avoid;
+}
+
+.sb-help__toc-link {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 8px 8px 0;
+  color: var(--sb-muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition:
+    color 120ms var(--sb-ease),
+    border-color 120ms var(--sb-ease);
+}
+
+.sb-help__toc-num {
+  flex: none;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-help__toc-title {
+  min-width: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-help__toc-link:hover {
+    color: var(--sb-ink);
+  }
+}
+
+.sb-help__toc-link[aria-current='location'] {
+  color: var(--sb-ink);
+}
+
+/* Two columns of contents when the stacked card is wide enough. */
+@container sb-help-region (min-width: 34rem) {
+  .sb-help__toc-list {
+    columns: 2;
+  }
+}
+
+/* TOC column beside the article once the dialog is 720 px wide (Req 4.4), never in compact. */
+@container sb-help (min-width: 720px) {
+  .sb-help:not([data-layout='compact']) .sb-help__layout {
+    display: grid;
+    grid-template-columns: min(14rem, 26%) minmax(0, 72ch);
+    justify-content: center;
+    gap: 3rem;
+    max-width: none;
+  }
+
+  .sb-help:not([data-layout='compact']) .sb-help__toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100cqb;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .sb-help:not([data-layout='compact']) .sb-help__toc-list {
+    columns: auto;
+  }
+
+  .sb-help:not([data-layout='compact']) .sb-help__toc-link[aria-current='location'] {
+    border-left-color: var(--sb-accent);
+  }
+
+  .sb-help:not([data-layout='compact']) .sb-help__toc-link[aria-current='location'] .sb-help__toc-num {
+    color: var(--sb-accent);
+  }
+}
+
+/* ---------- Guide_Article ---------- */
+
+.sb-guide {
+  min-width: 0;
+  color: var(--sb-ink);
+}
+
+.sb-guide__section + .sb-guide__section {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--sb-line);
+}
+
+.sb-guide__eyebrow {
+  margin: 0 0 0.375rem;
+  color: var(--sb-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+}
+
+.sb-guide__h3 {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  scroll-margin-top: 1rem;
+}
+
+.sb-guide__h3:focus {
+  outline: none;
+}
+
+.sb-guide__h3:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sb-guide__h4 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.sb-guide__p,
+.sb-guide__list,
+.sb-guide__steps {
+  max-width: 68ch;
+  margin: 0 0 1rem;
+  color: var(--sb-ink);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.sb-guide__lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.sb-guide__list {
+  padding-left: 1.25rem;
+}
+
+.sb-guide__list li + li,
+.sb-guide__steps li + li {
+  margin-top: 0.375rem;
+}
+
+.sb-guide__list li::marker {
+  color: var(--sb-accent);
+}
+
+/* Numbered steps: the number in a small circle, like the app's step numbers. */
+.sb-guide__steps {
+  padding-left: 0;
+  list-style: none;
+  counter-reset: sb-guide-step;
+}
+
+.sb-guide__steps li {
+  position: relative;
+  min-height: 1.5rem;
+  padding-left: 2.25rem;
+  counter-increment: sb-guide-step;
+}
+
+.sb-guide__steps li::before {
+  content: counter(sb-guide-step);
+  position: absolute;
+  top: 0.0625rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: var(--sb-surface-2);
+  color: var(--sb-accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sb-guide strong {
+  color: var(--sb-ink);
+  font-weight: 650;
+}
+
+/* Inline UI names ("Present", "Download"). */
+.sb-guide__ui {
+  color: var(--sb-ink);
+  font-weight: 600;
+}
+
+/* Inline code: wraps anywhere so long file names reflow at 200% text size (Req 4.6). */
+.sb-guide code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--sb-surface-2);
+  color: var(--sb-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+/* Keys: a key face per key, joined by a muted "+". */
+.sb-key-combo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em;
+  color: var(--sb-muted);
+  font: inherit;
+  vertical-align: baseline;
+}
+
+kbd.sb-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75em;
+  padding: 0.1em 0.45em;
+  border: 1px solid #3a3632;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: linear-gradient(#2a2826, #201e1c);
+  /* --sb-ink on the key face is 12.92:1. */
+  color: var(--sb-ink);
+  font: 600 0.8125em/1.4 var(--sb-font);
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Tables: the wrapper scrolls sideways so the dialog never does (Req 4.7). */
+.sb-guide__table-wrap {
+  max-width: 100%;
+  margin: 1.25rem 0 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--sb-line);
+  border-radius: 12px;
+}
+
+.sb-guide__table-wrap:focus {
+  outline: none;
+}
+
+.sb-guide__table-wrap:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 2px;
+}
+
+.sb-guide__table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.sb-guide__table caption {
+  padding: 0.75rem 1rem 0.25rem;
+  caption-side: top;
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.sb-guide__table th,
+.sb-guide__table td {
+  padding: 0.625rem 1rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sb-guide__table th[scope='col'] {
+  background: #211f1d;
+  color: var(--sb-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sb-guide__table thead tr {
+  border-top: 1px solid var(--sb-line);
+  border-bottom: 1px solid var(--sb-line);
+}
+
+.sb-guide__table tbody tr + tr {
+  border-top: 1px solid var(--sb-line);
+}
+
+.sb-guide__table th[scope='row'] {
+  color: var(--sb-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sb-guide__table td {
+  color: var(--sb-ink);
+}
+
+/* Notes: tip, limit, and privacy, each with its tone colour (8% background). */
+.sb-guide__note {
+  --sb-tone: var(--sb-accent);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  max-width: 68ch;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.875rem 1rem;
+  border-left: 3px solid var(--sb-tone);
+  border-radius: 12px;
+  background: rgba(255, 138, 61, 0.08);
+  color: var(--sb-ink);
+}
+
+.sb-guide__note[data-tone='tip'] {
+  --sb-tone: var(--sb-c-keyword-highlight);
+  background: rgba(79, 209, 181, 0.08);
+}
+
+.sb-guide__note[data-tone='limit'] {
+  --sb-tone: var(--sb-c-big-number);
+  background: rgba(255, 181, 71, 0.08);
+}
+
+.sb-guide__note[data-tone='privacy'] {
+  --sb-tone: var(--sb-accent);
+  background: rgba(255, 138, 61, 0.08);
+}
+
+/* The tone icon in the first column, everything else in the second. */
+.sb-guide__note > svg,
+.sb-guide__note > .sb-guide__note-icon {
+  grid-column: 1;
+  grid-row: 1 / span 8;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.0625rem;
+  color: var(--sb-tone);
+}
+
+.sb-guide__note > :not(svg):not(.sb-guide__note-icon) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.sb-guide__note-title {
+  margin: 0 0 0.25rem;
+  color: var(--sb-tone);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.sb-guide__note .sb-guide__p,
+.sb-guide__note p:not(.sb-guide__note-title) {
+  margin: 0;
+  color: var(--sb-ink);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.sb-guide__note .sb-guide__p + .sb-guide__p {
+  margin-top: 0.5rem;
+}
+
+/* Figures: a mat around a framed capture with a reserved box (Req 9.2, 9.7). */
+.sb-guide__figure {
+  margin: 1.75rem 0 2rem;
+}
+
+.sb-guide__mat {
+  display: flex;
+  justify-content: center;
+  padding: clamp(0.5rem, 3cqi, 1.25rem);
+  border: 1px solid var(--sb-line);
+  border-radius: 14px;
+  background:
+    radial-gradient(100% 80% at 50% 0%, rgba(255, 138, 61, 0.06), transparent 70%),
+    var(--sb-bg);
+}
+
+.sb-guide__frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--sb-surface-2);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.sb-guide__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-guide__fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 1rem;
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.sb-guide__caption {
+  max-width: 60ch;
+  margin-top: 0.75rem;
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/*
+ * Window Controls Overlay (Req 1.8, 4.10): the Help_Button keeps no-drag
+ * through `.sb-appbar button` and shrinks with the title bar; the dialog
+ * opens below the title bar, and the compact sheet's header clears the
+ * window controls.
+ */
+@media (display-mode: window-controls-overlay) {
+  .sb-appbar .sb-help-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sb-help:not([data-layout='compact']) {
+    margin-top: calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 0px) + 16px);
+    height: min(100vh - 32px - env(titlebar-area-y, 0px) - env(titlebar-area-height, 0px), 60rem);
+    height: min(100dvh - 32px - env(titlebar-area-y, 0px) - env(titlebar-area-height, 0px), 60rem);
+  }
+
+  .sb-help-backdrop > .sb-help--fallback:not([data-layout='compact']) {
+    align-self: start;
+  }
+
+  .sb-help[data-layout='compact'] .sb-help__header {
+    min-height: calc(3.5rem + max(env(safe-area-inset-top, 0px), env(titlebar-area-height, 0px)));
+    padding-top: max(env(safe-area-inset-top, 0px), env(titlebar-area-height, 0px));
+  }
 }

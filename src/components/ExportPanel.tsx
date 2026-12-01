@@ -1,25 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { getAspectRatio, type AspectRatioId } from '../core/aspectRatio';
-import {
-  formatExportFilename,
-  formatSubtitleFilename,
-  formatVideoFilename,
-} from '../core/exportFilename';
+import { formatVideoFilename } from '../core/exportFilename';
 import { totalDuration, videoLengthSeconds } from '../core/framePlan';
 import type { RenderNotice, RenderStatus, RenderStatusAction } from '../core/renderStatus';
 import type { MeasureText } from '../core/sceneLayout';
-import { parseStoryboard, serializeStoryboard } from '../core/serialize';
-import { buildCues, formatSrt, formatVtt } from '../core/subtitles';
 import type { Storyboard, ValidationError } from '../core/types';
 import { validateStoryboard } from '../core/validate';
 import { createBrowserRenderDeps, renderVideo, type RenderDeps } from '../video/renderJob';
 import type { VideoSupport } from '../video/support';
 import { downloadBlob } from './download';
+import {
+  downloadStoryboardFile,
+  downloadSubtitleFile,
+  prepareExport,
+  type ExportHandle,
+  type ExportOutcome,
+  type VideoStart,
+} from './exportActions';
 import { DownloadIcon } from './icons';
 
 import type { ExportFormat, SubtitleFormat } from '../core/savedWork';
 
-export type { ExportFormat, SubtitleFormat };
+export type { ExportFormat, SubtitleFormat, ExportHandle, ExportOutcome, VideoStart };
 
 export interface ExportPanelProps {
   /** The edited (version 1.1) storyboard to export. */
@@ -44,6 +46,8 @@ export interface ExportPanelProps {
   validate?: (value: unknown) => ValidationError[];
   /** Clock for the Export_Timestamp. Defaults to the current time. */
   now?: () => Date;
+  /** Receives the ExportHandle on every render (the WebMCP tool host reads it). */
+  handleRef?: { current: ExportHandle | null };
 }
 
 interface FormatOption {
@@ -92,11 +96,6 @@ const NOTICES: Readonly<
   failed: { tone: 'error', title: 'Video export failed', text: FAILED_MESSAGE },
 };
 
-const SUBTITLE_MIME: Readonly<Record<SubtitleFormat, string>> = {
-  srt: 'application/x-subrip',
-  vtt: 'text/vtt',
-};
-
 export function ExportPanel({
   storyboard,
   ratio,
@@ -112,6 +111,7 @@ export function ExportPanel({
   measure,
   validate = validateStoryboard,
   now = () => new Date(),
+  handleRef,
 }: ExportPanelProps) {
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const controllerRef = useRef<AbortController | null>(null);
@@ -169,35 +169,69 @@ export function ExportPanel({
   const handleDownload = () => {
     if (downloadDisabled) return;
     const timestamp = now();
-    const json = serializeStoryboard(storyboard);
-    const parsed = parseStoryboard(json);
-    const found: ValidationError[] = parsed.ok
-      ? validate(parsed.value)
-      : [{ path: '$', message: parsed.error }];
-    if (found.length > 0) {
-      setErrors(found);
+    const prepared = prepareExport(storyboard, validate);
+    if (!prepared.ok) {
+      setErrors(prepared.errors);
       return;
     }
     setErrors([]);
 
     switch (effectiveFormat) {
       case 'storyboard-json':
-        downloadBlob(new Blob([json], { type: 'application/json' }), formatExportFilename(timestamp));
+        downloadStoryboardFile(prepared.json, timestamp);
         break;
-      case 'subtitles': {
-        const cues = buildCues(storyboard);
-        const text = subtitleFormat === 'srt' ? formatSrt(cues) : formatVtt(cues);
-        downloadBlob(
-          new Blob([text], { type: SUBTITLE_MIME[subtitleFormat] }),
-          formatSubtitleFilename(timestamp, subtitleFormat),
-        );
+      case 'subtitles':
+        downloadSubtitleFile(storyboard, subtitleFormat, timestamp);
         break;
-      }
       case 'video':
         startVideo(timestamp);
         break;
     }
   };
+
+  // The ExportHandle: the same steps as the Download button, without touching the panel's UI state.
+  const handle: ExportHandle = {
+    exportSubtitles(subFormat) {
+      const timestamp = now();
+      const prepared = prepareExport(storyboard, validate);
+      if (!prepared.ok) return { ok: false, problems: prepared.errors };
+      const { fileName, cueCount } = downloadSubtitleFile(storyboard, subFormat, timestamp);
+      return { ok: true, fileName, count: cueCount };
+    },
+    exportStoryboardJson() {
+      const timestamp = now();
+      const prepared = prepareExport(storyboard, validate);
+      if (!prepared.ok) return { ok: false, problems: prepared.errors };
+      const fileName = downloadStoryboardFile(prepared.json, timestamp);
+      return { ok: true, fileName, count: storyboard.scenes.length };
+    },
+    startVideo() {
+      if (!videoAvailable) return { kind: 'unsupported' };
+      const timestamp = now();
+      const prepared = prepareExport(storyboard, validate);
+      if (!prepared.ok) return { kind: 'invalid', problems: prepared.errors };
+      startVideo(timestamp);
+      return {
+        kind: 'started',
+        ratio,
+        expectedSeconds: Number(videoLengthSeconds(totalDuration(storyboard.scenes.map((s) => s.durationMs)))),
+      };
+    },
+    cancel() {
+      const controller = controllerRef.current;
+      if (!controller) return false;
+      controller.abort();
+      return true;
+    },
+  };
+
+  useLayoutEffect(() => {
+    if (!handleRef) return;
+    handleRef.current = handle;
+    return () => {
+      if (handleRef.current === handle) handleRef.current = null;
+    };
+  });
 
   const handleCancel = () => {
     controllerRef.current?.abort();

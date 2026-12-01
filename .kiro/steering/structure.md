@@ -17,6 +17,8 @@ inclusion: always
     scenebeat-scene-visuals/ requirements.md, design.md, tasks.md (Properties 76 to 91)
     scenebeat-presenter-mode/ requirements.md, design.md, tasks.md (Properties 92 to 99)
     scenebeat-install-showcase/ requirements.md, design.md, tasks.md (Properties 100 to 104)
+    scenebeat-webmcp/       requirements.md, design.md, tasks.md (Properties 105 to 112)
+    scenebeat-help-guide/   requirements.md, design.md, tasks.md (Properties 115 to 118)
 .github/workflows/      ci.yml (PR/main checks), deploy.yml (tag vX.Y.Z on main -> Cloudflare)
 wrangler.jsonc          Cloudflare Workers static-assets config (serves dist/)
 public/                 committed static assets (incl. _headers, og-image.png), copied verbatim by Vite
@@ -27,38 +29,57 @@ public/                 committed static assets (incl. _headers, og-image.png), 
                         wide-1-instant.png, wide-2-styles.png, wide-3-present.png, wide-4-export.png
                         (1280x720); narrow-1-instant.png, narrow-2-styles.png, narrow-3-offline.png
                         (750x1334)
+  guide/                the Guide_Image_Set of the help guide, written only by pnpm render:screenshots
+                        (precached): transcript-panel.png, scene-styles.png, scene-editing.png,
+                        video-shapes.png, preview-desktop.png, preview-phone.png, presenting.png,
+                        download-panel.png
 scripts/                Node-only, never imported by src/
   validate-storyboard.ts  CLI wrapping validateStoryboard (run by the hook)
   png.ts                encodePng, rasterise (node:zlib, no image dependency)
   generate-pwa-assets.ts  writes public/ icons and favicon (no screenshots)
   check-pwa-build.ts    checkBuild (pure) and CLI for pnpm check:pwa (dist precache and relative URLs,
                         screenshot rules, precache exclusion of screenshots/ and og-image.png,
-                        description length)
+                        description length, Guide_Image rules, precache coverage of guide/)
   chromePath.ts         CHROME_CANDIDATES, findChrome (CHROME_PATH, then default locations; pure)
   imageSize.ts          readImageSize (Image_Size_Reader: PNG or JPEG format and size from header bytes)
   screenshotRules.ts    checkScreenshots, checkDescription, formatScreenshotProblem, parseSizes,
                         isBaseRelativeUrl, filePathOf (Screenshot_Checker; pure, never throws)
+  guideImageRules.ts    checkGuideImages, formatGuideImageProblem, DEFINITION_RULES,
+                        MAX_GUIDE_IMAGE_BYTES (512 KiB), MAX_GUIDE_SET_BYTES (2 MiB), MAX_GUIDE_SIDE
+                        (Guide_Image_Checker; pure, never throws)
   render-og-image.ts    renders og/og-image.html to public/og-image.png (pnpm render:og-image)
   og/og-image.html      design source of the 1200x630 link preview image
   render-screenshots.ts Render_Script (pnpm render:screenshots): serves dist/, drives headless
                         Chrome over the DevTools Protocol, captures the App_States of the
-                        Showcase_Definition, composes and checks each Showcase_Screenshot, and
-                        replaces public/screenshots/ (--out-dir for a dry run)
+                        Showcase_Definition and the Guide_Image_Definition, composes and checks
+                        each Showcase_Screenshot and Guide_Image, and replaces public/screenshots/
+                        and public/guide/ all or nothing (--set showcase|guide for one set;
+                        --out-dir and --guide-out-dir for a dry run)
   screenshots/          modules and templates of the Render_Script
     server.ts           Capture_Server: resolveRequestPath, handleRequest (pure), startCaptureServer
     chrome.ts           parseDevToolsActivePort, chromeArgs (pure), launchChrome (Capture_Profile)
     cdp.ts              connectCdp (CDP client over Node's WebSocket, flat sessions), CdpError
-    page.ts             createPage (CDP page helpers, user-equivalent input), roundClipOutward
-    appStates.ts        planCapture (App_State to steps), CAPTURE_SELECTOR, CLEAN_CHECK_SOURCE,
-                        TEXT_MEASURE_SOURCE, settle and stability timings
+    page.ts             createPage (CDP page helpers, user-equivalent input including press for
+                        named keys and typed letters), keyIdentity, roundClipOutward
+    appStates.ts        planCapture (App_State to steps, including key steps for a retemplate),
+                        captureSelector (frame, stage, surface, panel, player), CAPTURE_SELECTOR,
+                        CLEAN_CHECK_SOURCE, TEXT_MEASURE_SOURCE, settle and stability timings
     layouts.ts          LAYOUTS, layoutFor, ANCHOR_OVERRIDES, MIN_FONT, MIN_CAPTURE_AREA,
                         TEXT_BACKDROP (template geometry in output pixels)
     composition.ts      checkComposition, placeImage, buildShowcaseHtml, checkTextFit,
                         SHOWCASE_MARKER, MAX_TEXT_LINES
-    writeSet.ts         replaceDirectory (staged, atomic swap of public/screenshots/), nodeFsOps
+    guideLayouts.ts     GUIDE_LAYOUTS, GUIDE_BACKGROUND, MIN_TILE_SCALE, MIN_TILE_FILL,
+                        nominalCapture (Guide_Image tile geometry in output pixels)
+    guideComposition.ts placeContained, checkGuideComposition, buildGuideImageHtml (composes the
+                        captures of one Guide_Image)
+    writeSet.ts         replaceDirectories (staged swap of several directories, all or nothing:
+                        public/screenshots/ and public/guide/), replaceDirectory, nodeFsOps
     wide.html           Showcase_Template of the Wide_Set (1280x720)
     narrow.html         Showcase_Template of the Narrow_Set (750x1334)
-vite.config.ts          base './', React plugin, VitePWA (generateSW, prompt), Vitest settings
+  originTrialPlugin.ts  originTrialPlugin (Vite plugin: injects the WebMCP origin-trial meta tag
+                        from VITE_WEBMCP_ORIGIN_TRIAL through originTrial.ts; no tag without a token)
+vite.config.ts          base './', React plugin, originTrialPlugin, VitePWA (generateSW, prompt),
+                        Vitest settings
 src/
   core/                 pure logic, no React or DOM
     types.ts            Scene, Storyboard, SceneData, SceneTemplate, TEMPLATES, ValidationError,
@@ -121,6 +142,32 @@ src/
                         CONTROLS_HIDE_DELAY_MS (Presenter_Controls auto-hide)
     wakeLockPolicy.ts   wakeLockStep, initialWakeLock, MAX_REQUESTS_PER_VISIBLE_PERIOD (when to
                         request and release the screen wake lock)
+    sceneEdit.ts        SceneEditContext, editTemplate, editText, resetEdit (scene edit decisions
+                        shared by the scene list and the WebMCP tools)
+    webmcpTools.ts      TOOL_CATALOG (the 19 Agent_Tools), TOOL_NAMES, LIMITS, NOTE_BLOCKED,
+                        NOTE_EDITING, NOTE_NO_SCENES, toolDefinition, inputSchemaOf, toRegistration
+    webmcpInput.ts      validateInput (tool input against its FieldSpecs)
+    webmcpGate.ts       GateView, gateView, gateTool (Tool_Gate: blocked while the UI is locked),
+                        ALWAYS_ALLOWED, EDITING_BLOCKED, NO_SCENES_BLOCKED
+    webmcpSnapshot.ts   AppSnapshot, buildSnapshot (the app state the tools read)
+    webmcpResults.ts    ToolResult, ERROR_MESSAGES, toolError, storyboardPage, and one result shaper
+                        per tool (plain, closed objects without transcript text)
+    webmcpTranscript.ts intentFor, decideTranscript (transcript tools resolved like Launch_Intents)
+    webmcpContext.ts    ModelContextLike, detectModelContext (document.modelContext, else
+                        navigator.modelContext; every read guarded)
+    originTrial.ts      ORIGIN_TRIAL_ENV, MAX_TOKEN_LENGTH, originTrialTag, originTrialMetaHtml
+    guide.ts            Guide_Content types (GuideSection, GuideBlock, RichText, GuideImageRef),
+                        KEY_LABELS, keyLabel, NOTE_TITLES, sectionHeadingId, tableOfContents,
+                        checkGuide, formatGuideProblem (Guide_Checker; pure, never throws)
+    helpGate.ts         HelpGateState, helpGateStep, INITIAL_HELP_GATE, helpGateView (when the
+                        Help_Button is enabled and the Help_Dialog may stay open)
+    guideScroll.ts      sectionScrollTop, activeSectionIndex, scrollKeyTarget (Help_Dialog
+                        scrolling and the current contents entry)
+  content/              help guide data (pure, no React or DOM)
+    guide.ts            GUIDE_SECTIONS (the Guide_Content: twelve Guide_Sections in English)
+    guideImages.ts      Guide_Image_Definition: GUIDE_IMAGES (the eight Guide_Images with their
+                        App_States, sizes, and alt texts), GUIDE_IMAGE_DIR, guideImageUrl,
+                        displaySize, guideImageByFile (used by the guide and the Render_Script)
   playback/
     playbackReducer.ts  pure playback state machine (includes 'retime')
     positionLabel.ts    formatPosition ("current / total")
@@ -173,18 +220,37 @@ src/
     usePresenter.ts     Presenter_Mode state around presenterState (open, close, navigation, effects)
     browserDeps.ts      createBrowserPresenterDeps (document fullscreen, navigator.wakeLock,
                         visibility, screen); imported only by main.tsx
+  webmcp/               WebMCP browser layer; the Model_Context injected through WebMcpDeps
+    deps.ts             WebMcpDeps, defaultWebMcpDeps (no Model_Context, so nothing registers)
+    agentRequest.ts     createAgentRequest, AgentRequest, TranscriptOutcome (an agent transcript
+                        request awaiting the Agent_Confirmation; settles once, aborts on signal)
+    waiters.ts          createWaiters, Waiters (until / notify / abortAll for tools that wait on UI)
+    runTool.ts          runTool, HostGetter (abort, input, flush, gate, then the handler)
+    handlers.ts         HANDLERS (one handler per Agent_Tool, talking to the app only via ToolHost)
+    register.ts         registerAgentTools (one registerTool per catalog tool, waitForToolsUntil)
+    toolHost.ts         createToolHost, ToolHost, LiveApp (the app setters in flushSync)
+    useWebMcp.ts        registers on mount, unregisters on unmount
+    browserDeps.ts      createBrowserWebMcpDeps (detectModelContext on document and navigator);
+                        imported only by main.tsx
   components/           App, AppBar, AppPanel, TabBar, TranscriptInput, AspectRatioPicker, Player,
                         StageCanvas (canvas stage and hidden text alternative), SceneView (the
                         Fallback_View without a 2D context), StoryboardList, SceneRow, SceneTotal, TemplateChip, SceneTextEditor,
-                        ExportPanel, InstallButton, UpdateToast, NoticeArea, ConfirmReplaceDialog,
-                        PresentationSurface (the full-screen Presenter_Mode stage), PresenterControls;
-                        helpers download.ts, icons.tsx, templateLabels.ts, stageSource.ts
-                        (StageSource, useStageSource: the scene source shared by the Player and
-                        the PresentationSurface)
+                        ExportPanel (optional handleRef prop receives the ExportHandle used by the
+                        WebMCP tools), InstallButton, UpdateToast, NoticeArea,
+                        ConfirmReplaceDialog (optional message prop, used for the
+                        Agent_Confirmation), PresentationSurface (the full-screen Presenter_Mode
+                        stage), PresenterControls, HelpButton (the Help_Button in the app bar),
+                        HelpDialog (the Help_Dialog: contents and article), GuideContents,
+                        GuideArticle, GuideFigure; helpers download.ts, icons.tsx,
+                        templateLabels.ts, stageSource.ts (StageSource, useStageSource: the scene
+                        source shared by the Player and the PresentationSurface), exportActions.ts
+                        (prepareExport, downloadStoryboardFile, downloadSubtitleFile, ExportHandle:
+                        the export steps shared by the Export_Panel and the WebMCP tools)
   data/sampleTranscript.ts
   styles/app.css
   main.tsx              entry point; passes createBrowserPwaDeps(), createBrowserLayoutDeps(),
-                        createBrowserStageDeps(), and createBrowserPresenterDeps() to App
+                        createBrowserStageDeps(), createBrowserPresenterDeps(), and
+                        createBrowserWebMcpDeps() to App
 tests/
   setup.ts              jsdom setup: getContext returns null; localStorage cleared after each test
   *.test.ts(x)          unit, component, CLI, build-check, asset, and repo smoke tests
@@ -200,7 +266,13 @@ tests/
                         presentationFit, controlVisibility, wakeLockPolicy, presenterFullscreen
                         cover Presenter_Mode; showcase, showcaseRepo, imageSize, screenshotRules,
                         captureServer, cdpClient, chromeLaunch, appStates, composition, writeSet,
-                        renderScreenshotsCli cover the install showcase)
+                        renderScreenshotsCli cover the install showcase; webmcpCatalog,
+                        webmcpRunTool, webmcpRegister, webmcpAgentRequest, webmcpWaiters,
+                        webmcpOriginTrialPlugin, exportActions, exportHandle, App.webmcp,
+                        webmcpRepo cover WebMCP; guideCheck, helpGate, guideScroll, guideRules,
+                        guideComposition, guideContent, guideAiSection, guideImages,
+                        GuideArticle, HelpDialog, App.help, helpCss, helpContrast, helpRepo
+                        cover the help guide)
   __snapshots__/        scenePainter.<ratio>.txt draw-call recordings (scenePainter snapshot matrix)
   cssRules.ts           shared CSS text parser for layoutCss, sceneListCss, and sceneVisualsCss
                         (not a test file)
@@ -208,7 +280,11 @@ tests/
   manualStage.ts        fake StageDeps with a recording context and a manual clock (not a test file)
   manualPresenter.ts    fake PresenterDeps: manual fullscreen, wake lock, visibility, screen, and
                         key dispatch (createManualPresenter; not a test file)
-  properties/           one fast-check property per file: pNN-<name>.property.test.ts (p01 to p104)
+  manualModelContext.ts fake ModelContextLike: stores registered tools, rejects duplicates,
+                        unregisters on abort, call(name, input) with a JSON round trip
+                        (createManualModelContext; not a test file)
+  properties/           one fast-check property per file: pNN-<name>.property.test.ts (p01 to p118;
+                        p113 and p114 unused)
     scenePlanHelpers.ts planFor (layout and motion plan for a generated scene; not a test file)
     arbitraries.ts      shared generators (transcripts, overrides, durations, measure functions,
                         saved work, launch queries, install events, deployment bases, save schedules,
@@ -221,7 +297,11 @@ tests/
                         presenter events and scenarios, control visibility scenarios, wake lock
                         scenarios, screen sizes, manual hold scenarios, image sides and JPEG
                         specs, screenshot files and manifest cases, precache URL lists, colours,
-                        composition layouts and capture sizes, capture roots, request targets)
+                        composition layouts and capture sizes, capture roots, request targets,
+                        tool inputs, gate views, scene edit cases, Scene_Summary lists, storyboard
+                        pages, App_Snapshots with marker texts, transcript pairs, modelContext
+                        hosts, origin-trial tokens, guide texts, blocks, sections, and image
+                        refs, Guide_Image specs and cases, help gate events)
   fixtures/             storyboard JSON fixtures for CLI tests (1.0: valid, invalid; 1.1: valid-1.1, invalid-1.1)
 ```
 
@@ -235,8 +315,10 @@ tests/
 - Code that needs the service worker, install events, `localStorage`, `launchQueue`, `history`, or page visibility for PWA features: `src/pwa/`, injected through `PwaDeps`; only `browserDeps.ts` builds the real dependencies.
 - App frame layout (layout mode, panels and tabs, stage fitting, keyboard handling, scroll reveal): pure logic in `src/core/` (`layoutMode.ts`, `stageFit.ts`, `panelState.ts`, `viewportFit.ts`, `reveal.ts`); code that needs the window size, `visualViewport`, root scroll, or `requestAnimationFrame` goes in `src/layout/`, injected through `LayoutDeps` (`App`'s optional `layout` prop); only `src/layout/browserDeps.ts` builds the real dependencies.
 - Presenter_Mode (keys, navigation and advance mode, presentation fit, control auto-hide, wake lock policy): pure logic in `src/core/` (`presenterKeys.ts`, `presenterState.ts`, `presentationFit.ts`, `controlVisibility.ts`, `wakeLockPolicy.ts`); code that needs the Fullscreen API, the Screen Wake Lock API, page visibility, the screen size, or key events for Presenter_Mode goes in `src/presenter/`, injected through `PresenterDeps` (`App`'s optional `presenter` prop); only `src/presenter/browserDeps.ts` builds the real dependencies.
+- WebMCP Agent_Tools (catalog, input validation, Tool_Gate, snapshot, results, transcript decisions, context detection): pure logic in `src/core/` (`webmcpTools.ts`, `webmcpInput.ts`, `webmcpGate.ts`, `webmcpSnapshot.ts`, `webmcpResults.ts`, `webmcpTranscript.ts`, `webmcpContext.ts`); code that registers tools or acts on the app goes in `src/webmcp/`, with the Model_Context injected through `WebMcpDeps` (`App`'s optional `webmcp` prop); handlers reach the app only through `ToolHost`, and scene edits and exports reuse `sceneEdit.ts` and `exportActions.ts` instead of copying UI logic; only `src/webmcp/browserDeps.ts` builds the real dependencies. Tests use `tests/manualModelContext.ts`.
 - Manifest changes: `src/pwa/manifest.ts` (keep every URL relative); icons and favicon: `scripts/generate-pwa-assets.ts`, then commit `public/`.
 - Install-dialog screenshots: the set (names, App_States, Headlines, Sublines, labels) in `src/pwa/showcase.ts`; template geometry in `scripts/screenshots/layouts.ts` and the templates `scripts/screenshots/wide.html` and `narrow.html`; rules in `scripts/screenshotRules.ts`. Run `pnpm build && pnpm render:screenshots`, then commit `public/screenshots/`.
+- Help guide: the copy (sections, blocks, image references) in `src/content/guide.ts`, checked by `checkGuide` in `src/core/guide.ts`; the images (file names, App_States, sizes, alt texts) in `src/content/guideImages.ts`, with tile geometry in `scripts/screenshots/guideLayouts.ts` and rules in `scripts/guideImageRules.ts`. Run `pnpm build && pnpm render:screenshots --set guide`, then commit `public/guide/` together with the definition.
 - UI: a component in `src/components/`, one component per file, receiving data via props from `App`.
 - Node-only tooling: `scripts/`, never imported by `src/`.
-- New property tests: next free `pNN` number (currently P105), matching a property in the design document of the spec that adds it.
+- New property tests: next free `pNN` number (currently P119; P113 and P114 stay unused, P115 to P118 are `scenebeat-help-guide`), matching a property in the design document of the spec that adds it.

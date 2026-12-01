@@ -14,6 +14,7 @@ import {
   readBuildDir,
 } from '../scripts/check-pwa-build';
 import { encodePngHeader } from '../scripts/png';
+import { GUIDE_IMAGES } from '../src/content/guideImages';
 
 /** Requirements criterion 4.4 of scenebeat-install-showcase (297 characters). */
 const DESCRIPTION =
@@ -57,6 +58,7 @@ const SW_JS =
   '{url:"assets/index-abc.css",revision:null},' +
   '{url:"icons/icon-192.png",revision:"b"},' +
   '{url:"icons/icon-512.png",revision:"c"},' +
+  GUIDE_IMAGES.map((g, i) => `{url:"guide/${g.file}",revision:"g${i}"},`).join('') +
   '{url:"manifest.webmanifest",revision:"d"}' +
   '],{});s.registerRoute(new s.NavigationRoute(s.createHandlerBoundToURL("index.html")))});';
 
@@ -74,6 +76,7 @@ function passingBuild(): BuildFiles {
     ['screenshots/wide-1.png', png(1280, 720)],
     ['screenshots/wide-2.png', png(1280, 720)],
     ['screenshots/narrow-1.png', png(750, 1334)],
+    ...GUIDE_IMAGES.map((g): [string, Uint8Array] => [`guide/${g.file}`, png(g.width, g.height)]),
   ]);
 }
 
@@ -227,6 +230,47 @@ describe('checkBuild', () => {
       'manifest.webmanifest: screenshot screenshots: [not-a-list] screenshots is "./screenshots/wide-1.png", not a list',
       'manifest.webmanifest: screenshot wide: [form-factor-missing] no screenshot has form_factor "wide"',
       'manifest.webmanifest: screenshot narrow: [form-factor-missing] no screenshot has form_factor "narrow"',
+    ]);
+  });
+
+  it('reports a Guide_Image missing from the precache', () => {
+    const [first] = GUIDE_IMAGES;
+    const files = withFile('sw.js', SW_JS.replace(`{url:"guide/${first.file}",revision:"g0"},`, ''));
+    expect(checkBuild(files)).toEqual([`sw.js: Guide_Image not precached: guide/${first.file}`]);
+  });
+
+  it('reports a missing guide file', () => {
+    const last = GUIDE_IMAGES[GUIDE_IMAGES.length - 1];
+    expect(checkBuild(without(`guide/${last.file}`))).toEqual([`guide/${last.file}: [missing-file] file not found`]);
+  });
+
+  it('reports a guide file of the wrong size', () => {
+    const [first] = GUIDE_IMAGES;
+    expect(checkBuild(withFile(`guide/${first.file}`, png(first.width + 2, first.height)))).toEqual([
+      `guide/${first.file}: [size] expected ${first.width}x${first.height}, found ${first.width + 2}x${first.height}`,
+    ]);
+  });
+
+  it('reports an extra file in dist/guide/', () => {
+    expect(checkBuild(withFile('guide/stray.png', png(100, 100)))).toEqual([
+      'guide/stray.png: [extra-file] file is not in the Guide_Image definition',
+    ]);
+  });
+
+  it('reports a Guide_Image_Set over 2 MiB with a custom definition', () => {
+    const specs = ['a.png', 'b.png', 'c.png', 'd.png', 'e.png'].map((file) => ({ file, width: 100, height: 100 }));
+    const files = passingBuild();
+    for (const key of [...files.keys()]) if (key.startsWith('guide/')) files.delete(key);
+    const entries: string[] = [];
+    for (const spec of specs) {
+      const bytes = new Uint8Array(500_000);
+      bytes.set(png(spec.width, spec.height));
+      files.set(`guide/${spec.file}`, bytes);
+      entries.push(`{url:"guide/${spec.file}",revision:"x"},`);
+    }
+    files.set('sw.js', SW_JS.replace('{url:"manifest.webmanifest"', `${entries.join('')}{url:"manifest.webmanifest"`));
+    expect(checkBuild(files, { guideImages: specs })).toEqual([
+      'guide/set: [total-size] Guide_Image_Set totals 2500000 bytes, more than 2097152',
     ]);
   });
 });

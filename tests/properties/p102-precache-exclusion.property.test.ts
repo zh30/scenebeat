@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { type BuildFiles, checkBuild } from '../../scripts/check-pwa-build';
 import { encodePngHeader } from '../../scripts/png';
+import { GUIDE_IMAGES } from '../../src/content/guideImages';
 import { precacheUrlListArb } from './arbitraries';
 
 const DESCRIPTION =
@@ -48,7 +49,8 @@ function png(width: number, height: number): Uint8Array {
 }
 
 function swFor(urls: readonly string[]): string {
-  const entries = [...urls, 'manifest.webmanifest'].map((url, i) => `{url:"${url}",revision:"r${i}"}`);
+  const guide = GUIDE_IMAGES.map((g) => `guide/${g.file}`);
+  const entries = [...urls, ...guide, 'manifest.webmanifest'].map((url, i) => `{url:"${url}",revision:"r${i}"}`);
   return `define(["./workbox-1234"],function(s){s.precacheAndRoute([${entries.join(',')}],{});});`;
 }
 
@@ -66,6 +68,7 @@ function buildWith(urls: readonly string[]): BuildFiles {
     ['screenshots/wide-1.png', png(1280, 720)],
     ['screenshots/wide-2.png', png(1280, 720)],
     ['screenshots/narrow-1.png', png(750, 1334)],
+    ...GUIDE_IMAGES.map((g): [string, Uint8Array] => [`guide/${g.file}`, png(g.width, g.height)]),
   ]);
 }
 

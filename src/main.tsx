@@ -5,6 +5,7 @@ import { createBrowserLayoutDeps } from './layout/browserDeps';
 import { createBrowserPresenterDeps } from './presenter/browserDeps';
 import { createBrowserPwaDeps } from './pwa/browserDeps';
 import { createBrowserStageDeps } from './video/stageDeps';
+import { createBrowserWebMcpDeps } from './webmcp/browserDeps';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -16,9 +17,16 @@ const pwaDeps = createBrowserPwaDeps();
 const layoutDeps = createBrowserLayoutDeps();
 const stageDeps = createBrowserStageDeps();
 const presenterDeps = createBrowserPresenterDeps();
+const webmcpDeps = createBrowserWebMcpDeps();
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App pwa={pwaDeps} layout={layoutDeps} stage={stageDeps} presenter={presenterDeps} />
+    <App
+      pwa={pwaDeps}
+      layout={layoutDeps}
+      stage={stageDeps}
+      presenter={presenterDeps}
+      webmcp={webmcpDeps}
+    />
   </StrictMode>,
 );

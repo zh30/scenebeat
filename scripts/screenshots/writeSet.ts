@@ -2,6 +2,8 @@
 // The new files are written to a staging directory, then swapped in by `rename`, so a
 // failed run leaves the previous set untouched (criterion 5.12) and a successful run
 // drops every stale file, such as the old placeholders (criterion 1.6).
+// `replaceDirectories` swaps several directories (the Showcase_Set and the
+// Guide_Image_Set) all or nothing (help-guide criterion 10.6).
 // File system effects arrive through `FsOps`; `nodeFsOps` is the real implementation.
 import { access, mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,6 +41,79 @@ export const nodeFsOps: FsOps = {
   },
 };
 
+/** One directory to replace: its new files and its staging and old directories. */
+export interface DirectoryJob {
+  target: string;
+  files: ReadonlyMap<string, Uint8Array>;
+  staging: string;
+  old: string;
+}
+
+/**
+ * Writes every job's staging directory, then swaps the jobs in order (rename target →
+ * old when the target exists, rename staging → target). If a swap fails, every job
+ * already swapped is moved back (target → staging, old → target) and the failing job's
+ * old directory is restored; then the error is rethrown. On any failure every target
+ * holds exactly its previous files; on success each holds exactly its job's `files`,
+ * and every old directory is removed (failures to remove are ignored).
+ */
+export async function replaceDirectories(
+  jobs: readonly DirectoryJob[],
+  fs: FsOps,
+): Promise<void> {
+  // Leftovers of an earlier crashed run would otherwise end up in the new sets.
+  for (const job of jobs) {
+    await fs.rm(job.staging);
+    await fs.rm(job.old);
+  }
+
+  // Nothing touches a target until every staging directory is complete.
+  for (const job of jobs) {
+    await fs.mkdir(job.staging);
+    for (const [name, data] of job.files) {
+      await fs.writeFile(join(job.staging, name), data);
+    }
+  }
+
+  // Jobs fully swapped so far, with whether each had a previous target.
+  const swapped: { job: DirectoryJob; hadTarget: boolean }[] = [];
+  for (const job of jobs) {
+    const hadTarget = await fs.exists(job.target);
+    let movedOld = false;
+    try {
+      if (hadTarget) {
+        await fs.rename(job.target, job.old);
+        movedOld = true;
+      }
+      await fs.rename(job.staging, job.target);
+    } catch (error) {
+      if (movedOld) {
+        await fs.rename(job.old, job.target);
+      }
+      // Undo the earlier swaps, last first.
+      for (const done of swapped.reverse()) {
+        await fs.rename(done.job.target, done.job.staging);
+        if (done.hadTarget) {
+          await fs.rename(done.job.old, done.job.target);
+        }
+      }
+      throw error;
+    }
+    swapped.push({ job, hadTarget });
+  }
+
+  for (const { job, hadTarget } of swapped) {
+    if (!hadTarget) continue;
+    // The new sets are in place; a failure to delete an old set must not report the
+    // run as failed. The directories sit outside public/ and are git-ignored.
+    try {
+      await fs.rm(job.old);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 /**
  * Writes `files` (file name → bytes) into `staging`, then: rename target → old (when
  * target exists), rename staging → target, rm old. If the second rename fails, rename
@@ -51,38 +126,5 @@ export async function replaceDirectory(
   dirs: { staging: string; old: string },
   fs: FsOps,
 ): Promise<void> {
-  const { staging, old } = dirs;
-
-  // Leftovers of an earlier crashed run would otherwise end up in the new set.
-  await fs.rm(staging);
-  await fs.rm(old);
-
-  await fs.mkdir(staging);
-  for (const [name, data] of files) {
-    await fs.writeFile(join(staging, name), data);
-  }
-
-  const hadTarget = await fs.exists(target);
-  if (hadTarget) {
-    await fs.rename(target, old);
-  }
-
-  try {
-    await fs.rename(staging, target);
-  } catch (error) {
-    if (hadTarget) {
-      await fs.rename(old, target);
-    }
-    throw error;
-  }
-
-  if (hadTarget) {
-    // The new set is in place; a failure to delete the old set must not report the
-    // run as failed. The directory sits outside public/ and is git-ignored.
-    try {
-      await fs.rm(old);
-    } catch {
-      // ignore
-    }
-  }
+  await replaceDirectories([{ target, files, ...dirs }], fs);
 }

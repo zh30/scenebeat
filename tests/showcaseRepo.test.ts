@@ -1,6 +1,8 @@
 // Smoke tests for the install showcase repository boundaries.
 // Feature: scenebeat-install-showcase
 // **Validates: Requirements 3.1, 5.1, 5.15, 5.16, 7.8, 8.1, 8.2**
+// Feature: scenebeat-help-guide
+// **Validates: Requirements 10.1, 10.8**
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -115,6 +117,12 @@ describe('install showcase repository boundaries', () => {
   it('only render-screenshots.ts mentions public/screenshots in script code (7.8)', () => {
     // The literal path, or the path built from segments such as join(root, 'public', 'screenshots').
     const mention = /public\/screenshots|['"`]public['"`]\s*,\s*['"`]screenshots['"`]/;
+    const mentioning = filesUnder('scripts', /\.ts$/).filter((rel) => mention.test(stripComments(read(rel))));
+    expect(mentioning).toEqual(['scripts/render-screenshots.ts']);
+  });
+
+  it('only render-screenshots.ts mentions public/guide in script code (help-guide 10.1, 10.8)', () => {
+    const mention = /public\/guide|['"`]public['"`]\s*,\s*['"`]guide['"`]/;
     const mentioning = filesUnder('scripts', /\.ts$/).filter((rel) => mention.test(stripComments(read(rel))));
     expect(mentioning).toEqual(['scripts/render-screenshots.ts']);
   });

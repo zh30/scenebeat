@@ -16,3 +16,6 @@ coverage/
 
 # render:screenshots staging and swap directories
 .screenshots-*/
+
+# render:screenshots staging and swap directories of the Guide_Image_Set
+.guide-*/
