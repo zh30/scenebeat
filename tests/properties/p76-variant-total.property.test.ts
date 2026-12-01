@@ -28,7 +28,10 @@ describe('Property 76: variant detection is total, safe, and grounded', () => {
         expect(v.template).toBe(scene.template);
         expect(VARIANTS[v.template]).toContain(v.variant);
         expect(detectVariant(scene)).toEqual(v);
-        const sources = [scene.text, JSON.stringify(scene.data)];
+        // Raw data strings as well as the JSON form: JSON.stringify escapes quotes and
+        // backslashes, so a value copied verbatim from the data would not match it.
+        const dataStrings = Object.values(scene.data).flatMap((d) => (Array.isArray(d) ? d : [d])).filter((d): d is string => typeof d === 'string');
+        const sources = [scene.text, JSON.stringify(scene.data), ...dataStrings];
         const grounded = (s: string) => s === '' || sources.some((src) => src.includes(s));
         const texts: string[] = [];
         if (v.template === 'big-number') texts.push(v.parts.prefix, v.parts.number, v.parts.suffix);
