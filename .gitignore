@@ -13,3 +13,6 @@ coverage/
 
 # Wrangler local state
 .wrangler/
+
+# render:screenshots staging and swap directories
+.screenshots-*/

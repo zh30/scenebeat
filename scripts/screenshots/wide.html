@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  SceneBeat Showcase_Template, wide (1280x720).
+  The Render_Script (pnpm render:screenshots) replaces the marker in <body> with the
+  brand, text, and capture boxes built by buildShowcaseHtml in composition.ts, then
+  screenshots this document at 1280x720 with device scale factor 1. System fonts only,
+  no external resource: captures arrive as data: URLs.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>SceneBeat showcase (wide)</title>
+<style>
+  :root {
+    --bg: #121110; --ink: #f4f0e8; --muted: #a8a196; --line: #2f2c29; --accent: #ff8a3d; --blue: #6cb4ff;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    /* Glows sit behind the capture area; at the text box the orange stays at or below 20%. */
+    --glow-orange: 1100px 560px at 50% 112%;
+    --glow-blue: 760px 460px at 88% 78%;
+    --grid-focus: 1000px 640px at 50% 70%;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: var(--bg); }
+  body {
+    position: relative; font-family: var(--font); color: var(--ink);
+    -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
+  }
+
+  .showcase {
+    position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(var(--glow-orange), rgba(255,138,61,.30), transparent 70%),
+      radial-gradient(var(--glow-blue), rgba(108,180,255,.14), transparent 70%),
+      var(--bg);
+  }
+  .showcase[data-layout="wide-grid"] {
+    --glow-orange: 1040px 540px at 50% 74%;
+    --glow-blue: 720px 420px at 92% 104%;
+    --grid-focus: 1000px 620px at 50% 66%;
+  }
+  .showcase[data-layout="wide-present"] {
+    --glow-orange: 820px 640px at 72% 104%;
+    --glow-blue: 620px 460px at 104% -6%;
+    --grid-focus: 900px 700px at 68% 50%;
+  }
+  /* faint grid, like a timeline ruler */
+  .showcase::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(var(--grid-focus), #000 30%, transparent 80%);
+    mask-image: radial-gradient(var(--grid-focus), #000 30%, transparent 80%);
+  }
+
+  .brand {
+    position: absolute; z-index: 2; display: flex; align-items: center; gap: 12px;
+    font-size: 22px; font-weight: 750; letter-spacing: -.01em; color: var(--ink); white-space: nowrap;
+  }
+  .brand .mark { height: 100%; width: auto; flex: none; }
+
+  .text { position: absolute; z-index: 2; overflow: hidden; }
+  .headline { font-weight: 800; letter-spacing: -0.03em; color: var(--ink); text-wrap: balance; }
+  .subline { margin-top: 14px; font-weight: 400; color: var(--muted); text-wrap: pretty; }
+
+  .capture { position: absolute; z-index: 1; overflow: hidden; background: #0b0a09; }
+  .capture img { position: absolute; display: block; max-width: none; image-rendering: auto; }
+
+  /* window: rounded app window with a hairline border; corners on a bleeding edge stay square */
+  .capture[data-frame="window"] {
+    --r: 14px;
+    border-radius: var(--r);
+    box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 8px 18px rgba(0,0,0,.35);
+  }
+  .capture[data-frame="window"]::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border: 1px solid var(--line); border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  /* phone: rounded device body with a dark bezel */
+  .capture[data-frame="phone"] {
+    --r: 40px;
+    border-radius: var(--r);
+    box-shadow: 0 0 0 10px #1b1a18, 0 0 0 11px #3a3632, 0 40px 80px rgba(0,0,0,.6);
+  }
+  /* none: the capture alone, lifted by a soft shadow */
+  .capture[data-frame="none"] { box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+
+  .capture[data-bleed~="top"] { border-top-left-radius: 0; border-top-right-radius: 0; }
+  .capture[data-bleed~="bottom"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .capture[data-bleed~="left"] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .capture[data-bleed~="right"] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .capture[data-bleed~="right"]::after { border-right: 0; }
+  .capture[data-bleed~="bottom"]::after { border-bottom: 0; }
+  .capture[data-bleed~="left"]::after { border-left: 0; }
+  .capture[data-bleed~="top"]::after { border-top: 0; }
+</style>
+</head>
+<body>
+<!--showcase-->
+</body>
+</html>

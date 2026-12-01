@@ -13,16 +13,34 @@ import {
   precacheUrls,
   readBuildDir,
 } from '../scripts/check-pwa-build';
+import { encodePngHeader } from '../scripts/png';
+
+/** Requirements criterion 4.4 of scenebeat-install-showcase (297 characters). */
+const DESCRIPTION =
+  'Paste a podcast or video transcript and SceneBeat turns it into animated scenes: big numbers, quotes, ' +
+  'timelines, and keyword highlights. Present them full screen or export a silent video, SRT or WebVTT ' +
+  'subtitles, and storyboard JSON. It runs in your browser and works offline; nothing is uploaded.';
+
+const SCREENSHOTS = [
+  { src: './screenshots/wide-1.png', sizes: '1280x720', type: 'image/png', form_factor: 'wide', label: 'Transcript turned into scenes' },
+  { src: './screenshots/wide-2.png', sizes: '1280x720', type: 'image/png', form_factor: 'wide', label: 'Big number scene in the Player' },
+  { src: './screenshots/narrow-1.png', sizes: '750x1334', type: 'image/png', form_factor: 'narrow', label: 'Preview on a phone' },
+];
 
 const MANIFEST = {
   id: './',
   start_url: './',
   scope: './',
+  description: DESCRIPTION,
   icons: [{ src: './icons/icon-192.png' }, { src: './icons/icon-512.png' }],
-  screenshots: [{ src: './screenshots/wide.png' }],
+  screenshots: SCREENSHOTS,
   shortcuts: [{ url: './?action=new', icons: [{ src: './icons/icon-192.png' }] }],
   share_target: { action: './', method: 'GET' },
 };
+
+function png(width: number, height: number): Uint8Array {
+  return new Uint8Array(encodePngHeader(width, height));
+}
 
 const INDEX_HTML =
   '<!doctype html><html><head>' +
@@ -53,7 +71,20 @@ function passingBuild(): BuildFiles {
     ['icons/icon-192.png', new Uint8Array([0x89, 0x50])],
     ['icons/icon-512.png', new Uint8Array([0x89, 0x50])],
     ['favicon.svg', '<svg/>'],
+    ['screenshots/wide-1.png', png(1280, 720)],
+    ['screenshots/wide-2.png', png(1280, 720)],
+    ['screenshots/narrow-1.png', png(750, 1334)],
   ]);
+}
+
+function withManifest(changes: Record<string, unknown>, drop: string[] = []): BuildFiles {
+  const m: Record<string, unknown> = { ...MANIFEST, ...changes };
+  for (const key of drop) delete m[key];
+  return withFile('manifest.webmanifest', JSON.stringify(m));
+}
+
+function withPrecached(url: string): BuildFiles {
+  return withFile('sw.js', SW_JS.replace('{url:"manifest.webmanifest"', `{url:"${url}",revision:"e"},{url:"manifest.webmanifest"`));
 }
 
 function withFile(path: string, content: string | Uint8Array): BuildFiles {
@@ -152,6 +183,52 @@ describe('checkBuild', () => {
       'manifest.webmanifest: not valid JSON',
     ]);
   });
+
+  it('reports a precached screenshot, with or without ./', () => {
+    expect(checkBuild(withPrecached('screenshots/wide-1.png'))).toEqual([
+      'sw.js: precached but excluded from the App_Shell: screenshots/wide-1.png',
+    ]);
+    expect(checkBuild(withPrecached('./screenshots/wide-1.png'))).toEqual([
+      'sw.js: precached but excluded from the App_Shell: screenshots/wide-1.png',
+    ]);
+  });
+
+  it('reports a precached og-image.png', () => {
+    expect(checkBuild(withPrecached('og-image.png'))).toEqual([
+      'sw.js: precached but excluded from the App_Shell: og-image.png',
+    ]);
+  });
+
+  it('reports a missing screenshot file', () => {
+    expect(checkBuild(without('screenshots/wide-2.png'))).toEqual([
+      'manifest.webmanifest: screenshot ./screenshots/wide-2.png: [missing-file] file screenshots/wide-2.png is missing',
+    ]);
+  });
+
+  it('reports a screenshot whose IHDR size differs from sizes', () => {
+    expect(checkBuild(withFile('screenshots/narrow-1.png', png(720, 1280)))).toEqual([
+      'manifest.webmanifest: screenshot ./screenshots/narrow-1.png: [sizes] file is 720x1280, declared 750x1334',
+    ]);
+  });
+
+  it('accepts a description of 324 characters and reports one of 325', () => {
+    expect(checkBuild(withManifest({ description: 'a'.repeat(324) }))).toEqual([]);
+    expect(checkBuild(withManifest({ description: 'a'.repeat(325) }))).toEqual([
+      'manifest.webmanifest: description has 325 characters, more than 324',
+    ]);
+  });
+
+  it('reports a missing description', () => {
+    expect(checkBuild(withManifest({}, ['description']))).toEqual(['manifest.webmanifest: description is missing']);
+  });
+
+  it('reports a screenshots value that is a string', () => {
+    expect(checkBuild(withManifest({ screenshots: './screenshots/wide-1.png' }))).toEqual([
+      'manifest.webmanifest: screenshot screenshots: [not-a-list] screenshots is "./screenshots/wide-1.png", not a list',
+      'manifest.webmanifest: screenshot wide: [form-factor-missing] no screenshot has form_factor "wide"',
+      'manifest.webmanifest: screenshot narrow: [form-factor-missing] no screenshot has form_factor "narrow"',
+    ]);
+  });
 });
 
 describe('URL extractors', () => {
@@ -185,7 +262,9 @@ describe('URL extractors', () => {
       './',
       './icons/icon-192.png',
       './icons/icon-512.png',
-      './screenshots/wide.png',
+      './screenshots/wide-1.png',
+      './screenshots/wide-2.png',
+      './screenshots/narrow-1.png',
       './?action=new',
       './icons/icon-192.png',
       './',

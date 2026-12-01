@@ -1,6 +1,6 @@
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { crc32, encodePng, hexColor, rasterise } from '../scripts/png';
+import { crc32, encodePng, encodePngHeader, hexColor, rasterise } from '../scripts/png';
 
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -84,6 +84,17 @@ describe('encodePng', () => {
   it('rejects bad sizes and mismatched buffers', () => {
     expect(() => encodePng(0, 1, new Uint8Array(0))).toThrow();
     expect(() => encodePng(2, 2, new Uint8Array(15))).toThrow();
+  });
+});
+
+describe('encodePngHeader', () => {
+  it('equals the first 33 bytes of encodePng (signature plus IHDR)', () => {
+    for (const [w, h] of [[1, 1], [3, 2], [1280, 720], [750, 1334]]) {
+      const header = encodePngHeader(w, h);
+      const png = encodePng(w, h, new Uint8Array(w * h * 4));
+      expect(header.length).toBe(33);
+      expect(header.equals(png.subarray(0, 33))).toBe(true);
+    }
   });
 });
 

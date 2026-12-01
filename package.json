@@ -17,7 +17,8 @@
     "validate:storyboard": "tsx scripts/validate-storyboard.ts",
     "generate:pwa-assets": "tsx scripts/generate-pwa-assets.ts",
     "check:pwa": "tsx scripts/check-pwa-build.ts dist",
-    "render:og-image": "tsx scripts/render-og-image.ts"
+    "render:og-image": "tsx scripts/render-og-image.ts",
+    "render:screenshots": "tsx scripts/render-screenshots.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

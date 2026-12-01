@@ -360,6 +360,10 @@ describe('Ratio_Options (Req 16.1, 16.2, 16.4, 16.8)', () => {
     expect(
       narrow.some((r) => r.selectors.includes('.sb-ratio__platforms') && has(r, 'position', /^static$/)),
     ).toBe(true);
+    // The label and hint stack in .sb-ratio__text instead of sharing one cell.
+    for (const selector of ['.sb-ratio__label', '.sb-ratio__hint']) {
+      expect(narrow.some((r) => r.selectors.includes(selector) && has(r, 'grid-area', /^auto$/))).toBe(true);
+    }
   });
 
   it('visually hides the Ratio_Platforms in the one-row layout', () => {

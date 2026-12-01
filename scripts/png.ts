@@ -69,16 +69,15 @@ function chunk(type: string, data: Uint8Array): Buffer {
   return out;
 }
 
-/** Encodes straight RGBA pixels as an 8-bit RGBA PNG (colour type 6, filter 0 on every row). */
-export function encodePng(width: number, height: number, rgba: Uint8Array): Buffer {
+function assertPngSize(width: number, height: number): void {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) {
     throw new Error(`Invalid PNG size: ${width}x${height}`);
   }
-  const stride = width * 4;
-  if (rgba.length !== stride * height) {
-    throw new Error(`Expected ${stride * height} bytes of RGBA, got ${rgba.length}`);
-  }
+}
 
+/** PNG signature followed by the IHDR chunk (8-bit RGBA, no interlace). Used by encodePng. */
+export function encodePngHeader(width: number, height: number): Buffer {
+  assertPngSize(width, height);
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(width, 0);
   ihdr.writeUInt32BE(height, 4);
@@ -87,6 +86,16 @@ export function encodePng(width: number, height: number, rgba: Uint8Array): Buff
   ihdr[10] = 0; // compression
   ihdr[11] = 0; // filter method
   ihdr[12] = 0; // no interlace
+  return Buffer.concat([PNG_SIGNATURE, chunk('IHDR', ihdr)]);
+}
+
+/** Encodes straight RGBA pixels as an 8-bit RGBA PNG (colour type 6, filter 0 on every row). */
+export function encodePng(width: number, height: number, rgba: Uint8Array): Buffer {
+  assertPngSize(width, height);
+  const stride = width * 4;
+  if (rgba.length !== stride * height) {
+    throw new Error(`Expected ${stride * height} bytes of RGBA, got ${rgba.length}`);
+  }
 
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
@@ -96,8 +105,7 @@ export function encodePng(width: number, height: number, rgba: Uint8Array): Buff
   }
 
   return Buffer.concat([
-    PNG_SIGNATURE,
-    chunk('IHDR', ihdr),
+    encodePngHeader(width, height),
     chunk('IDAT', deflateSync(raw)),
     chunk('IEND', new Uint8Array(0)),
   ]);

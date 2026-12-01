@@ -145,20 +145,20 @@ pnpm test      # run all unit and property-based tests once (Vitest)
 The service worker is registered only in the production build; `pnpm dev` never registers one, so development never serves stale cached files. To try install, offline use, and updates locally, use `pnpm build && pnpm preview`. Service workers only run over HTTPS or on `localhost`, so a deployed copy must be served over HTTPS.
 
 ```sh
-pnpm generate:pwa-assets   # regenerate the icons, favicon, and placeholder screenshots in public/
+pnpm generate:pwa-assets   # regenerate the icons and favicon in public/
 pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, service worker, precache list, and relative URLs
 ```
 
 `pnpm check:pwa` exits with code 0 when the build passes and 1 otherwise, printing each problem. `pnpm build` never runs `generate:pwa-assets`; the generated files under `public/` are committed.
 
-**Screenshots**: `generate:pwa-assets` writes placeholder screenshots only when `public/screenshots/wide.png` and `narrow.png` don't exist, and never overwrites them. To replace them with real screenshots, run `pnpm preview`, open Chrome DevTools, turn on the device toolbar, set the size to exactly 1280 × 720 (wide) or 750 × 1334 with device pixel ratio 1 (narrow), and use **Capture screenshot** from the DevTools menu. Save the files as PNG under 1 MiB at those paths.
+**Screenshots**: `pnpm build && pnpm render:screenshots` renders the install-dialog screenshots from the built app with headless Chrome (set `CHROME_PATH` if Chrome is not in the default place) and replaces `public/screenshots/`; commit the result. `generate:pwa-assets` no longer writes screenshots. If a run fails now and then with "stage did not settle", run it again.
 
 **Deploying under a sub-path**: the build uses relative URLs throughout, so the same `dist/` works at the site root and under a sub-path such as `https://zh30.github.io/scenebeat/`. Upload `dist/` as is; no base setting is needed.
 
 ### Manual Chrome checklist
 
 1. Run `pnpm build && pnpm preview` and open DevTools **Application → Manifest**: no errors or warnings; icons, screenshots, shortcuts, share target, and Window Controls Overlay are listed; the installability section reports no issues.
-2. **Application → Service workers**: `sw.js` is activated with a scope equal to the page base. **Cache storage**: the `workbox-precache-v2-…` cache lists `index.html`, all bundles, the manifest, and the icons.
+2. **Application → Service workers**: `sw.js` is activated with a scope equal to the page base. **Cache storage**: the `workbox-precache-v2-…` cache lists `index.html`, all bundles, the manifest, and the icons, but no `screenshots/` file and no `og-image.png`.
 3. **Network → Offline**, then reload: the app loads. Paste a transcript, edit a scene, and export SRT, JSON, and a video.
 4. Install from the address-bar install icon and from the in-app "Install app" button; the installed window opens without browser UI. Right-click the dock or taskbar icon: "New transcript" and "Load sample" work, with the confirmation when a transcript exists.
 5. In the installed window, toggle the title bar (the Window Controls Overlay chevron): the header moves into the title bar, dragging works on empty areas, and the buttons still click.
@@ -167,6 +167,18 @@ pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, servi
 8. Share target: open `./?text=Hello%20world.&title=Note` directly (share sheets deliver this only on Android and ChromeOS).
 9. Sub-path: run `pnpm exec vite preview --base /scenebeat/` and repeat steps 1 to 3 at `http://localhost:4173/scenebeat/`.
 10. iOS Safari (device or simulator): the install hint shows in the tab; after Add to Home Screen the app opens standalone, with content clear of the notch and home indicator and no overscroll bounce.
+
+### Manual install screenshots checklist
+
+Real Chrome capture states, canvas pixels, system fonts, and how Chrome's install dialog shows the images can't be checked in tests.
+
+1. On macOS with Chrome, run `pnpm build && pnpm render:screenshots`: it exits with code 0 and lists seven files, each 1280 × 720 or 750 × 1334 and under 1024 KB. Open each file: the headline and subline are readable; the app capture shows the intended state with no notice, install button, dialog, caret, or focus ring; and the canvas stage (not the plain text fallback) is visible.
+2. Run it a second time: `git diff --stat public/screenshots` may show byte changes, but the images look the same.
+3. `pnpm build && pnpm check:pwa` passes. Run `pnpm preview`, then in desktop Chrome or Edge open the install dialog from the address bar: the richer install dialog shows the four wide images in order W1 to W4 and the full app description without truncation.
+4. Chrome on Android (the same build served over HTTPS or through `chrome://inspect` port forwarding): the install sheet shows the three narrow images in order N1 to N3.
+5. DevTools **Application → Manifest**: no warning about screenshots, `form_factor`, sizes, or the description; all seven screenshots are listed with their labels.
+6. DevTools **Application → Cache storage**: the `workbox-precache-v2-…` cache has no `screenshots/` entry and no `og-image.png`.
+7. Share the site URL in a chat app or a link preview debugger: the description shown starts with the first sentence of the app description.
 
 ### Manual layout checklist
 
