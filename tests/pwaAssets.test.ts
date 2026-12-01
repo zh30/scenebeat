@@ -4,8 +4,10 @@ import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { MANIFEST } from '../src/pwa/manifest';
 
-// Requirements 2.2, 2.3, 2.4, 2.5, 17.2: the committed files under public/
-// match what the manifest declares.
+// Requirements 2.2, 2.3, 2.4, 2.5, 17.2: the committed icons and favicon under
+// public/ match what the manifest declares. Screenshots are not checked here:
+// they may be JPEG and the Screenshot_Checker covers them in
+// tests/showcase.test.ts (scenebeat-install-showcase 8.1, 8.3).
 
 const PUBLIC = join(__dirname, '..', 'public');
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -91,7 +93,6 @@ const BG = [0x12, 0x11, 0x10, 0xff];
 
 const entries = [
   ...MANIFEST.icons.map((i) => ({ kind: 'icon', src: i.src, sizes: i.sizes })),
-  ...MANIFEST.screenshots.map((s) => ({ kind: 'screenshot', src: s.src, sizes: s.sizes })),
   { kind: 'apple-touch-icon', src: './icons/apple-touch-icon-180.png', sizes: '180x180' },
 ];
 

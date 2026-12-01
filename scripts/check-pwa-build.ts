@@ -1,5 +1,6 @@
 /**
- * Check a finished Production_Build for the PWA App_Shell (Requirement 17.6, 17.7).
+ * Check a finished Production_Build for the PWA App_Shell (scenebeat-pwa Requirement
+ * 17.6, 17.7; scenebeat-install-showcase Requirement 7.3 to 7.7).
  *
  * Usage:
  *   pnpm check:pwa                 (checks dist/)
@@ -12,6 +13,13 @@
  *      precache list in sw.js.
  *   3. No root-absolute URLs: index.html src/href attributes, CSS url(/…),
  *      built manifest URLs, and precache URLs in sw.js.
+ *   4. Precache exclusion: no precache URL (leading `./` dropped) under screenshots/
+ *      or equal to og-image.png; one problem per distinct URL.
+ *   5. Description: the manifest `description` is present, not empty, and at most
+ *      DESCRIPTION_LIMIT code points (checkDescription in screenshotRules.ts).
+ *   6. Screenshots: the Screenshot_Checker (checkScreenshots) over the manifest
+ *      `screenshots` and the build files.
+ *   Checks 5 and 6 run only when manifest.webmanifest parses as a JSON object.
  *
  * Exit codes: 0 when the build passes, 1 when any problem is found or the
  * directory cannot be read.
@@ -19,10 +27,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkDescription, checkScreenshots, formatScreenshotProblem } from './screenshotRules.ts';
 
 export type BuildFiles = Map<string, string | Uint8Array>;
 
 const decoder = new TextDecoder();
+const encoder = new TextEncoder();
 
 function asText(content: string | Uint8Array): string {
   return typeof content === 'string' ? content : decoder.decode(content);
@@ -149,6 +159,7 @@ export function checkBuild(files: BuildFiles): string[] {
 
   // 3d. Manifest URLs.
   const manifest = files.get('manifest.webmanifest');
+  let manifestObject: Record<string, unknown> | null = null;
   if (manifest !== undefined) {
     let parsed: unknown;
     try {
@@ -158,6 +169,31 @@ export function checkBuild(files: BuildFiles): string[] {
     }
     for (const url of builtManifestUrls(parsed)) {
       if (isRootAbsolute(url)) problems.push(`manifest.webmanifest: root-absolute URL: ${url}`);
+    }
+    if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) manifestObject = parsed as Record<string, unknown>;
+  }
+
+  // 4. Precache exclusion: screenshots/ and og-image.png stay out of the App_Shell.
+  if (sw !== undefined) {
+    const excluded = new Set<string>();
+    for (const url of precacheUrls(asText(sw)).map(normalise)) {
+      if ((url.startsWith('screenshots/') || url === 'og-image.png') && !excluded.has(url)) {
+        excluded.add(url);
+        problems.push(`sw.js: precached but excluded from the App_Shell: ${url}`);
+      }
+    }
+  }
+
+  if (manifestObject !== null) {
+    // 5. Description.
+    for (const message of checkDescription(manifestObject.description)) {
+      problems.push(`manifest.webmanifest: ${message}`);
+    }
+    // 6. Screenshots.
+    const bytes = new Map<string, Uint8Array>();
+    for (const [path, content] of files) bytes.set(path, typeof content === 'string' ? encoder.encode(content) : content);
+    for (const p of checkScreenshots(manifestObject.screenshots, bytes)) {
+      problems.push(`manifest.webmanifest: ${formatScreenshotProblem(p)}`);
     }
   }
 

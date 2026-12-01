@@ -1,14 +1,13 @@
 /**
  * Generates the committed PWA assets under `public/`:
- * favicon, app icons, Apple touch icon, and screenshot placeholders.
+ * favicon, app icons, and Apple touch icon.
  *
  * Run with `pnpm generate:pwa-assets`. Not part of `pnpm build`; the build
- * only copies the committed files. Icons are always regenerated (the output
- * is deterministic); screenshots are written only when missing, so manual
- * captures are never overwritten.
+ * only copies the committed files. Every asset is regenerated on each run
+ * (the output is deterministic).
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePng, hexColor, rasterise, type MarkScene } from './png';
 
@@ -30,13 +29,11 @@ interface PngAsset {
   width: number;
   height: number;
   scene: MarkScene;
-  /** Keep an existing file instead of regenerating it. */
-  keepExisting?: boolean;
 }
 
 const MARK: MarkScene = { background: null, plate: ORANGE, triangle: INK };
 
-const ASSETS: PngAsset[] = [
+export const ASSETS: PngAsset[] = [
   { path: 'icons/icon-192.png', width: 192, height: 192, scene: MARK },
   { path: 'icons/icon-512.png', width: 512, height: 512, scene: MARK },
   {
@@ -53,20 +50,6 @@ const ASSETS: PngAsset[] = [
     // iOS fills transparency with black and applies its own corner mask.
     scene: { background: ORANGE, plate: null, triangle: INK },
   },
-  {
-    path: 'screenshots/wide.png',
-    width: 1280,
-    height: 720,
-    scene: { ...MARK, background: SHELL, markScale: 0.3 },
-    keepExisting: true,
-  },
-  {
-    path: 'screenshots/narrow.png',
-    width: 750,
-    height: 1334,
-    scene: { ...MARK, background: SHELL, markScale: 0.3 },
-    keepExisting: true,
-  },
 ];
 
 function write(path: string, data: string | Uint8Array): void {
@@ -81,14 +64,12 @@ function main(): void {
 
   for (const asset of ASSETS) {
     const target = join(PUBLIC, asset.path);
-    if (asset.keepExisting && existsSync(target)) {
-      console.log(`kept  ${relative(ROOT, target)} (already exists)`);
-      continue;
-    }
     const image = rasterise({ width: asset.width, height: asset.height }, asset.scene);
     write(target, encodePng(image.width, image.height, image.rgba));
     console.log(`wrote ${relative(ROOT, target)} (${asset.width}x${asset.height})`);
   }
 }
 
-main();
+const invokedDirectly =
+  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) main();

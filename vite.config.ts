@@ -27,8 +27,8 @@ export default defineConfig({
       devOptions: { enabled: false },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        // Only link-preview crawlers need the OG image; keep it out of the offline cache.
-        globIgnores: ['og-image.png'],
+        // Only crawlers and the install dialog fetch these; keep them out of the offline cache.
+        globIgnores: ['og-image.png', 'screenshots/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [],

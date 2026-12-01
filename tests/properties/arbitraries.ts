@@ -38,6 +38,17 @@ import {
   type SceneTemplate,
   type Storyboard,
 } from '../../src/core/types';
+import { FORM_FACTOR_SIZE, type FormFactor } from '../../src/pwa/showcase';
+import { encodePngHeader } from '../../scripts/png';
+import type { CaptureSize } from '../../scripts/screenshots/composition';
+import {
+  LAYOUTS,
+  type Anchor,
+  type CaptureSlot,
+  type CompositionLayout,
+  type Rect,
+  type TextStyle,
+} from '../../scripts/screenshots/layouts';
 
 // ---------------------------------------------------------------------------
 // Transcripts (copied from p19 and p21, not imported from those files)
@@ -1989,3 +2000,802 @@ export const manualHoldScenarioArb: fc.Arbitrary<ManualHoldScenario> = fc
     });
     return { durations, startIndex, openAtMs, commands, endMs: at + endGap };
   });
+
+// ---------------------------------------------------------------------------
+// scenebeat-install-showcase (P100 to P104): synthetic JPEGs and JPEG segment
+// lists, screenshot entries and file maps, precache URL lists, composition
+// layouts and capture sizes, and hostile request targets
+// ---------------------------------------------------------------------------
+
+// ----- Synthetic JPEGs (P100, P101) ------------------------------------------
+
+/** One APPn (`E0` to `EF`) or DQT (`DB`) segment placed before the start of frame. */
+export interface JpegSegment {
+  marker: number;
+  payload: Uint8Array;
+}
+
+/** Start-of-frame markers the generator uses: baseline, extended, progressive. */
+export type JpegSof = 0xc0 | 0xc1 | 0xc2;
+
+/**
+ * A synthetic JPEG: `FF D8`, the segments, then a start-of-frame segment of
+ * `width` x `height`, then `FF D9`. `fills[i]` extra `FF` fill bytes go before
+ * segment `i`; `fills[segments.length]` before the start of frame.
+ */
+export interface JpegSpec {
+  width: number;
+  height: number;
+  segments: JpegSegment[];
+  fills: number[];
+  sof: JpegSof;
+}
+
+/** Encoded JPEG bytes and the offset just past the width bytes of the start of frame. */
+export interface SyntheticJpeg {
+  bytes: Uint8Array;
+  /** Any truncation to fewer than `sizeEnd` bytes cuts the size bytes. */
+  sizeEnd: number;
+}
+
+/** Encodes a `JpegSpec`; the reader finds the size at the start of frame. */
+export function encodeJpeg(spec: JpegSpec): SyntheticJpeg {
+  const out: number[] = [0xff, 0xd8];
+  const marker = (code: number, fill: number): void => {
+    for (let i = 0; i < fill + 1; i += 1) out.push(0xff);
+    out.push(code);
+  };
+  spec.segments.forEach((segment, i) => {
+    marker(segment.marker, spec.fills[i] ?? 0);
+    const length = segment.payload.length + 2;
+    out.push(length >> 8, length & 0xff, ...segment.payload);
+  });
+  marker(spec.sof, spec.fills[spec.segments.length] ?? 0);
+  // Length 17: precision, height, width, 3 components of 3 bytes.
+  out.push(0x00, 0x11, 0x08, spec.height >> 8, spec.height & 0xff, spec.width >> 8, spec.width & 0xff);
+  const sizeEnd = out.length;
+  out.push(0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xd9);
+  return { bytes: Uint8Array.from(out), sizeEnd };
+}
+
+const jpegSegmentArb: fc.Arbitrary<JpegSegment> = fc.record({
+  marker: fc.oneof(fc.integer({ min: 0xe0, max: 0xef }), fc.constant(0xdb)),
+  payload: fc.uint8Array({ maxLength: 64 }),
+});
+
+/** 0 to 4 APPn or DQT segments. */
+export const jpegSegmentsArb: fc.Arbitrary<JpegSegment[]> = fc.array(jpegSegmentArb, { maxLength: 4 });
+
+/** A JPEG side: 1 to 3840 px. */
+export const imageSideArb: fc.Arbitrary<number> = fc.integer({ min: 1, max: 3840 });
+
+/** A synthetic JPEG of the given (default: any 1 to 3840) size with 0 to 2 fill bytes per marker. */
+export function jpegSpecArb(
+  widthArb: fc.Arbitrary<number> = imageSideArb,
+  heightArb: fc.Arbitrary<number> = imageSideArb,
+): fc.Arbitrary<JpegSpec> {
+  return fc
+    .record({
+      width: widthArb,
+      height: heightArb,
+      segments: jpegSegmentsArb,
+      fills: fc.array(fc.integer({ min: 0, max: 2 }), { minLength: 5, maxLength: 5 }),
+      sof: fc.constantFrom<JpegSof>(0xc0, 0xc1, 0xc2),
+    })
+    .map((spec) => ({ ...spec, fills: spec.fills.slice(0, spec.segments.length + 1) }));
+}
+
+// ----- Screenshot files (P100) -----------------------------------------------
+
+/** Bytes above which the Screenshot_Checker reports `file-size`. */
+const SCREENSHOT_BYTE_LIMIT = 1_048_576;
+
+/**
+ * One screenshot file. `paddedTo` (rare) zero-pads the file to that many bytes:
+ * the limit itself or past it. `other` bytes are never a readable PNG or JPEG
+ * (`readImageSize` gives `unknown`).
+ */
+export type ScreenshotFileSpec =
+  | { kind: 'png'; width: number; height: number; paddedTo: number | null }
+  | { kind: 'jpeg'; jpeg: JpegSpec; paddedTo: number | null }
+  | { kind: 'other'; bytes: Uint8Array };
+
+/** The bytes of a file spec; padding is allocated here, only for padded files. */
+export function screenshotFileBytes(spec: ScreenshotFileSpec): Uint8Array {
+  if (spec.kind === 'other') return spec.bytes;
+  const head = spec.kind === 'png' ? new Uint8Array(encodePngHeader(spec.width, spec.height)) : encodeJpeg(spec.jpeg).bytes;
+  if (spec.paddedTo === null || spec.paddedTo <= head.length) return head;
+  const out = new Uint8Array(spec.paddedTo);
+  out.set(head);
+  return out;
+}
+
+/** About 1 in 20: pad to the limit (not over) or past it. */
+const paddedToArb: fc.Arbitrary<number | null> = fc.oneof(
+  { weight: 19, arbitrary: fc.constant(null) },
+  {
+    weight: 1,
+    arbitrary: fc.constantFrom(SCREENSHOT_BYTE_LIMIT, SCREENSHOT_BYTE_LIMIT + 1, SCREENSHOT_BYTE_LIMIT + 4096),
+  },
+);
+
+/** Bytes that start with neither signature, or a PNG or JPEG cut before its size. */
+const unreadableBytesArb: fc.Arbitrary<Uint8Array> = fc.oneof(
+  fc
+    .uint8Array({ maxLength: 48 })
+    .filter((b) => !(b[0] === 0x89 && b[1] === 0x50) && !(b[0] === 0xff && b[1] === 0xd8)),
+  fc.constantFrom(
+    new Uint8Array(0),
+    Uint8Array.from([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x10, 0x00, 0x10, 0x00]), // GIF89a
+    Uint8Array.from([0x52, 0x49, 0x46, 0x46, 0x24, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]), // RIFF WEBP
+    Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]), // JPEG with no start of frame
+  ),
+  fc
+    .tuple(fc.integer({ min: 1, max: 3840 }), fc.integer({ min: 1, max: 3840 }), fc.integer({ min: 0, max: 23 }))
+    .map(([w, h, cut]) => new Uint8Array(encodePngHeader(w, h)).slice(0, cut)),
+  fc
+    .tuple(jpegSpecArb(), fc.nat())
+    .map(([spec, n]) => {
+      const { bytes, sizeEnd } = encodeJpeg(spec);
+      return bytes.slice(0, n % sizeEnd);
+    }),
+);
+
+type Size2 = readonly [width: number, height: number];
+
+/** Declared sizes per Form_Factor; within one Form_Factor some ratios differ (750x1334 vs 1080x1920). */
+const SCREENSHOT_SIZES: Readonly<Record<FormFactor, readonly Size2[]>> = {
+  wide: [
+    [1280, 720],
+    [1920, 1080],
+    [640, 360],
+    [2560, 1440],
+    [1280, 800],
+  ],
+  narrow: [
+    [750, 1334],
+    [1080, 1920],
+    [720, 1280],
+    [390, 844],
+  ],
+};
+
+/** Sizes that break `size-range` or `side-ratio`, plus every pool size. */
+const anySizeArb: fc.Arbitrary<Size2> = fc.oneof(
+  fc.constantFrom<Size2>(
+    ...SCREENSHOT_SIZES.wide,
+    ...SCREENSHOT_SIZES.narrow,
+    [319, 320],
+    [320, 320],
+    [3840, 1670],
+    [3841, 2000],
+    [1000, 300],
+    [2300, 1000],
+    [2301, 1000],
+    [1, 1],
+  ),
+  fc.tuple(fc.integer({ min: 1, max: 5000 }), fc.integer({ min: 1, max: 5000 })),
+);
+
+/** A replacement file: PNG or JPEG of any size, or unreadable bytes. */
+const screenshotFileSpecArb: fc.Arbitrary<ScreenshotFileSpec> = fc.oneof(
+  fc
+    .tuple(anySizeArb, paddedToArb)
+    .map(([[width, height], paddedTo]): ScreenshotFileSpec => ({ kind: 'png', width, height, paddedTo })),
+  fc
+    .tuple(anySizeArb, paddedToArb)
+    .chain(([[width, height], paddedTo]) =>
+      jpegSpecArb(fc.constant(width), fc.constant(height)).map(
+        (jpeg): ScreenshotFileSpec => ({ kind: 'jpeg', jpeg, paddedTo }),
+      ),
+    ),
+  unreadableBytesArb.map((bytes): ScreenshotFileSpec => ({ kind: 'other', bytes })),
+);
+
+// ----- Screenshot entries (P100) ---------------------------------------------
+
+export type ScreenshotField = 'form_factor' | 'type' | 'label' | 'sizes' | 'src';
+
+/** Valid alternatives and broken values per field; `undefined` removes the key. */
+const SCREENSHOT_FIELD_VALUES: Readonly<Record<ScreenshotField, fc.Arbitrary<unknown>>> = {
+  form_factor: fc.constantFrom<unknown>('wide', 'narrow', 'Wide', 'square', '', ' wide', undefined, null, 1),
+  type: fc.constantFrom<unknown>('image/png', 'image/jpeg', 'image/webp', 'IMAGE/PNG', 'image/jpg', '', undefined, 0),
+  label: fc.oneof(
+    fc.constantFrom<unknown>('', '   ', '\t\n', undefined, null, 5, 'Shared label', 'Another label'),
+    fc.string({ maxLength: 12 }),
+  ),
+  sizes: fc.oneof(
+    anySizeArb.map(([w, h]): unknown => `${w}x${h}`),
+    fc.constantFrom<unknown>(
+      '0x1',
+      '1280x0',
+      '1280x720 640x360',
+      '12.5x3',
+      '1280X720',
+      ' 1280x720',
+      '01280x720',
+      'x720',
+      '',
+      'any',
+      undefined,
+      null,
+      1280,
+    ),
+  ),
+  src: fc.constantFrom<unknown>(
+    '/screenshots/a.png',
+    '//cdn/a.png',
+    'https://x/a.png',
+    'data:image/png;base64,AA',
+    '../a.png',
+    './a/../../b.png',
+    'screenshots\\a.png',
+    'screenshots/a.png?x',
+    'screenshots/a.png#f',
+    ' screenshots/a.png',
+    '',
+    '.',
+    './',
+    'screenshots/missing.png',
+    './screenshots/missing.jpg',
+    undefined,
+    null,
+    7,
+  ),
+};
+
+const screenshotFieldArb: fc.Arbitrary<ScreenshotField> = fc.constantFrom<ScreenshotField>(
+  'form_factor',
+  'type',
+  'label',
+  'sizes',
+  'src',
+);
+
+/** Values that are not objects (an array is an object to the checker, so `[]` is not here). */
+const nonObjectEntryArb: fc.Arbitrary<unknown> = fc.constantFrom<unknown>(null, undefined, 'shot.png', 42, true);
+
+/** A `screenshots` value that is not an array. */
+const nonArrayScreenshotsArb: fc.Arbitrary<unknown> = fc.constantFrom<unknown>(
+  undefined,
+  null,
+  {},
+  { src: './screenshots/a.png' },
+  'screenshots',
+  3,
+  false,
+);
+
+/**
+ * One change to a valid baseline. Indices are taken modulo the current entry
+ * (or file) count; a change with nothing to point at is skipped.
+ */
+export type ScreenshotMutation =
+  | { kind: 'field'; at: number; field: ScreenshotField; value: unknown }
+  | { kind: 'file'; at: number; file: ScreenshotFileSpec | null }
+  | { kind: 'share-src'; at: number; from: number; dot: boolean }
+  | { kind: 'duplicate'; at: number; to: number }
+  | { kind: 'insert'; to: number; value: unknown }
+  | { kind: 'not-array'; value: unknown };
+
+const screenshotMutationArb: fc.Arbitrary<ScreenshotMutation> = fc.oneof(
+  {
+    weight: 6,
+    arbitrary: screenshotFieldArb.chain((field) =>
+      fc.record({
+        kind: fc.constant('field' as const),
+        at: fc.nat(11),
+        field: fc.constant(field),
+        value: SCREENSHOT_FIELD_VALUES[field],
+      }),
+    ),
+  },
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      kind: fc.constant('file' as const),
+      at: fc.nat(11),
+      file: fc.option(screenshotFileSpecArb, { nil: null, freq: 3 }),
+    }),
+  },
+  {
+    weight: 1,
+    arbitrary: fc.record({ kind: fc.constant('share-src' as const), at: fc.nat(11), from: fc.nat(11), dot: fc.boolean() }),
+  },
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant('duplicate' as const), at: fc.nat(11), to: fc.nat(12) }) },
+  { weight: 1, arbitrary: fc.record({ kind: fc.constant('insert' as const), to: fc.nat(12), value: nonObjectEntryArb }) },
+  { weight: 1, arbitrary: fc.record({ kind: fc.constant('not-array' as const), value: nonArrayScreenshotsArb }) },
+);
+
+/** One baseline entry: valid, with a matching file under `screenshots/`. */
+interface BaselineEntry {
+  form: FormFactor;
+  format: 'png' | 'jpeg';
+  dot: boolean;
+  paddedTo: number | null;
+  jpeg: JpegSpec;
+}
+
+/**
+ * Input for `checkScreenshots`: the untrusted `entries` value, the file map
+ * (paths without `./`), and the spec each file was made from.
+ */
+export interface ScreenshotCase {
+  entries: unknown;
+  files: Map<string, Uint8Array>;
+  specs: Map<string, ScreenshotFileSpec>;
+}
+
+function applyScreenshotMutation(
+  entries: unknown[],
+  paths: string[],
+  specs: Map<string, ScreenshotFileSpec>,
+  m: Exclude<ScreenshotMutation, { kind: 'not-array' }>,
+): void {
+  const isEntry = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+  switch (m.kind) {
+    case 'field': {
+      const entry = entries.length === 0 ? undefined : entries[m.at % entries.length];
+      if (!isEntry(entry)) return;
+      if (m.value === undefined) delete entry[m.field];
+      else entry[m.field] = m.value;
+      return;
+    }
+    case 'file': {
+      if (paths.length === 0) return;
+      const path = paths[m.at % paths.length];
+      if (m.file === null) specs.delete(path);
+      else specs.set(path, m.file);
+      return;
+    }
+    case 'share-src': {
+      const entry = entries.length === 0 ? undefined : entries[m.at % entries.length];
+      if (!isEntry(entry) || paths.length === 0) return;
+      entry.src = `${m.dot ? './' : ''}${paths[m.from % paths.length]}`;
+      return;
+    }
+    case 'duplicate': {
+      if (entries.length === 0) return;
+      const entry = entries[m.at % entries.length];
+      const copy = isEntry(entry) && !Array.isArray(entry) ? { ...entry } : entry;
+      entries.splice(m.to % (entries.length + 1), 0, copy);
+      return;
+    }
+    case 'insert':
+      entries.splice(m.to % (entries.length + 1), 0, m.value);
+  }
+}
+
+/**
+ * A valid baseline of 0 to 12 entries (one declared size per Form_Factor,
+ * matching PNG or JPEG files, unique labels and srcs, about 1 in 20 files
+ * padded) and 0 to 4 mutations (no mutation in about a quarter of the cases):
+ * broken or alternate field values, missing, resized, reformatted, unreadable,
+ * or padded files, shared srcs, duplicated entries, non-object entries, and
+ * non-array `screenshots` values.
+ */
+export const screenshotCaseArb: fc.Arbitrary<ScreenshotCase> = fc
+  .record({
+    wide: fc.constantFrom(...SCREENSHOT_SIZES.wide),
+    narrow: fc.constantFrom(...SCREENSHOT_SIZES.narrow),
+    baseline: fc.array(
+      fc.record<BaselineEntry>({
+        form: fc.constantFrom<FormFactor>('wide', 'narrow'),
+        format: fc.constantFrom<'png' | 'jpeg'>('png', 'jpeg'),
+        dot: fc.boolean(),
+        paddedTo: paddedToArb,
+        jpeg: jpegSpecArb(fc.constant(1), fc.constant(1)),
+      }),
+      { maxLength: 12 },
+    ),
+    mutations: fc.oneof(
+      { weight: 1, arbitrary: fc.constant<ScreenshotMutation[]>([]) },
+      { weight: 3, arbitrary: fc.array(screenshotMutationArb, { minLength: 1, maxLength: 4 }) },
+    ),
+  })
+  .map(({ wide, narrow, baseline, mutations }): ScreenshotCase => {
+    const sizeOf: Record<FormFactor, Size2> = { wide, narrow };
+    const specs = new Map<string, ScreenshotFileSpec>();
+    const paths: string[] = [];
+    const list: unknown[] = baseline.map((b, i) => {
+      const [width, height] = sizeOf[b.form];
+      const path = `screenshots/${b.form}-${i}.${b.format === 'png' ? 'png' : 'jpg'}`;
+      paths.push(path);
+      specs.set(
+        path,
+        b.format === 'png'
+          ? { kind: 'png', width, height, paddedTo: b.paddedTo }
+          : { kind: 'jpeg', jpeg: { ...b.jpeg, width, height }, paddedTo: b.paddedTo },
+      );
+      return {
+        src: `${b.dot ? './' : ''}${path}`,
+        sizes: `${width}x${height}`,
+        type: `image/${b.format}`,
+        form_factor: b.form,
+        label: `${b.form} screenshot ${i}`,
+      };
+    });
+    let entries: unknown = list;
+    for (const m of mutations) {
+      if (m.kind === 'not-array') entries = m.value;
+      else applyScreenshotMutation(list, paths, specs, m);
+    }
+    const files = new Map<string, Uint8Array>();
+    for (const [path, spec] of specs) files.set(path, screenshotFileBytes(spec));
+    return { entries, files, specs };
+  });
+
+// ----- Precache URL lists (P102) ---------------------------------------------
+
+/** App_Shell URLs of a small passing build (HTML, JS, CSS, icons). */
+export const SHELL_PRECACHE_URLS: readonly string[] = Object.freeze([
+  'index.html',
+  'assets/index-abc.js',
+  'assets/index-abc.css',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+]);
+
+/** URLs excluded from the App_Shell: under `screenshots/`, or `og-image.png`. */
+const excludedUrlArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constant('og-image.png'),
+  fc.constantFrom(
+    'screenshots/wide-1-transcript.png',
+    'screenshots/narrow-1-preview.png',
+    'screenshots/wide.png',
+    'screenshots/narrow.jpg',
+    'screenshots/sub/x.png',
+  ),
+  fc.stringMatching(/^[a-z0-9-]{1,10}\.(png|jpg)$/).map((name) => `screenshots/${name}`),
+);
+
+/** Look like excluded URLs but are not (not in the file map, so they raise nothing). */
+const nearMissUrlArb: fc.Arbitrary<string> = fc.constantFrom(
+  'screenshots.html',
+  'og-image.png.map',
+  'assets/og-image.png',
+  'assets/screenshots/x.png',
+  'icons/og-image.png',
+);
+
+/**
+ * A precache list holding every shell URL at least once, plus 0 to 10 extra
+ * shell, excluded, or near-miss URLs (repeats allowed), shuffled, each with or
+ * without a leading `./`.
+ */
+export function precacheUrlListArb(shellUrls: readonly string[] = SHELL_PRECACHE_URLS): fc.Arbitrary<string[]> {
+  const extraArb = fc.oneof(
+    { weight: 2, arbitrary: fc.constantFrom(...shellUrls) },
+    { weight: 4, arbitrary: excludedUrlArb },
+    { weight: 1, arbitrary: nearMissUrlArb },
+  );
+  return fc
+    .array(extraArb, { maxLength: 10 })
+    .chain((extra) => {
+      const urls = [...shellUrls, ...extra];
+      return fc.tuple(
+        fc.shuffledSubarray(urls, { minLength: urls.length, maxLength: urls.length }),
+        fc.array(fc.boolean(), { minLength: urls.length, maxLength: urls.length }),
+      );
+    })
+    .map(([urls, dots]) => urls.map((url, i) => (dots[i] ? `./${url}` : url)));
+}
+
+// ----- Composition layouts and capture sizes (P103) --------------------------
+
+const PALETTE_HEX: readonly string[] = ['#f4f0e8', '#a8a196', '#ffffff', '#000000', '#412919', '#121110', '#777', '#ff8a3d'];
+
+/** `#rrggbb` (any) or a palette colour, so contrast passes and fails. */
+export const hexColourArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom(...PALETTE_HEX),
+  fc.integer({ min: 0, max: 0xffffff }).map((n) => `#${n.toString(16).padStart(6, '0')}`),
+);
+
+/** A rectangle that mostly sits in a `width` x `height` image and sometimes crosses its edge. */
+function rectArb(width: number, height: number): fc.Arbitrary<Rect> {
+  return fc.oneof(
+    fc
+      .record({ x: fc.integer({ min: 0, max: width }), y: fc.integer({ min: 0, max: height }) })
+      .chain(({ x, y }) =>
+        fc.record({
+          x: fc.constant(x),
+          y: fc.constant(y),
+          width: fc.integer({ min: 0, max: width - x }),
+          height: fc.integer({ min: 0, max: height - y }),
+        }),
+      ),
+    fc.record({
+      x: fc.integer({ min: -64, max: width + 64 }),
+      y: fc.integer({ min: -64, max: height + 64 }),
+      width: fc.integer({ min: -8, max: width + 64 }),
+      height: fc.integer({ min: -8, max: height + 64 }),
+    }),
+  );
+}
+
+/** Scales in (0, 4], including the template values and the downscale bounds at dpr 2. */
+export const slotScaleArb: fc.Arbitrary<number> = fc.oneof(
+  fc.constantFrom(1, 1.06, 1.3, 2, 0.5, 0.999, 2.001, 4, 1e-3),
+  fc.double({ min: 0, max: 4, noNaN: true, minExcluded: true }),
+);
+
+const anchorArb: fc.Arbitrary<Anchor> = fc.record({
+  x: fc.constantFrom<Anchor['x']>('left', 'center', 'right'),
+  y: fc.constantFrom<Anchor['y']>('top', 'center', 'bottom'),
+});
+
+function slotArb(width: number, height: number): fc.Arbitrary<CaptureSlot> {
+  return fc.record({
+    box: rectArb(width, height),
+    scale: slotScaleArb,
+    anchor: anchorArb,
+    frame: fc.constantFrom<CaptureSlot['frame']>('window', 'phone', 'none'),
+  });
+}
+
+/** Font sizes around the minimum of the Form_Factor (`min - 1`, `min`, fractions, and far off). */
+function fontPxArb(min: number): fc.Arbitrary<number> {
+  return fc.oneof(
+    fc.constantFrom(min - 1, min - 0.5, min, min + 0.5, min + 4),
+    fc.double({ min: 8, max: 120, noNaN: true }),
+  );
+}
+
+function textStyleArb(min: number): fc.Arbitrary<TextStyle> {
+  return fc.record({
+    fontPx: fontPxArb(min),
+    lineHeight: fc.double({ min: 1, max: 1.6, noNaN: true }),
+    color: hexColourArb,
+  });
+}
+
+/** A layout from scratch for one Form_Factor. */
+const randomLayoutArb: fc.Arbitrary<CompositionLayout> = fc
+  .constantFrom<FormFactor>('wide', 'narrow')
+  .chain((form) => {
+    const { width: W, height: H } = FORM_FACTOR_SIZE[form];
+    const min = form === 'wide' ? { headline: 48, subline: 24 } : { headline: 64, subline: 32 };
+    return fc.record({
+      form: fc.constant(form),
+      margin: fc.oneof(fc.constant(form === 'wide' ? 48 : 56), fc.integer({ min: 0, max: 100 })),
+      brand: rectArb(W, H),
+      text: rectArb(W, H),
+      headline: textStyleArb(min.headline),
+      subline: textStyleArb(min.subline),
+      textBackdrop: hexColourArb,
+      slots: fc.array(slotArb(W, H), { minLength: 1, maxLength: 4 }),
+    });
+  });
+
+/** One change to a template layout. */
+type LayoutChange =
+  | { kind: 'margin'; value: number }
+  | { kind: 'brand' | 'text'; dx: number; dy: number; dw: number; dh: number }
+  | { kind: 'headline' | 'subline'; fontDelta: number; color: string | null }
+  | { kind: 'backdrop'; color: string }
+  | { kind: 'slot'; at: number; dx: number; dy: number; dw: number; dh: number; scale: number | null; anchor: Anchor }
+  | { kind: 'drop-slot'; at: number }
+  | { kind: 'add-slot'; slot: CaptureSlot };
+
+const deltaArb = fc.oneof(fc.constant(0), fc.integer({ min: -80, max: 80 }), fc.constantFrom(-1, 1));
+
+const layoutChangeArb: fc.Arbitrary<LayoutChange> = fc.oneof(
+  fc.record({ kind: fc.constant('margin' as const), value: fc.integer({ min: 0, max: 100 }) }),
+  fc.record({
+    kind: fc.constantFrom('brand' as const, 'text' as const),
+    dx: deltaArb,
+    dy: deltaArb,
+    dw: deltaArb,
+    dh: deltaArb,
+  }),
+  fc.record({
+    kind: fc.constantFrom('headline' as const, 'subline' as const),
+    fontDelta: fc.oneof(fc.constantFrom(-1, -0.5, 0, 0.5, 8), fc.double({ min: -40, max: 40, noNaN: true })),
+    color: fc.option(hexColourArb, { nil: null }),
+  }),
+  fc.record({ kind: fc.constant('backdrop' as const), color: hexColourArb }),
+  fc.record({
+    kind: fc.constant('slot' as const),
+    at: fc.nat(3),
+    dx: deltaArb,
+    dy: deltaArb,
+    dw: deltaArb,
+    dh: deltaArb,
+    scale: fc.option(slotScaleArb, { nil: null }),
+    anchor: anchorArb,
+  }),
+  fc.record({ kind: fc.constant('drop-slot' as const), at: fc.nat(3) }),
+  fc.record({ kind: fc.constant('add-slot' as const), slot: slotArb(1280, 1334) }),
+);
+
+const moveRect = (r: Rect, c: { dx: number; dy: number; dw: number; dh: number }): Rect => ({
+  x: r.x + c.dx,
+  y: r.y + c.dy,
+  width: r.width + c.dw,
+  height: r.height + c.dh,
+});
+
+function applyLayoutChange(layout: CompositionLayout, c: LayoutChange): CompositionLayout {
+  switch (c.kind) {
+    case 'margin':
+      return { ...layout, margin: c.value };
+    case 'brand':
+    case 'text':
+      return { ...layout, [c.kind]: moveRect(layout[c.kind], c) };
+    case 'headline':
+    case 'subline': {
+      const style = layout[c.kind];
+      return { ...layout, [c.kind]: { ...style, fontPx: style.fontPx + c.fontDelta, color: c.color ?? style.color } };
+    }
+    case 'backdrop':
+      return { ...layout, textBackdrop: c.color };
+    case 'slot': {
+      const i = c.at % layout.slots.length;
+      const slots = layout.slots.map((slot, j) =>
+        j === i ? { ...slot, box: moveRect(slot.box, c), scale: c.scale ?? slot.scale, anchor: c.anchor } : slot,
+      );
+      return { ...layout, slots };
+    }
+    case 'drop-slot': {
+      if (layout.slots.length <= 1) return layout;
+      const i = c.at % layout.slots.length;
+      return { ...layout, slots: layout.slots.filter((_, j) => j !== i) };
+    }
+    case 'add-slot':
+      return layout.slots.length >= 4 ? layout : { ...layout, slots: [...layout.slots, c.slot] };
+  }
+}
+
+/** A template layout from `LAYOUTS` with 0 to 3 changes (unchanged in about a third of the cases). */
+const templateLayoutArb: fc.Arbitrary<CompositionLayout> = fc
+  .record({
+    base: fc.constantFrom(...Object.values(LAYOUTS)),
+    changes: fc.oneof(
+      fc.constant<LayoutChange[]>([]),
+      fc.array(layoutChangeArb, { minLength: 1, maxLength: 3 }),
+    ),
+  })
+  .map(({ base, changes }) => changes.reduce(applyLayoutChange, base));
+
+/** Composition layouts with 1 to 4 slots: template layouts (changed or not) and random ones. */
+export const compositionLayoutArb: fc.Arbitrary<CompositionLayout> = fc.oneof(
+  { weight: 3, arbitrary: templateLayoutArb },
+  { weight: 2, arbitrary: randomLayoutArb },
+);
+
+/** One App_Capture at dpr 2 for a slot: large enough to fill it (often) or any size. */
+function captureForSlotArb(slot: CaptureSlot): fc.Arbitrary<CaptureSize> {
+  const fill = (side: number): number => {
+    const needed = Math.ceil((2 * Math.max(side, 0)) / slot.scale);
+    return Number.isFinite(needed) ? Math.min(Math.max(needed, 1), 1_000_000) : 1_000_000;
+  };
+  return fc.oneof(
+    {
+      weight: 3,
+      arbitrary: fc.record({
+        width: fc.integer({ min: 0, max: 64 }).map((extra) => fill(slot.box.width) + extra),
+        height: fc.integer({ min: 0, max: 64 }).map((extra) => fill(slot.box.height) + extra),
+        dpr: fc.constant(2),
+      }),
+    },
+    {
+      weight: 1,
+      arbitrary: fc.record({
+        width: fc.integer({ min: 1, max: 6000 }),
+        height: fc.integer({ min: 1, max: 6000 }),
+        dpr: fc.constant(2),
+      }),
+    },
+  );
+}
+
+/** Capture sizes at dpr 2 for a layout: one per slot (mostly) or a list of another length (0 to 5). */
+export function captureSizesArb(layout: CompositionLayout): fc.Arbitrary<CaptureSize[]> {
+  const perSlot = fc.tuple(...layout.slots.map(captureForSlotArb));
+  return fc.oneof(
+    { weight: 4, arbitrary: perSlot },
+    {
+      weight: 1,
+      arbitrary: fc
+        .tuple(perSlot, fc.integer({ min: 0, max: 5 }).filter((n) => n !== layout.slots.length), fc.array(
+          captureForSlotArb(layout.slots[0]),
+          { minLength: 5, maxLength: 5 },
+        ))
+        .map(([captures, n, spare]) => [...captures, ...spare].slice(0, n)),
+    },
+  );
+}
+
+/** A layout and its capture sizes. */
+export interface CompositionCase {
+  layout: CompositionLayout;
+  captures: CaptureSize[];
+}
+
+export const compositionCaseArb: fc.Arbitrary<CompositionCase> = compositionLayoutArb.chain((layout) =>
+  captureSizesArb(layout).map((captures) => ({ layout, captures })),
+);
+
+// ----- Request targets (P104) ------------------------------------------------
+
+/** Root directories of the Capture_Server (absolute, POSIX). */
+export const captureRootArb: fc.Arbitrary<string> = fc.constantFrom(
+  '/tmp/dist',
+  '/Users/me/code/scenebeat/dist',
+  '/srv/app dist',
+  '/dist',
+  '/',
+);
+
+/** A segment that resolves to an ordinary file or directory name. */
+export const ordinaryNameArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom('index.html', 'assets', 'index-abc.js', 'manifest.webmanifest', 'icons', 'icon-192.png', '.well-known'),
+  fc.stringMatching(/^[a-z0-9][a-z0-9_-]{0,7}(\.[a-z]{1,4})?$/),
+);
+
+/** Segments that try to escape the root, smuggle separators, or break decoding. */
+const hostileSegmentArb: fc.Arbitrary<string> = fc.constantFrom(
+  '.',
+  '..',
+  '%2e',
+  '%2e%2e',
+  '%2E%2E',
+  '.%2e',
+  '%2e.',
+  '%2f',
+  '..%2f..',
+  '%2F..%2Fetc',
+  '%5c',
+  '..%5c..',
+  '%00',
+  'index.html%00.js',
+  '\\',
+  '..\\..',
+  'a\\b',
+  'C:',
+  'c:%5cwindows',
+  'D:\\',
+  '',
+  '%',
+  '%zz',
+  '%252e%252e',
+  '%c0%ae%c0%ae',
+  '...',
+);
+
+/** `/` + segments, optionally followed by a query or a fragment. */
+export interface RequestTargetCase {
+  target: string;
+  segments: string[];
+  /** '' when the target has no query or fragment. */
+  suffix: string;
+  /** True when every segment is an ordinary name (so the target resolves to a file under the root). */
+  ordinary: boolean;
+}
+
+const targetSuffixArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 3, arbitrary: fc.constant('') },
+  { weight: 1, arbitrary: fc.constantFrom('?', '?v=1', '?a=..%2f..', '#top', '#/../x', '?x#y', '?/..\\..') },
+);
+
+/** Request targets from 0 to 6 segments, hostile or ordinary (all ordinary in about a third). */
+export const requestTargetArb: fc.Arbitrary<RequestTargetCase> = fc
+  .record({
+    segments: fc.oneof(
+      { weight: 1, arbitrary: fc.array(ordinaryNameArb, { maxLength: 6 }) },
+      {
+        weight: 2,
+        arbitrary: fc.array(
+          fc.oneof({ weight: 1, arbitrary: ordinaryNameArb }, { weight: 1, arbitrary: hostileSegmentArb }),
+          { maxLength: 6 },
+        ),
+      },
+    ),
+    suffix: targetSuffixArb,
+  })
+  .map(({ segments, suffix }) => ({
+    target: `/${segments.join('/')}${suffix}`,
+    segments,
+    suffix,
+    ordinary: segments.every((s) => !s.startsWith('..') && s !== '.' && /^[A-Za-z0-9._-]+$/.test(s)),
+  }));

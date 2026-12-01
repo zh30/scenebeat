@@ -23,9 +23,10 @@ inclusion: always
 | `pnpm test` | `vitest --run` (all tests, once) |
 | `pnpm preview` | Serve the production build (service worker active) |
 | `pnpm validate:storyboard <file>` | Validate a storyboard file (version 1.0 or 1.1); exit 0 valid, 1 invalid or malformed JSON |
-| `pnpm generate:pwa-assets` | Regenerate `public/favicon.svg` and `public/icons/*`; writes `public/screenshots/*` placeholders only if missing. Run by hand, never by `build`; outputs are committed |
+| `pnpm generate:pwa-assets` | Regenerate `public/favicon.svg` and `public/icons/*` (no screenshots). Run by hand, never by `build`; outputs are committed |
 | `pnpm render:og-image` | Render `scripts/og/og-image.html` to `public/og-image.png` (1200x630) with headless Chrome. Run by hand after editing the template; output is committed |
-| `pnpm check:pwa` | Check `dist/`: required files, precache coverage, no root-absolute URLs; exit 0 or 1. Run after `pnpm build` |
+| `pnpm render:screenshots` | Capture the built app (`dist/`, served on `127.0.0.1`) in headless Chrome over the Chrome DevTools Protocol and write the Showcase_Set (four wide 1280x720, three narrow 750x1334) to `public/screenshots/`, replacing its contents (set `CHROME_PATH` if needed). Run by hand after `pnpm build`, never by `build` or CI; outputs are committed |
+| `pnpm check:pwa` | Check `dist/`: required files, precache coverage, no root-absolute URLs, the manifest screenshot rules (form factors, types, labels, relative `src`, files present with matching sizes, side range and ratio, count, file size), the precache exclusion (nothing under `screenshots/` and no `og-image.png` in `sw.js`), and a non-blank manifest `description` of at most 324 code points; exit 0 or 1. Run after `pnpm build` |
 
 ## Rules
 
@@ -42,7 +43,7 @@ inclusion: always
 - The service worker registers only in production builds where `serviceWorker` is supported; registration errors are ignored and the app keeps working online.
 - Saved work lives in one `localStorage` key, `scenebeat:work:v1` (written 500 ms after the last change, flushed on hide); flags use `scenebeat:offline-ready-shown:v1` and `scenebeat:install-dismissed:v1`. Storage errors never break the app.
 - Manifest, icon, and share-target URLs stay relative (`./…`); `pnpm check:pwa` rejects root-absolute URLs.
-- Open Graph / Twitter Card tags in `index.html` are the one exception: crawlers need absolute URLs, so they use `%VITE_SITE_URL%` (from the `SITE_URL` repository variable in the deploy workflow; local builds default to `https://scenebeat.zhanghe.dev/`). `og-image.png` is excluded from the precache.
+- Open Graph / Twitter Card tags in `index.html` are the one exception: crawlers need absolute URLs, so they use `%VITE_SITE_URL%` (from the `SITE_URL` repository variable in the deploy workflow; local builds default to `https://scenebeat.zhanghe.dev/`). `og-image.png` and `screenshots/` are excluded from the precache (Workbox `globIgnores: ['og-image.png', 'screenshots/**']`).
 - Playback logic is a pure reducer (`src/playback/playbackReducer.ts`); the timer lives only in `usePlayback`.
 - `buildStoryboard` produces version `"1.0"`; the app shows and exports `buildEditedStoryboard` output (version `"1.1"`).
 - `validateStoryboard` takes `unknown`, never throws, and returns a list of `{ path, message }` errors (empty means valid).
@@ -51,7 +52,7 @@ inclusion: always
 
 ## Testing
 
-- Property tests: fast-check, at least 100 runs (`{ numRuns: 100 }`), one property per file in `tests/properties/pNN-<name>.property.test.ts`. Each file carries a comment `Feature: <spec>, Property N: <text>` and `**Validates: Requirements X.Y**`. Numbering is global and continues across specs: P01 to P24 are `scenebeat-mvp`, P25 to P51 are `scenebeat-edit-export`, P52 to P65 are `scenebeat-pwa`, P66 to P72 are `scenebeat-app-layout`, P73 to P75 are `scenebeat-scene-list`, P76 to P91 are `scenebeat-scene-visuals`, P92 to P99 are `scenebeat-presenter-mode`; a new spec starts at the next free number (P100). Property numbers match that spec's design document.
+- Property tests: fast-check, at least 100 runs (`{ numRuns: 100 }`), one property per file in `tests/properties/pNN-<name>.property.test.ts`. Each file carries a comment `Feature: <spec>, Property N: <text>` and `**Validates: Requirements X.Y**`. Numbering is global and continues across specs: P01 to P24 are `scenebeat-mvp`, P25 to P51 are `scenebeat-edit-export`, P52 to P65 are `scenebeat-pwa`, P66 to P72 are `scenebeat-app-layout`, P73 to P75 are `scenebeat-scene-list`, P76 to P91 are `scenebeat-scene-visuals`, P92 to P99 are `scenebeat-presenter-mode`, P100 to P104 are `scenebeat-install-showcase`; a new spec starts at the next free number (P105). Property numbers match that spec's design document.
 - Shared generators live in `tests/properties/arbitraries.ts`.
 - Unit, component, CLI, and smoke tests: `tests/*.test.ts(x)`.
 - jsdom has no 2D canvas or `MediaRecorder`. `tests/setup.ts` makes `getContext` return `null`, so the app uses `fallbackMeasure` and reports video as unsupported unless a test installs fakes. It also clears `localStorage` after each test.

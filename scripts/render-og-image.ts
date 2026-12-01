@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { findChrome } from './chromePath.ts';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -15,21 +16,11 @@ const root = resolve(import.meta.dirname, '..');
 const source = resolve(root, 'scripts/og/og-image.html');
 const output = resolve(root, 'public/og-image.png');
 
-function findChrome(): string {
-  const candidates = [
-    process.env.CHROME_PATH,
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  ].filter((p): p is string => Boolean(p));
-  const found = candidates.find((p) => existsSync(p));
-  if (!found) throw new Error('Chrome not found. Set CHROME_PATH to the Chrome executable.');
-  return found;
-}
+const chrome = findChrome(process.env, existsSync);
+if (!chrome) throw new Error('Chrome not found. Set CHROME_PATH to the Chrome executable.');
 
 const result = spawnSync(
-  findChrome(),
+  chrome,
   [
     '--headless=new',
     '--disable-gpu',

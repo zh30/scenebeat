@@ -2,6 +2,8 @@
 // types, so vite.config.ts (Node) and tests can import it directly.
 // Every URL is relative (`./…`) so one build works at any Deployment_Base.
 
+import { showcaseScreenshots } from './showcase.ts';
+
 export interface ManifestImage {
   src: string;
   sizes: string;
@@ -55,7 +57,9 @@ export interface WebAppManifest {
 
 /** Identical to `<meta name="description">` in index.html. */
 export const APP_DESCRIPTION =
-  'Paste a transcript and SceneBeat turns it into an animated storyboard you can preview and download.';
+  'Paste a podcast or video transcript and SceneBeat turns it into animated scenes: big numbers, quotes, ' +
+  'timelines, and keyword highlights. Present them full screen or export a silent video, SRT or WebVTT ' +
+  'subtitles, and storyboard JSON. It runs in your browser and works offline; nothing is uploaded.';
 
 /** The `--sb-bg` colour of src/styles/app.css. */
 export const THEME_COLOR = '#121110';
@@ -82,22 +86,7 @@ export const MANIFEST: WebAppManifest = {
     { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: './icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
-  screenshots: [
-    {
-      src: './screenshots/wide.png',
-      sizes: '1280x720',
-      type: 'image/png',
-      form_factor: 'wide',
-      label: 'SceneBeat with the Player and the storyboard list',
-    },
-    {
-      src: './screenshots/narrow.png',
-      sizes: '750x1334',
-      type: 'image/png',
-      form_factor: 'narrow',
-      label: 'SceneBeat on a phone',
-    },
-  ],
+  screenshots: showcaseScreenshots(),
   shortcuts: [
     { name: 'New transcript', url: './?action=new', icons: [{ ...SHORTCUT_ICON }] },
     { name: 'Load sample', url: './?action=sample', icons: [{ ...SHORTCUT_ICON }] },

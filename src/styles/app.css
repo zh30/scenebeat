@@ -1504,6 +1504,11 @@ input[type='text'],
     display: grid;
     min-width: 0;
   }
+  /* Stack the label above the hint: the one-row grid-area names do not exist in this grid. */
+  .sb-ratio__label,
+  .sb-ratio__hint {
+    grid-area: auto;
+  }
   .sb-ratio__platforms {
     position: static;
     width: auto;

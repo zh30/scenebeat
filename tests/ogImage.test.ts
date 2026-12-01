@@ -41,7 +41,7 @@ describe('link preview image (Open Graph / Twitter Card)', () => {
 
   it('keeps the OG image out of the service worker precache', () => {
     const config = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');
-    expect(config).toMatch(/globIgnores:\s*\[\s*'og-image\.png'\s*\]/);
+    expect(config).toMatch(/globIgnores:\s*\[\s*'og-image\.png',\s*'screenshots\/\*\*'\s*\]/);
     expect(config).toMatch(/VITE_SITE_URL/);
   });
 });
