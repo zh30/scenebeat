@@ -8,10 +8,15 @@ export interface ConfirmReplaceDialogProps {
   onReplace: () => void;
   /** "Keep current" (also Escape): discard the pending transcript. */
   onKeep: () => void;
+  /** Body text; defaults to the share and shortcut message. */
+  message?: string;
 }
 
 const TITLE = 'Replace your current transcript?';
 const MESSAGE = 'Your current transcript and scene edits will be replaced.';
+/** Body text when a browser agent asks to replace the transcript (Requirement 7.3). */
+export const AGENT_REPLACE_MESSAGE =
+  'A browser agent wants to replace your current transcript and scene edits.';
 
 function nativeModalSupported(): boolean {
   return (
@@ -27,12 +32,21 @@ function nativeModalSupported(): boolean {
  * jsdom). Focus moves to "Keep current" on open and returns to the previously
  * focused element on close. Escape counts as "Keep current".
  */
-export function ConfirmReplaceDialog({ open, onReplace, onKeep }: ConfirmReplaceDialogProps) {
+export function ConfirmReplaceDialog({
+  open,
+  onReplace,
+  onKeep,
+  message = MESSAGE,
+}: ConfirmReplaceDialogProps) {
   if (!open) return null;
-  return <DialogBody onReplace={onReplace} onKeep={onKeep} />;
+  return <DialogBody onReplace={onReplace} onKeep={onKeep} message={message} />;
 }
 
-function DialogBody({ onReplace, onKeep }: Omit<ConfirmReplaceDialogProps, 'open'>) {
+function DialogBody({
+  onReplace,
+  onKeep,
+  message = MESSAGE,
+}: Omit<ConfirmReplaceDialogProps, 'open'>) {
   const titleId = useId();
   const messageId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -85,7 +99,7 @@ function DialogBody({ onReplace, onKeep }: Omit<ConfirmReplaceDialogProps, 'open
         {TITLE}
       </h2>
       <p id={messageId} className="sb-dialog__message">
-        {MESSAGE}
+        {message}
       </p>
       <div className="sb-dialog__actions">
         <button

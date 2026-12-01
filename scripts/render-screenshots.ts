@@ -5,11 +5,16 @@
  * DevTools Protocol with Node built-ins only, captures the real Production_Build in the
  * App_States of the Showcase_Definition (src/pwa/showcase.ts), composes each capture
  * into its Showcase_Template (scripts/screenshots/*.html), checks every result, and
- * replaces public/screenshots/ in one step. Set CHROME_PATH if Chrome is not in the
- * default location for your OS. Any failure prints one line and exits 1 without
- * touching public/screenshots/.
+ * replaces public/screenshots/ in one step. It also renders the Guide_Image_Set of the
+ * help guide (src/content/guideImages.ts) from the same captures, composed by
+ * scripts/screenshots/guideComposition.ts, into public/guide/; both directories are
+ * swapped all or nothing. Set CHROME_PATH if Chrome is not in the default location for
+ * your OS. Any failure prints one line and exits 1 without touching public/screenshots/
+ * or public/guide/.
  *
- * Options: `--out-dir=<path>` writes the set to another directory (a dry run).
+ * Options: `--set showcase` or `--set guide` renders only one set (default: both);
+ * `--out-dir=<path>` writes the Showcase_Set to another directory and
+ * `--guide-out-dir=<path>` the Guide_Image_Set (dry runs).
  */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -23,19 +28,28 @@ import {
   showcaseFileName,
   showcaseScreenshots,
   type AppState,
+  type CaptureTarget,
   type FormFactor,
   type ShowcaseEntry,
 } from '../src/pwa/showcase.ts';
+import { GUIDE_IMAGES, type GuideImage } from '../src/content/guideImages.ts';
 import { findChrome } from './chromePath.ts';
+import {
+  DEFINITION_RULES,
+  MAX_GUIDE_SET_BYTES,
+  checkGuideImages,
+  formatGuideImageProblem,
+  type GuideImageProblem,
+} from './guideImageRules.ts';
 import { readImageSize } from './imageSize.ts';
 import { checkScreenshots, filePathOf, formatScreenshotProblem } from './screenshotRules.ts';
 import {
-  CAPTURE_SELECTOR,
   CLEAN_CHECK_SOURCE,
   SETTLE_WAIT_MS,
   STABLE_ATTEMPTS,
   STABLE_GAP_MS,
   TEXT_MEASURE_SOURCE,
+  captureSelector,
   planCapture,
   type CleanExpectation,
   type Step,
@@ -47,21 +61,57 @@ import {
   checkComposition,
   checkTextFit,
   type CaptureSize,
-  type CompositionProblem,
   type TextMeasure,
 } from './screenshots/composition.ts';
+import { buildGuideImageHtml, checkGuideComposition } from './screenshots/guideComposition.ts';
+import { GUIDE_LAYOUTS, nominalCapture as nominalGuideCapture, type GuideLayout } from './screenshots/guideLayouts.ts';
 import { layoutFor } from './screenshots/layouts.ts';
 import { createPage, type CapturePage, type Rect } from './screenshots/page.ts';
 import { startCaptureServer, type CaptureServer } from './screenshots/server.ts';
-import { nodeFsOps, replaceDirectory } from './screenshots/writeSet.ts';
+import { nodeFsOps, replaceDirectories, type DirectoryJob } from './screenshots/writeSet.ts';
+
+/** Name of a capture target in the "not found" failure line. */
+const CAPTURE_LABEL: Readonly<Record<CaptureTarget, string>> = {
+  frame: 'App frame',
+  stage: 'Stage_Frame',
+  surface: 'Presentation_Surface',
+  panel: 'Panel',
+  player: 'Player',
+};
+
+/** Which sets a run renders: both (no option), or only one of them (`--set`). */
+export type RenderSet = 'all' | 'showcase' | 'guide';
+
+export const SET_USAGE = 'Unknown --set value. Use --set showcase or --set guide.';
+
+/** `--set showcase`, `--set=guide`, absent → 'all'; any other value (or a missing one) → null. */
+export function parseSet(argv: readonly string[]): RenderSet | null {
+  let result: RenderSet = 'all';
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    let value: string | undefined;
+    if (arg.startsWith('--set=')) value = arg.slice('--set='.length);
+    else if (arg === '--set') value = argv[++i];
+    else continue;
+    if (value !== 'showcase' && value !== 'guide') return null;
+    result = value;
+  }
+  return result;
+}
 
 export interface RenderOptions {
   /** Repository root; defaults to the parent of scripts/. Tests pass a temp directory. */
   root?: string;
   env?: { CHROME_PATH?: string };
-  /** Output directory (absolute, or relative to `root`); defaults to public/screenshots. */
+  /** Showcase_Set directory (absolute, or relative to `root`); defaults to public/screenshots. */
   outDir?: string;
+  /** Guide_Image_Set directory (absolute, or relative to `root`); defaults to public/guide (CLI --guide-out-dir). */
+  guideOutDir?: string;
 }
+
+/** Printed when a guide file or the set exceeds its byte budget (design: Byte budget). */
+export const GUIDE_REDUCTION_ORDER =
+  'Reduce in this order and render again: presenting to 896x504; scene-styles tiles to 400x225 (image 816x466); video-shapes height to 256 (image 1108x256).';
 
 /** Final composition quality when SHOWCASE_FORMAT is 'jpeg'. */
 export const JPEG_QUALITY = 85;
@@ -93,11 +143,11 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return a.length === b.length && Buffer.compare(a, b) === 0;
 }
 
-function parseOutDir(argv: readonly string[]): string | undefined {
+function parseValue(argv: readonly string[], name: string): string | undefined {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg.startsWith('--out-dir=')) return arg.slice('--out-dir='.length);
-    if (arg === '--out-dir' && argv[i + 1] !== undefined) return argv[i + 1];
+    if (arg.startsWith(`${name}=`)) return arg.slice(name.length + 1);
+    if (arg === name && argv[i + 1] !== undefined) return argv[i + 1];
   }
   return undefined;
 }
@@ -111,8 +161,48 @@ function nominalCapture(state: AppState, form: FormFactor): CaptureSize {
   return { width: viewport.width * viewport.dpr, height: viewport.height * viewport.dpr, dpr: viewport.dpr };
 }
 
-function formatComposition(problems: readonly CompositionProblem[]): string {
+function formatComposition(problems: readonly { rule: string; subject: string; message: string }[]): string {
   return problems.map((p) => `[${p.rule}] ${p.subject}: ${p.message}`).join('; ');
+}
+
+/** Form factor of a Guide_Image App_State: narrow for the Compact_Layout, else wide. */
+function guideForm(state: AppState): FormFactor {
+  return state.layout === 'compact' ? 'narrow' : 'wide';
+}
+
+function guideContext(image: GuideImage): string {
+  return `${image.id} ${image.file}`;
+}
+
+/** Definition, layout, and nominal composition problems of the guide, one line each. */
+function staticGuideProblems(): string[] {
+  const lines: string[] = [];
+  const definition = checkGuideImages(GUIDE_IMAGES, new Map()).filter((p) => DEFINITION_RULES.includes(p.rule));
+  for (const p of definition) {
+    const image = GUIDE_IMAGES.find((g) => g.file === p.subject);
+    const prefix = image === undefined ? 'guide' : guideContext(image);
+    lines.push(`${prefix}: definition: ${formatGuideImageProblem(p)}`);
+  }
+  for (const image of GUIDE_IMAGES) {
+    const layout: GuideLayout | undefined = GUIDE_LAYOUTS[image.id];
+    if (layout === undefined) {
+      lines.push(`${guideContext(image)}: layout: no GUIDE_LAYOUTS entry`);
+      continue;
+    }
+    if (layout.tiles.length !== image.captures.length) {
+      lines.push(
+        `${guideContext(image)}: layout: ${layout.tiles.length} tiles for ${image.captures.length} App_States`,
+      );
+      continue;
+    }
+    const problems = checkGuideComposition(image, layout, image.captures.map(nominalGuideCapture));
+    if (problems.length > 0) lines.push(`${guideContext(image)}: layout: ${formatComposition(problems)}`);
+  }
+  return lines;
+}
+
+function kb(bytes: number): number {
+  return Math.round(bytes / 1024);
 }
 
 interface Capture {
@@ -179,10 +269,10 @@ async function captureStateOnce(page: CapturePage, origin: string, state: AppSta
       const v = captureViewport(state, form);
       return { x: 0, y: 0, width: v.width, height: v.height };
     }
-    const selector = CAPTURE_SELECTOR[state.capture];
+    const selector = captureSelector(state);
     const box = await page.rect(selector);
     if (box === null) {
-      const label = state.capture === 'stage' ? 'Stage_Frame' : 'Presentation_Surface';
+      const label = CAPTURE_LABEL[state.capture];
       throw new RenderFailure(`${label} not found (${selector})`);
     }
     return box;
@@ -241,6 +331,9 @@ async function captureStateOnce(page: CapturePage, origin: string, state: AppSta
       case 'park':
         await page.hover('.sb-brand', 'Brand mark (.sb-brand)');
         lastPointerStep = step;
+        return null;
+      case 'key':
+        await page.press(step.key, step.label, step.text);
         return null;
       case 'blur':
         await page.evaluate('void (document.activeElement && document.activeElement.blur && document.activeElement.blur())');
@@ -312,15 +405,51 @@ async function composeEntry(
   return bytes;
 }
 
+/** Composes one Guide_Image from its captures and returns the PNG bytes (criterion 10.5). */
+async function composeGuideImage(page: CapturePage, image: GuideImage, captures: readonly Capture[]): Promise<Uint8Array> {
+  const layout = GUIDE_LAYOUTS[image.id];
+  const problems = checkGuideComposition(image, layout, captures.map((c) => c.size));
+  if (problems.length > 0) throw new RenderFailure(`composition: ${formatComposition(problems)}`);
+
+  const html = buildGuideImageHtml(image, layout, captures);
+  await page.navigate('about:blank');
+  await page.setViewport({ width: image.width, height: image.height, dpr: 1, mobile: false });
+  await page.setContent(html);
+  await page.evaluate(
+    'Promise.all(Array.from(document.images).map(function (img) { return img.decode(); })).then(function () { return true; })',
+  );
+
+  const bytes = await page.capture({ x: 0, y: 0, width: image.width, height: image.height }, 'png');
+  const info = readImageSize(bytes);
+  if (info.format !== 'image/png' || info.width !== image.width || info.height !== image.height) {
+    const actual = info.format === 'unknown' ? 'unknown format' : `${info.format} ${info.width}x${info.height}`;
+    throw new RenderFailure(`output is ${actual}, expected image/png ${image.width}x${image.height}`);
+  }
+  return bytes;
+}
+
 export async function main(argv: string[], options: RenderOptions = {}): Promise<number> {
+  // 0. The set option, before any other work.
+  const set = parseSet(argv);
+  if (set === null) {
+    console.error(SET_USAGE);
+    return 1;
+  }
+  const doShowcase = set !== 'guide';
+  const doGuide = set !== 'showcase';
+
   const root = resolve(options.root ?? DEFAULT_ROOT);
   const env = options.env ?? process.env;
-  const outOption = options.outDir ?? parseOutDir(argv);
+  const outOption = options.outDir ?? parseValue(argv, '--out-dir');
   const outDir = outOption === undefined ? join(root, 'public', 'screenshots') : resolve(root, outOption);
-  const outLabel = (file: string): string => {
-    const rel = relative(root, join(outDir, file));
-    return (rel.startsWith('..') || isAbsolute(rel) ? join(outDir, file) : rel).split('\\').join('/');
+  const guideOption = options.guideOutDir ?? parseValue(argv, '--guide-out-dir');
+  const guideDir = guideOption === undefined ? join(root, 'public', 'guide') : resolve(root, guideOption);
+  const labelIn = (dir: string, file: string): string => {
+    const rel = relative(root, join(dir, file));
+    return (rel.startsWith('..') || isAbsolute(rel) ? join(dir, file) : rel).split('\\').join('/');
   };
+  const outLabel = (file: string): string => labelIn(outDir, file);
+  const guideLabel = (file: string): string => labelIn(guideDir, file);
 
   // 1. The build must exist (criterion 5.2), before any Chrome lookup.
   const dist = join(root, 'dist');
@@ -336,12 +465,21 @@ export async function main(argv: string[], options: RenderOptions = {}): Promise
     return 1;
   }
 
-  // 3. Static layout rules with nominal capture sizes.
-  for (const entry of SHOWCASE) {
-    const nominal = entry.captures.map((state) => nominalCapture(state, entry.formFactor));
-    const problems = checkComposition(layoutFor(entry), nominal);
-    if (problems.length > 0) {
-      console.error(`${entry.id} ${showcaseFileName(entry)}: layout: ${formatComposition(problems)}`);
+  // 3. Static layout rules with nominal capture sizes, before Chrome starts.
+  if (doShowcase) {
+    for (const entry of SHOWCASE) {
+      const nominal = entry.captures.map((state) => nominalCapture(state, entry.formFactor));
+      const problems = checkComposition(layoutFor(entry), nominal);
+      if (problems.length > 0) {
+        console.error(`${entry.id} ${showcaseFileName(entry)}: layout: ${formatComposition(problems)}`);
+        return 1;
+      }
+    }
+  }
+  if (doGuide) {
+    const lines = staticGuideProblems();
+    if (lines.length > 0) {
+      console.error(lines[0]);
       return 1;
     }
   }
@@ -351,6 +489,9 @@ export async function main(argv: string[], options: RenderOptions = {}): Promise
   const swapParent = outOption === undefined ? root : dirname(outDir);
   const staging = join(swapParent, `.screenshots-staging-${process.pid}`);
   const old = join(swapParent, `.screenshots-old-${process.pid}`);
+  const guideSwapParent = guideOption === undefined ? root : dirname(guideDir);
+  const guideStaging = join(guideSwapParent, `.guide-staging-${process.pid}`);
+  const guideOld = join(guideSwapParent, `.guide-old-${process.pid}`);
 
   let server: CaptureServer | null = null;
   let chrome: ChromeProcess | null = null;
@@ -368,6 +509,8 @@ export async function main(argv: string[], options: RenderOptions = {}): Promise
       if (server !== null) await server.close().catch(() => undefined);
       await nodeFsOps.rm(staging).catch(() => undefined);
       await nodeFsOps.rm(old).catch(() => undefined);
+      await nodeFsOps.rm(guideStaging).catch(() => undefined);
+      await nodeFsOps.rm(guideOld).catch(() => undefined);
     })();
     return cleaning;
   };
@@ -392,55 +535,129 @@ export async function main(argv: string[], options: RenderOptions = {}): Promise
     const page = createPage(cdp, sessionId);
     await cdp.send('Page.enable', {}, sessionId);
     await cdp.send('Runtime.enable', {}, sessionId);
+    const origin = server.origin;
 
-    // 5. App_Captures for every entry.
+    // 5. App_Captures, memoised by form factor and App_State, so equal states (W2 and
+    // scene-styles) are captured once.
+    const memo = new Map<string, Capture>();
+    const captureOnce = async (state: AppState, form: FormFactor): Promise<Capture> => {
+      const key = JSON.stringify([form, state]);
+      const known = memo.get(key);
+      if (known !== undefined) return known;
+      const capture = await captureState(page, origin, state, form);
+      memo.set(key, capture);
+      return capture;
+    };
+
     const captured = new Map<ShowcaseEntry['id'], Capture[]>();
-    for (const entry of SHOWCASE) {
-      context = `${entry.id} ${showcaseFileName(entry)}`;
-      const t0 = Date.now();
-      const list: Capture[] = [];
-      for (const state of entry.captures) list.push(await captureState(page, server.origin, state, entry.formFactor));
-      captured.set(entry.id, list);
-      console.log(`captured ${context} (${list.length} capture${list.length === 1 ? '' : 's'}, ${Date.now() - t0} ms)`);
+    if (doShowcase) {
+      for (const entry of SHOWCASE) {
+        context = `${entry.id} ${showcaseFileName(entry)}`;
+        const t0 = Date.now();
+        const list: Capture[] = [];
+        for (const state of entry.captures) list.push(await captureOnce(state, entry.formFactor));
+        captured.set(entry.id, list);
+        console.log(`captured ${context} (${list.length} capture${list.length === 1 ? '' : 's'}, ${Date.now() - t0} ms)`);
+      }
+    }
+    const guideCaptured = new Map<GuideImage['id'], Capture[]>();
+    if (doGuide) {
+      for (const image of GUIDE_IMAGES) {
+        context = guideContext(image);
+        const t0 = Date.now();
+        const list: Capture[] = [];
+        for (const state of image.captures) list.push(await captureOnce(state, guideForm(state)));
+        guideCaptured.set(image.id, list);
+        console.log(`captured ${context} (${list.length} capture${list.length === 1 ? '' : 's'}, ${Date.now() - t0} ms)`);
+      }
     }
 
     // 6. Compositions.
     const staged = new Map<string, Uint8Array>();
-    for (const entry of SHOWCASE) {
-      context = `${entry.id} ${showcaseFileName(entry)}`;
-      const bytes = await composeEntry(page, root, entry, captured.get(entry.id) ?? []);
-      staged.set(showcaseFileName(entry), bytes);
+    if (doShowcase) {
+      for (const entry of SHOWCASE) {
+        context = `${entry.id} ${showcaseFileName(entry)}`;
+        const bytes = await composeEntry(page, root, entry, captured.get(entry.id) ?? []);
+        staged.set(showcaseFileName(entry), bytes);
+      }
     }
-    context = 'screenshot check';
+    const guideStaged = new Map<string, Uint8Array>();
+    if (doGuide) {
+      for (const image of GUIDE_IMAGES) {
+        context = guideContext(image);
+        guideStaged.set(image.file, await composeGuideImage(page, image, guideCaptured.get(image.id) ?? []));
+      }
+    }
 
     // 7. Screenshot_Rules on the staged set (criterion 5.12).
-    const manifestEntries = showcaseScreenshots();
-    const byPath = new Map<string, Uint8Array>();
-    for (const e of manifestEntries) {
-      const file = e.src.slice(e.src.lastIndexOf('/') + 1);
-      const bytes = staged.get(file);
-      if (bytes !== undefined) byPath.set(filePathOf(e.src), bytes);
-    }
-    const problems = checkScreenshots(manifestEntries, byPath);
-    if (problems.length > 0) {
-      const onlySize = problems.every((p) => p.rule === 'file-size');
-      const hint = onlySize && SHOWCASE_FORMAT === 'png' ? ` ${JPEG_HINT}` : '';
-      console.error(`Screenshot check failed: ${problems.map(formatScreenshotProblem).join('; ')}${hint}`);
-      return 1;
+    if (doShowcase) {
+      context = 'screenshot check';
+      const manifestEntries = showcaseScreenshots();
+      const byPath = new Map<string, Uint8Array>();
+      for (const e of manifestEntries) {
+        const file = e.src.slice(e.src.lastIndexOf('/') + 1);
+        const bytes = staged.get(file);
+        if (bytes !== undefined) byPath.set(filePathOf(e.src), bytes);
+      }
+      const problems = checkScreenshots(manifestEntries, byPath);
+      if (problems.length > 0) {
+        const onlySize = problems.every((p) => p.rule === 'file-size');
+        const hint = onlySize && SHOWCASE_FORMAT === 'png' ? ` ${JPEG_HINT}` : '';
+        console.error(`Screenshot check failed: ${problems.map(formatScreenshotProblem).join('; ')}${hint}`);
+        return 1;
+      }
     }
 
-    // 8. Swap the set in.
-    context = `writing ${outLabel('')}`;
-    await nodeFsOps.mkdir(dirname(outDir));
-    await replaceDirectory(outDir, staged, { staging, old }, nodeFsOps);
-
-    for (const entry of SHOWCASE) {
-      const file = showcaseFileName(entry);
-      const bytes = staged.get(file) as Uint8Array;
-      const size = FORM_FACTOR_SIZE[entry.formFactor];
-      console.log(`${outLabel(file)} ${size.width}x${size.height} ${Math.round(bytes.length / 1024)} KB`);
+    // Guide_Image_Checker on the staged Guide_Image_Set (criterion 10.5).
+    if (doGuide) {
+      context = 'guide image check';
+      const problems: GuideImageProblem[] = checkGuideImages(GUIDE_IMAGES, guideStaged);
+      if (problems.length > 0) {
+        console.error(`Guide image check failed: ${problems.map(formatGuideImageProblem).join('; ')}`);
+        if (problems.some((p) => p.rule === 'file-size' || p.rule === 'total-size')) {
+          let total = 0;
+          for (const image of GUIDE_IMAGES) {
+            const bytes = guideStaged.get(image.file);
+            if (bytes === undefined) continue;
+            total += bytes.length;
+            console.error(`  ${image.file} ${bytes.length} bytes (${kb(bytes.length)} KB)`);
+          }
+          console.error(`  total ${total} bytes (${kb(total)} KB of ${kb(MAX_GUIDE_SET_BYTES)} KB)`);
+          console.error(`  ${GUIDE_REDUCTION_ORDER}`);
+        }
+        return 1;
+      }
     }
-    console.log(`Rendered ${staged.size} screenshots in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+
+    // 8. Swap the selected sets in, all or nothing (criterion 10.6).
+    const jobs: DirectoryJob[] = [];
+    if (doShowcase) jobs.push({ target: outDir, files: staged, staging, old });
+    if (doGuide) jobs.push({ target: guideDir, files: guideStaged, staging: guideStaging, old: guideOld });
+    context = `writing ${jobs.map((job) => labelIn(job.target, '')).join(' and ')}`;
+    for (const job of jobs) await nodeFsOps.mkdir(dirname(job.target));
+    await replaceDirectories(jobs, nodeFsOps);
+
+    const rendered: string[] = [];
+    if (doShowcase) {
+      for (const entry of SHOWCASE) {
+        const file = showcaseFileName(entry);
+        const bytes = staged.get(file) as Uint8Array;
+        const size = FORM_FACTOR_SIZE[entry.formFactor];
+        console.log(`${outLabel(file)} ${size.width}x${size.height} ${kb(bytes.length)} KB`);
+      }
+      rendered.push(`${staged.size} screenshots`);
+    }
+    if (doGuide) {
+      let total = 0;
+      for (const image of GUIDE_IMAGES) {
+        const bytes = guideStaged.get(image.file) as Uint8Array;
+        total += bytes.length;
+        console.log(`${guideLabel(image.file)} ${image.width}x${image.height} ${kb(bytes.length)} KB`);
+      }
+      console.log(`Guide_Image_Set: ${kb(total)} KB of ${kb(MAX_GUIDE_SET_BYTES)} KB`);
+      rendered.push(`${guideStaged.size} guide images`);
+    }
+    console.log(`Rendered ${rendered.join(' and ')} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
     return 0;
   } catch (error) {
     const prefix = context === 'setup' ? '' : `${context}: `;

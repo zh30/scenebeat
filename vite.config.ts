@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import { MANIFEST } from './src/pwa/manifest.ts';
+import { originTrialPlugin } from './scripts/originTrialPlugin.ts';
 
 // Public site address used for absolute Open Graph / Twitter Card URLs in
 // index.html (%VITE_SITE_URL%). The deploy workflow sets it from the SITE_URL
@@ -15,6 +16,8 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    // Adds <meta http-equiv="origin-trial"> only for a valid token; null (dropped) when unset.
+    originTrialPlugin(process.env.VITE_WEBMCP_ORIGIN_TRIAL),
     VitePWA({
       strategies: 'generateSW',
       registerType: 'prompt',
@@ -36,7 +39,7 @@ export default defineConfig({
         skipWaiting: false,
       },
     }),
-  ],
+  ].filter((plugin): plugin is NonNullable<typeof plugin> => plugin !== null),
   test: {
     environment: 'jsdom',
     globals: true,

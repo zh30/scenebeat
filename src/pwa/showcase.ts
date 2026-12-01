@@ -50,7 +50,7 @@ export function captureViewport(
 }
 
 export type ShowcaseLayoutId = 'wide-hero' | 'wide-grid' | 'wide-present' | 'narrow-phone';
-export type CaptureTarget = 'frame' | 'stage' | 'surface';
+export type CaptureTarget = 'frame' | 'stage' | 'surface' | 'panel' | 'player';
 
 export interface AppState {
   /** Expected `data-layout` of `.sb-app`. */
@@ -64,6 +64,12 @@ export interface AppState {
   present?: boolean;
   /** Require the scene list scroll region at scrollTop 0. */
   listAtTop?: boolean;
+  /** After `select`: Tab from the row to its Template_Chip and type the first letter of this template's label. */
+  retemplate?: SceneTemplate;
+  /**
+   * 'frame', 'stage', and 'surface' as before; 'panel' crops `[data-panel="<panel>"]`
+   * (`panel` required); 'player' crops `.sb-player`.
+   */
   capture: CaptureTarget;
 }
 

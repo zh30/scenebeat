@@ -33,20 +33,22 @@ import { useElementSize } from '../layout/useElementSize';
 import { revealScrollTop } from '../core/reveal';
 import { AppBar, APP_BAR_TITLE } from './AppBar';
 import { AppPanel } from './AppPanel';
-import { ConfirmReplaceDialog } from './ConfirmReplaceDialog';
+import { AGENT_REPLACE_MESSAGE, ConfirmReplaceDialog } from './ConfirmReplaceDialog';
+import type { ExportHandle } from './exportActions';
+import { defaultWebMcpDeps, type WebMcpDeps } from '../webmcp/deps';
+import type { AgentRequest } from '../webmcp/agentRequest';
+import { createToolHost, type LiveApp, type ToolHost } from '../webmcp/toolHost';
+import { useWebMcp } from '../webmcp/useWebMcp';
+import { createWaiters } from '../webmcp/waiters';
+import { helpGateStep, helpGateView, INITIAL_HELP_GATE } from '../core/helpGate';
+import { HelpButton } from './HelpButton';
+import { HelpDialog } from './HelpDialog';
 import { InstallButton } from './InstallButton';
 import { NoticeArea } from './NoticeArea';
 import { UpdateToast } from './UpdateToast';
 import { buildEditedStoryboard } from '../core/editedStoryboard';
-import {
-  chooseTemplate,
-  hasOverride,
-  occurrenceRanks,
-  overrideKey,
-  reconcileOverrides,
-  resetSceneOverride,
-  setEditedText,
-} from '../core/overrides';
+import { EMPTY_TEXT_MESSAGE, hasOverride, occurrenceRanks, reconcileOverrides } from '../core/overrides';
+import { editTemplate, editText, resetEdit, type SceneEditContext } from '../core/sceneEdit';
 import { INITIAL_RENDER_STATUS, renderStatusReducer } from '../core/renderStatus';
 import type { SceneOverrides, SceneTemplate } from '../core/types';
 import { SAMPLE_TRANSCRIPT } from '../data/sampleTranscript';
@@ -98,6 +100,12 @@ function useDebouncedValue<T>(value: T, delayMs: number): [T, () => void] {
 }
 
 const EMPTY_OVERRIDES: SceneOverrides = {};
+
+/** The open Replace_Confirmation; `agent` is null for a Launch_Intent. */
+interface PendingConfirmation {
+  result: LaunchIntentResult;
+  agent: AgentRequest | null;
+}
 
 /** Step heading (`tabIndex={-1}`) of each Panel, the focus target after the Replace_Confirmation. */
 const STEP_HEADING_IDS: Record<PanelId, string> = {
@@ -171,11 +179,13 @@ function SceneBeat({
   layout: layoutProp,
   stage: stageProp,
   presenter: presenterProp,
+  webmcp: webmcpProp,
 }: {
   pwa?: PwaDeps;
   layout?: LayoutDeps;
   stage?: StageDeps;
   presenter?: PresenterDeps;
+  webmcp?: WebMcpDeps;
 }) {
   // One deps object per mount: startServiceWorker registers once per deps object.
   const [defaultDeps] = useState<PwaDeps | null>(() => (pwaProp === undefined ? defaultPwaDeps() : null));
@@ -188,6 +198,8 @@ function SceneBeat({
     presenterProp === undefined ? defaultPresenterDeps() : null,
   );
   const presenterDeps = presenterProp ?? (defaultPresenter as PresenterDeps);
+  // One WebMcpDeps per mount: useWebMcp registers the Agent_Tools once per deps object.
+  const [webmcpDeps] = useState(() => webmcpProp ?? defaultWebMcpDeps());
 
   // Storage notices. Updates requested before mount are queued, then applied.
   const [storeNotices, setStoreNotices] = useState<StoreNotices>({ tooLarge: false, unavailable: false });
@@ -300,20 +312,64 @@ function SceneBeat({
       setText(r.transcript);
     }
   };
-  const [pendingReplace, setPendingReplace] = useState<LaunchIntentResult | null>(null);
+  // The open Replace_Confirmation: a Launch_Intent (`agent: null`) or an agent's set_transcript call.
+  const [pending, setPendingState] = useState<PendingConfirmation | null>(null);
+  // The latest pending value, readable from callbacks between commits.
+  const pendingRef = useRef<PendingConfirmation | null>(null);
+  const setPending = (next: PendingConfirmation | null): void => {
+    pendingRef.current = next;
+    setPendingState(next);
+  };
+  // Opens a confirmation. An open agent request that is replaced (a Launch_Intent arrives) settles
+  // `superseded` (Req 7.6).
+  const openConfirmation = (next: PendingConfirmation): void => {
+    const previous = pendingRef.current?.agent ?? null;
+    setPending(next);
+    if (previous !== null && previous !== next.agent) previous.settle('superseded');
+  };
+  // Agent Replace: the same transcript change as the host's applyTranscript, with no panel event
+  // and no focus move (Req 7.11); the Storyboard is rebuilt before the request settles.
+  const applyAgentTranscript = (r: LaunchIntentResult): void => {
+    if (r.focusInput) handleClear();
+    else if (r.transcript === SAMPLE_TRANSCRIPT) handleLoadSample();
+    else setText(r.transcript);
+  };
+  const handleReplace = (): void => {
+    const p = pendingRef.current;
+    if (p === null) {
+      setPending(null);
+      return;
+    }
+    if (p.agent === null) {
+      setPending(null);
+      applyLaunch(p.result);
+      return;
+    }
+    flushSync(() => {
+      setPending(null);
+      applyAgentTranscript(p.result);
+    });
+    flushSync(() => flushRegeneration());
+    p.agent.settle('replace');
+  };
+  const handleKeep = (): void => {
+    const p = pendingRef.current;
+    setPending(null);
+    p?.agent?.settle('keep');
+  };
 
   // Replace_Confirmation closed: when focus is lost or sits in a hidden Panel, move it to the
   // Active_Panel's step heading, unless the Transcript_Input is about to be focused (Req 9.5).
-  const prevPendingRef = useRef(pendingReplace);
+  const prevPendingRef = useRef(pending);
   useLayoutEffect(() => {
     const wasOpen = prevPendingRef.current !== null;
-    prevPendingRef.current = pendingReplace;
-    if (!wasOpen || pendingReplace !== null || inputFocusPendingRef.current) return;
+    prevPendingRef.current = pending;
+    if (!wasOpen || pending !== null || inputFocusPendingRef.current) return;
     const focused = document.activeElement;
     const lost = focused === null || focused === document.body || focused.closest('[data-panel][inert]') !== null;
     if (!lost) return;
     document.getElementById(STEP_HEADING_IDS[active])?.focus();
-  }, [pendingReplace, active]);
+  }, [pending, active]);
   // Presenter_Mode (presenter-mode design: App). Nothing of it is written to storage (10.6).
   const total = storyboard.scenes.length;
   const latestRef = useRef({ index: state.index, total });
@@ -341,17 +397,40 @@ function SceneBeat({
     });
     presenter.open(latestRef.current.index, latestRef.current.total);
   };
-  // The App_Frame and the Notice_Area are inert behind the surface (2.8).
+  // Help_Gate (help-guide design: App). One modal surface at a time: every open Replace_Confirmation
+  // (Launch_Intent or Agent_Confirmation) and every Presenter_Mode start (Present_Button or WebMCP
+  // `start_presentation`) closes the Help_Dialog in the same render (3.1, 3.5).
+  const [helpState, dispatchHelp] = useReducer(helpGateStep, INITIAL_HELP_GATE);
+  const confirmOpen = pending !== null;
+  const gate = helpGateStep(helpState, { type: 'sync', confirm: confirmOpen, presenting });
   useLayoutEffect(() => {
-    frameRef.current?.toggleAttribute('inert', presenting);
-    noticeRef.current?.toggleAttribute('inert', presenting);
-  }, [presenting]);
+    if (gate !== helpState) dispatchHelp({ type: 'sync', confirm: confirmOpen, presenting });
+  });
+  const helpView = helpGateView(gate);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
+  const helpScrollRef = useRef(0);
+  // The App_Frame and the Notice_Area are inert behind the Presentation_Surface (presenter 2.8)
+  // and behind the Help_Dialog (help 2.1).
+  const modalOpen = presenting || helpView.dialogOpen;
+  useLayoutEffect(() => {
+    frameRef.current?.toggleAttribute('inert', modalOpen);
+    noticeRef.current?.toggleAttribute('inert', modalOpen);
+  }, [modalOpen]);
   // Focus returns to the Present_Button after each close (8.4).
   const { closeCount } = presenter;
   useLayoutEffect(() => {
     if (closeCount === 0) return;
     presentButtonRef.current?.focus();
   }, [closeCount]);
+  // Focus returns to the Help_Button after each user close of the Help_Dialog (help 2.7). A close
+  // caused by a confirmation or a presentation does not count, so focus stays with that surface (3.6).
+  const { userCloses } = gate;
+  const prevUserClosesRef = useRef(userCloses);
+  useLayoutEffect(() => {
+    const grew = userCloses > prevUserClosesRef.current;
+    prevUserClosesRef.current = userCloses;
+    if (grew) helpButtonRef.current?.focus();
+  }, [userCloses]);
 
   useLaunchIntent(pwa.launch, {
     ready: true,
@@ -359,7 +438,7 @@ function SceneBeat({
     currentTranscript: text,
     sampleTranscript: SAMPLE_TRANSCRIPT,
     onApply: applyLaunch,
-    onConfirm: setPendingReplace,
+    onConfirm: (result) => openConfirmation({ result, agent: null }),
   });
 
   // Install, update, and offline-ready (Req 6 to 9).
@@ -371,6 +450,12 @@ function SceneBeat({
     retime();
   };
 
+  const editContext: SceneEditContext = {
+    autos: auto.scenes,
+    ranks,
+    shown: storyboard.scenes,
+    overrides,
+  };
   const editor: SceneEditorBindings = {
     disabled: locked,
     isEdited: (i) => {
@@ -378,32 +463,85 @@ function SceneBeat({
       return a !== undefined && hasOverride(overrides, a, ranks[i]);
     },
     onTemplateChange: (i, template: SceneTemplate) => {
-      const a = auto.scenes[i];
-      const shown = storyboard.scenes[i];
-      if (a === undefined || shown === undefined || locked) return;
+      if (locked) return;
+      const edit = editTemplate(editContext, i, template);
       // Choosing the shown template is a no-op (Req 3.6).
-      const next = chooseTemplate(overrides, a, ranks[i], shown.template, template);
-      if (next === overrides) return;
-      setOverrides(next);
+      if (edit.kind !== 'ok' || !edit.changed) return;
+      setOverrides(edit.overrides);
       stopForEdit();
     },
     onSaveText: (i, raw) => {
-      const a = auto.scenes[i];
-      if (a === undefined || locked) return null;
-      const result = setEditedText(overrides, a, ranks[i], raw);
-      if (!result.ok) return result.error;
-      setOverrides(result.overrides);
+      if (locked) return null;
+      const edit = editText(editContext, i, raw);
+      if (edit.kind === 'empty_text') return EMPTY_TEXT_MESSAGE;
+      if (edit.kind !== 'ok') return null;
+      setOverrides(edit.overrides);
       stopForEdit();
       return null;
     },
     onReset: (i) => {
-      const a = auto.scenes[i];
-      if (a === undefined || locked) return;
-      setOverrides(resetSceneOverride(overrides, overrideKey(a.text, ranks[i])));
+      if (locked) return;
+      const edit = resetEdit(editContext, i);
+      if (edit.kind !== 'ok') return;
+      setOverrides(edit.overrides);
       stopForEdit();
     },
     onEditStart: () => stopForEdit(),
   };
+
+  // WebMCP (scenebeat-webmcp design: App). The host reads the app through `liveRef`, written after
+  // every commit; waiting tools re-check their conditions on `waiters.notify()`.
+  const exportHandleRef = useRef<ExportHandle | null>(null);
+  const liveRef = useRef<LiveApp | null>(null);
+  const [waiters] = useState(createWaiters);
+  const [host] = useState(() => createToolHost(liveRef, waiters));
+  const hostRef = useRef<ToolHost | null>(host);
+  useLayoutEffect(() => {
+    liveRef.current = {
+      transcript: text,
+      auto,
+      ranks,
+      overrides,
+      storyboard,
+      playback: state,
+      ratio,
+      exportFormat,
+      subtitleFormat,
+      videoSupport,
+      renderStatus,
+      presenterState: presenter.state,
+      confirmationOpen: pending !== null,
+      editing,
+      setText,
+      clear: handleClear,
+      loadSample: handleLoadSample,
+      openAgentConfirmation: (req, result) => openConfirmation({ result, agent: req }),
+      closeAgentConfirmation: (req) => {
+        if (pendingRef.current?.agent === req) setPending(null);
+      },
+      setOverrides,
+      stopForEdit,
+      setRatio,
+      select,
+      play,
+      pause,
+      present: handlePresent,
+      presenterSend: presenter.send,
+      flushRegeneration,
+      exportHandle: exportHandleRef.current,
+    };
+    waiters.notify();
+  });
+  useEffect(() => {
+    hostRef.current = host;
+    return () => {
+      hostRef.current = null;
+      waiters.abortAll();
+      const agent = pendingRef.current?.agent ?? null;
+      if (agent !== null) agent.settle('aborted');
+    };
+  }, [host, waiters]);
+  useWebMcp(webmcpDeps, hostRef);
 
   // Layout wiring (design: App wiring, steps 3 to 5 and 8).
   const [textFieldFocused, setTextFieldFocused] = useState(false);
@@ -460,6 +598,9 @@ function SceneBeat({
         <AppBar>
           {pwaUi.installState === 'install-available' && (
             <InstallButton state={pwaUi.installState} onInstall={pwaUi.install} onDismiss={pwaUi.dismissInstall} />
+          )}
+          {helpView.buttonShown && (
+            <HelpButton ref={helpButtonRef} onOpen={() => dispatchHelp({ type: 'open-help' })} />
           )}
         </AppBar>
         {pwaUi.installState === 'ios-instructions' && (
@@ -551,6 +692,7 @@ function SceneBeat({
                 dispatchRender={dispatchRender}
                 onRenderStart={pause}
                 measure={measure}
+                handleRef={exportHandleRef}
               />
             </AppPanel>
           </div>
@@ -606,13 +748,17 @@ function SceneBeat({
       </NoticeArea>
 
       <ConfirmReplaceDialog
-        open={pendingReplace !== null}
-        onReplace={() => {
-          const r = pendingReplace;
-          setPendingReplace(null);
-          if (r !== null) applyLaunch(r);
-        }}
-        onKeep={() => setPendingReplace(null)}
+        open={pending !== null}
+        message={pending?.agent ? AGENT_REPLACE_MESSAGE : undefined}
+        onReplace={handleReplace}
+        onKeep={handleKeep}
+      />
+
+      <HelpDialog
+        open={helpView.dialogOpen}
+        layout={mode}
+        onClose={() => dispatchHelp({ type: 'close-help' })}
+        scrollMemory={helpScrollRef}
       />
 
       {presenter.state.phase === 'open' && (
@@ -692,12 +838,14 @@ export interface AppProps {
   stage?: StageDeps;
   /** Fullscreen, Wake_Lock, visibility, screen size, keys, and timers for Presenter_Mode. Defaults to `defaultPresenterDeps()`. */
   presenter?: PresenterDeps;
+  /** Model_Context for the Agent_Tools. Defaults to `defaultWebMcpDeps()` (no tools registered). */
+  webmcp?: WebMcpDeps;
 }
 
-export function App({ pwa, layout, stage, presenter }: AppProps = {}) {
+export function App({ pwa, layout, stage, presenter, webmcp }: AppProps = {}) {
   return (
     <AppErrorBoundary>
-      <SceneBeat pwa={pwa} layout={layout} stage={stage} presenter={presenter} />
+      <SceneBeat pwa={pwa} layout={layout} stage={stage} presenter={presenter} webmcp={webmcp} />
     </AppErrorBoundary>
   );
 }

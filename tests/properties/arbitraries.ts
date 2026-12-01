@@ -29,7 +29,19 @@ import {
 import type { RegionSize } from '../../src/core/stageFit';
 import type { ViewportFitInput } from '../../src/core/viewportFit';
 import type { ExportFormat, SavedWork, SubtitleFormat } from '../../src/core/savedWork';
-import { normalizeEditedText, occurrenceRanks, overrideKey } from '../../src/core/overrides';
+import {
+  normalizeEditedText,
+  occurrenceRanks,
+  overrideKey,
+  reconcileOverrides,
+} from '../../src/core/overrides';
+import { MAX_TOKEN_LENGTH, ORIGIN_TRIAL_ENV } from '../../src/core/originTrial';
+import type { DetectEnv } from '../../src/core/webmcpContext';
+import type { GateView } from '../../src/core/webmcpGate';
+import type { AppSnapshot, SnapshotScene } from '../../src/core/webmcpSnapshot';
+import { TOOL_NAMES, toolDefinition, type FieldSpec, type ToolName } from '../../src/core/webmcpTools';
+import type { TranscriptKind } from '../../src/core/webmcpTranscript';
+import { SAMPLE_TRANSCRIPT } from '../../src/data/sampleTranscript';
 import {
   TEMPLATES,
   type Scene,
@@ -37,9 +49,26 @@ import {
   type SceneOverrides,
   type SceneTemplate,
   type Storyboard,
+  type TemplateSource,
 } from '../../src/core/types';
 import { FORM_FACTOR_SIZE, type FormFactor } from '../../src/pwa/showcase';
 import { encodePngHeader } from '../../scripts/png';
+import {
+  MAX_ALT_LENGTH,
+  type GuideBlock,
+  type GuideImageRef,
+  type GuideSection,
+  type Inline,
+  type NoteTone,
+  type RichText,
+} from '../../src/core/guide';
+import type { HelpGateEvent } from '../../src/core/helpGate';
+import {
+  MAX_GUIDE_IMAGE_BYTES,
+  MAX_GUIDE_SET_BYTES,
+  MAX_GUIDE_SIDE,
+  type GuideImageSpec,
+} from '../../scripts/guideImageRules';
 import type { CaptureSize } from '../../scripts/screenshots/composition';
 import {
   LAYOUTS,
@@ -2799,3 +2828,1272 @@ export const requestTargetArb: fc.Arbitrary<RequestTargetCase> = fc
     suffix,
     ordinary: segments.every((s) => !s.startsWith('..') && s !== '.' && /^[A-Za-z0-9._-]+$/.test(s)),
   }));
+
+// ---------------------------------------------------------------------------
+// scenebeat-webmcp (P105 to P112)
+// ---------------------------------------------------------------------------
+
+/** Any Agent_Tool name, in catalog order. */
+export const toolNameArb: fc.Arbitrary<ToolName> = fc.constantFrom(...TOOL_NAMES);
+
+/** Cheap long strings: `n` code units of one repeated character (no random generation per unit). */
+const repeatedStringArb = (lengths: readonly number[]): fc.Arbitrary<string> =>
+  fc
+    .tuple(fc.constantFrom(...lengths.filter((n) => n >= 0)), fc.constantFrom('a', ' ', '中', '.'))
+    .map(([n, ch]) => ch.repeat(n));
+
+/** Values that are never a number, string, or enum member of any field. */
+const foreignValueArb: fc.Arbitrary<unknown> = fc.constantFrom<unknown>(
+  null,
+  true,
+  false,
+  [],
+  ['x'],
+  [1],
+  {},
+  { value: 1 },
+);
+
+/** Integers inside and outside `[min, max]`, plus fractions, NaN, infinities, numeric strings, and booleans. */
+const integerFieldValueArb = (f: Extract<FieldSpec, { kind: 'integer' }>): fc.Arbitrary<unknown> => {
+  const max = f.max ?? f.min + 200;
+  return fc.oneof(
+    { weight: 6, arbitrary: fc.integer({ min: f.min, max }) },
+    {
+      weight: 1,
+      arbitrary: fc.constantFrom<unknown>(
+        f.min,
+        f.max ?? Number.MAX_SAFE_INTEGER,
+        -0,
+        f.min - 1,
+        (f.max ?? Number.MAX_SAFE_INTEGER) + 1,
+        2 ** 53,
+        -(2 ** 53),
+        1e21,
+      ),
+    },
+    {
+      weight: 2,
+      arbitrary: fc.oneof(
+        fc.integer({ min: f.min, max }).map((n) => n + 0.5),
+        fc.double({ noDefaultInfinity: false }),
+        fc.constantFrom<unknown>(Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 0.1, -0.5),
+      ),
+    },
+    {
+      weight: 2,
+      arbitrary: fc.oneof(
+        fc.integer({ min: f.min, max }).map((n) => String(n)),
+        fc.constantFrom<unknown>('', ' 1', '1e1', '0x1', 'NaN', 'Infinity'),
+        foreignValueArb,
+      ),
+    },
+  );
+};
+
+/** Strings from 0 to `maxLength + 1` code units (the boundary lengths are cheap repeats), plus non-strings. */
+const stringFieldValueArb = (f: Extract<FieldSpec, { kind: 'string' }>): fc.Arbitrary<unknown> =>
+  fc.oneof(
+    { weight: 6, arbitrary: editedText },
+    { weight: 1, arbitrary: fc.constantFrom('', ' ', '\n', '\r\n\t', '\u3000') },
+    {
+      weight: 1,
+      arbitrary: repeatedStringArb([0, 1, f.maxLength - 1, f.maxLength, f.maxLength + 1]),
+    },
+    { weight: 2, arbitrary: fc.oneof(fc.integer(), fc.constant(Number.NaN), foreignValueArb) },
+  );
+
+/** Enum members, near misses (case, padding, other enums), and non-strings. */
+const enumFieldValueArb = (f: Extract<FieldSpec, { kind: 'enum' }>): fc.Arbitrary<unknown> =>
+  fc.oneof(
+    { weight: 6, arbitrary: fc.constantFrom(...f.values) },
+    {
+      weight: 2,
+      arbitrary: fc.oneof(
+        fc.constantFrom(...f.values).map((v) => v.toUpperCase()),
+        fc.constantFrom(...f.values).map((v) => ` ${v}`),
+        fc.constantFrom(...f.values).map((v) => `${v} `),
+        outOfSetValueArb(f.values),
+      ),
+    },
+    { weight: 1, arbitrary: fc.oneof(fc.integer({ min: 0, max: 3 }), foreignValueArb) },
+  );
+
+/** One generated value for a field: of the right type and in bounds most of the time. */
+export const fieldValueArb = (f: FieldSpec): fc.Arbitrary<unknown> => {
+  switch (f.kind) {
+    case 'integer':
+      return integerFieldValueArb(f);
+    case 'string':
+      return stringFieldValueArb(f);
+    case 'enum':
+      return enumFieldValueArb(f);
+  }
+};
+
+/** Keys outside a tool's fields: prototype names, near misses, other tools' fields, unsafe characters. */
+export const extraInputKeyArb: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom(
+    '__proto__',
+    'constructor',
+    'prototype',
+    'toString',
+    'hasOwnProperty',
+    'valueOf',
+    'extra',
+    'Index',
+    'index ',
+    'TEXT',
+    'start-at',
+    'index\u0000',
+    '<script>alert(1)</script>',
+    '"; DROP TABLE',
+    '中文键',
+    'émoji😀',
+    '$',
+    '',
+    'a'.repeat(64),
+    'index',
+    'text',
+    'template',
+    'ratio',
+    'limit',
+    'start',
+    'advance',
+    'format',
+    'expected_text',
+  ),
+  fc.string({ maxLength: 40 }),
+);
+
+const ABSENT: unique symbol = Symbol('absent');
+
+/**
+ * Input objects for one tool: each field present or absent with a generated
+ * value, plus (sometimes) extra keys stored as own properties (so `__proto__`
+ * is data). A few objects inherit field values from their prototype or have
+ * a null prototype. Extra keys may collide with the tool's own fields; the
+ * later own value then wins.
+ */
+export const toolInputObjectArb = (name: ToolName): fc.Arbitrary<Record<string, unknown>> => {
+  const fields = toolDefinition(name).fields;
+  const present = fields.map((f) =>
+    fc.oneof(
+      { weight: f.required ? 8 : 3, arbitrary: fieldValueArb(f) },
+      { weight: f.required ? 1 : 2, arbitrary: fc.constant(ABSENT) },
+    ),
+  );
+  const extras = fc.oneof(
+    { weight: 4, arbitrary: fc.constant<Array<[string, unknown]>>([]) },
+    {
+      weight: 1,
+      arbitrary: fc.array(fc.tuple(extraInputKeyArb, fc.jsonValue({ maxDepth: 1 })), {
+        minLength: 1,
+        maxLength: 3,
+      }),
+    },
+  );
+  const protoKind = fc.oneof(
+    { weight: 8, arbitrary: fc.constant<'plain' | 'null' | 'inherited'>('plain') },
+    { weight: 1, arbitrary: fc.constantFrom<'plain' | 'null' | 'inherited'>('null', 'inherited') },
+  );
+  return fc.tuple(fc.tuple(...present), extras, protoKind).map(([values, extra, kind]) => {
+    const own: Array<[string, unknown]> = [];
+    fields.forEach((f, i) => {
+      if (values[i] !== ABSENT) own.push([f.name, values[i]]);
+    });
+    own.push(...extra);
+    const flat = objectWithEntries(own);
+    if (kind === 'plain') return flat;
+    if (kind === 'null') return defineEntries(Object.create(null) as Record<string, unknown>, own);
+    // Inherited: every field value lives on the prototype only, so it must count as absent.
+    const proto = objectWithEntries(fields.map((f, i) => [f.name, values[i] === ABSENT ? 1 : values[i]]));
+    return defineEntries(Object.create(proto) as Record<string, unknown>, extra);
+  });
+};
+
+/** Defines the pairs as own data properties (so `__proto__` never runs the setter). */
+function defineEntries(
+  target: Record<string, unknown>,
+  pairs: Iterable<readonly [string, unknown]>,
+): Record<string, unknown> {
+  for (const [k, v] of pairs) {
+    Object.defineProperty(target, k, { value: v, enumerable: true, writable: true, configurable: true });
+  }
+  return target;
+}
+
+/** Strings that are not JSON, or JSON of something other than a plain object. */
+const malformedJsonArb: fc.Arbitrary<string> = fc.constantFrom(
+  '',
+  ' ',
+  '{',
+  '}',
+  '{"index":',
+  "{'index': 1}",
+  '{index: 1}',
+  '{"a":1,}',
+  'undefined',
+  'NaN',
+  'null',
+  'true',
+  '42',
+  '"text"',
+  '[]',
+  '[{"index":0}]',
+  '{"index":0}}',
+);
+
+/** Top-level values that are not plain objects: null, arrays, scalars, functions, and `undefined`. */
+const nonObjectInputArb: fc.Arbitrary<unknown> = fc.constantFrom<unknown>(
+  undefined,
+  null,
+  0,
+  1,
+  -1,
+  Number.NaN,
+  Number.POSITIVE_INFINITY,
+  true,
+  false,
+  [],
+  [1, 2],
+  [{ index: 0 }],
+  () => ({ index: 0 }),
+  Symbol.for('input'),
+  10n,
+);
+
+/**
+ * Raw `execute` input for one tool: generated objects, JSON strings of them
+ * (valid JSON), malformed or non-object JSON strings, and non-object values
+ * including `undefined`.
+ */
+export const toolInputArb = (name: ToolName): fc.Arbitrary<unknown> => {
+  const objects = toolInputObjectArb(name);
+  return fc.oneof(
+    { weight: 6, arbitrary: objects },
+    { weight: 2, arbitrary: objects.map((o) => JSON.stringify(o)) },
+    { weight: 1, arbitrary: malformedJsonArb },
+    { weight: 1, arbitrary: nonObjectInputArb },
+  );
+};
+
+export interface ToolInputCase {
+  name: ToolName;
+  raw: unknown;
+}
+
+/** A tool name with a raw input generated for that tool (and sometimes for another tool). */
+export const toolInputCaseArb: fc.Arbitrary<ToolInputCase> = fc.oneof(
+  { weight: 5, arbitrary: toolNameArb.chain((name) => toolInputArb(name).map((raw) => ({ name, raw }))) },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(toolNameArb, toolNameArb)
+      .chain(([name, other]) => toolInputArb(other).map((raw) => ({ name, raw }))),
+  },
+);
+
+/** Gate views: four booleans and a scene count of 0 to 30 (0 often). */
+export const gateViewArb: fc.Arbitrary<GateView> = fc.record({
+  rendering: fc.boolean(),
+  presenting: fc.boolean(),
+  confirmationOpen: fc.boolean(),
+  editing: fc.boolean(),
+  sceneCount: fc.oneof(fc.constant(0), fc.integer({ min: 0, max: 30 })),
+});
+
+// ---- Scene edits (P107) ----------------------------------------------------
+
+/** Sentences that become one Automatic_Scene each; drawn with repetition so texts repeat. */
+const REPEATABLE_SENTENCES = [
+  'Revenue grew 45%.',
+  'We ship today.',
+  'We ship today.',
+  '我们今天讨论内容创作。',
+  '“Stay hungry.”',
+  'First, we plan.',
+  '2025年我们上线了。',
+  'Hello world!',
+  'Is this real?',
+] as const;
+
+/** Transcripts whose sentences often repeat (so ranks above 0 occur), or any feature transcript. */
+const repeatingTranscriptArb: fc.Arbitrary<string> = fc.oneof(
+  {
+    weight: 3,
+    arbitrary: fc
+      .tuple(
+        fc.array(fc.constantFrom(...REPEATABLE_SENTENCES), { maxLength: 12 }),
+        fc.constantFrom(' ', '\n', ''),
+      )
+      .map(([parts, sep]) => parts.join(sep)),
+  },
+  { weight: 1, arbitrary: featureTranscript },
+);
+
+export interface SceneEditCase {
+  /** The automatic storyboard (version 1.0). */
+  auto: Storyboard;
+  /** Automatic_Scenes (`auto.scenes`). */
+  autos: readonly Scene[];
+  /** occurrenceRanks of the automatic texts. */
+  ranks: readonly number[];
+  /** Scenes of `buildEditedStoryboard(auto, overrides)`. */
+  shown: readonly Scene[];
+  /** Overrides reconciled against `autos`. */
+  overrides: SceneOverrides;
+  /** Inside the list most of the time, sometimes outside (negative or past the end). */
+  index: number;
+  template: SceneTemplate;
+  /** Raw edit text: line breaks, blanks, the source text, the shown text, or free text. */
+  raw: string;
+}
+
+const insertLineBreaks = (s: string): string => s.replace(/ /g, '\n').replace(/^/, '\r\n');
+
+/** Automatic_Scene lists with repeated texts, reconciled overrides, an index, a template, and a raw text. */
+export const sceneEditCaseArb: fc.Arbitrary<SceneEditCase> = repeatingTranscriptArb.chain((text) => {
+  const auto = buildStoryboard(text, FIXED_CREATED_AT);
+  const autos = auto.scenes;
+  const ranks = occurrenceRanks(autos.map((s) => s.text));
+  const n = autos.length;
+  const indexArb =
+    n > 0
+      ? fc.oneof(
+          { weight: 6, arbitrary: fc.integer({ min: 0, max: n - 1 }) },
+          { weight: 1, arbitrary: fc.constantFrom(-1, n, n + 1, -7, 1000) },
+        )
+      : fc.constantFrom(0, -1, 1, 5);
+  return fc
+    .record({
+      overrides: overridesFor(autos, { maxUnrelated: 2 }).map((o) => reconcileOverrides(autos, o)),
+      index: indexArb,
+      template: sceneTemplate,
+      rawKind: fc.constantFrom(
+        'free',
+        'free',
+        'blank',
+        'source',
+        'source-broken',
+        'shown',
+        'shown-padded',
+      ),
+      free: editedText,
+      blank: fc.constantFrom('', ' ', '\n', '\r\n', '\t \u3000', '\r'),
+    })
+    .map(({ overrides, index, template, rawKind, free, blank }) => {
+      const shown = buildEditedStoryboard(auto, overrides).scenes;
+      const source = autos[index]?.text ?? free;
+      const shownText = shown[index]?.text ?? free;
+      const raw =
+        rawKind === 'free'
+          ? free
+          : rawKind === 'blank'
+            ? blank
+            : rawKind === 'source'
+              ? source
+              : rawKind === 'source-broken'
+                ? insertLineBreaks(source)
+                : rawKind === 'shown'
+                  ? shownText
+                  : `  ${shownText}\n`;
+      return { auto, autos, ranks, shown, overrides, index, template, raw };
+    });
+});
+
+// ---- Scene_Summaries and pages (P108) --------------------------------------
+
+const TEMPLATE_SOURCES: readonly TemplateSource[] = ['auto', 'manual'];
+
+/** One Scene_Summary (App_Snapshot scene) at `index` with the given text. */
+const snapshotSceneAt = (index: number, text: fc.Arbitrary<string>): fc.Arbitrary<SnapshotScene> =>
+  fc.record({
+    index: fc.constant(index),
+    text,
+    template: sceneTemplate,
+    templateSource: fc.constantFrom(...TEMPLATE_SOURCES),
+    durationMs: displayDuration,
+    edited: fc.boolean(),
+  });
+
+/** Scene lists whose `index` equals the array position, built from per-position texts. */
+const snapshotScenesFrom = (
+  text: fc.Arbitrary<string>,
+  maxLength: number,
+): fc.Arbitrary<SnapshotScene[]> =>
+  fc
+    .integer({ min: 0, max: maxLength })
+    .chain((count) => fc.tuple(...Array.from({ length: count }, (_, i) => snapshotSceneAt(i, text))))
+    .map((scenes) => [...scenes]);
+
+/** Scene_Summary lists of 0 to 80 scenes, `index` equal to position. */
+export const sceneSummariesArb: fc.Arbitrary<SnapshotScene[]> = snapshotScenesFrom(nonEmptyEditedText, 80);
+
+/** Page limits 1 to 25. */
+export const pageLimitArb: fc.Arbitrary<number> = fc.integer({ min: 1, max: 25 });
+
+/** Page starts for a list of `count` scenes: inside, at the end, and beyond it. */
+export const pageStartArb = (count: number): fc.Arbitrary<number> =>
+  fc.oneof(
+    { weight: 3, arbitrary: fc.integer({ min: 0, max: Math.max(0, count - 1) }) },
+    { weight: 1, arbitrary: fc.integer({ min: count, max: count + 40 }) },
+  );
+
+export interface StoryboardPageCase {
+  scenes: SnapshotScene[];
+  limit: number;
+  /** A start inside or beyond the list (for the empty-page check). */
+  start: number;
+}
+
+export const storyboardPageCaseArb: fc.Arbitrary<StoryboardPageCase> = fc
+  .tuple(sceneSummariesArb, pageLimitArb)
+  .chain(([scenes, limit]) => pageStartArb(scenes.length).map((start) => ({ scenes, limit, start })));
+
+// ---- App_Snapshots with marker text (P109) ---------------------------------
+
+/**
+ * A marker string that appears in no field name, enum value, file name,
+ * number, or fixed message of any Tool_Result. Every generated scene text
+ * (and every non-blank transcript) contains it.
+ */
+export const WEBMCP_MARKER = '⟪mk-q7Zx⟫';
+
+/** Text with the marker somewhere inside it (start, middle, or end). */
+export const markedTextArb: fc.Arbitrary<string> = fc
+  .tuple(
+    fc.oneof(fc.constant(''), editedText),
+    fc.oneof(fc.constant(''), editedText),
+  )
+  .map(([pre, post]) => `${pre}${WEBMCP_MARKER}${post}`);
+
+export interface AppSnapshotCase {
+  snapshot: AppSnapshot;
+  marker: string;
+}
+
+const renderViewArb = (sceneCount: number): fc.Arbitrary<AppSnapshot['render']> =>
+  fc.oneof(
+    fc.record({
+      phase: fc.constant('idle' as const),
+      notice: fc.constantFrom<'webm' | 'hidden' | 'failed' | null>(null, 'webm', 'hidden', 'failed'),
+    }),
+    fc
+      .integer({ min: 1, max: Math.max(1, sceneCount) })
+      .chain((sceneTotal) =>
+        fc.record({
+          phase: fc.constant('rendering' as const),
+          percent: fc.integer({ min: 0, max: 100 }),
+          sceneNumber: fc.integer({ min: 1, max: sceneTotal }),
+          sceneTotal: fc.constant(sceneTotal),
+        }),
+      ),
+  );
+
+const presentationViewArb: fc.Arbitrary<AppSnapshot['presentation']> = fc.option(
+  fc.record({
+    surface: fc.constantFrom<SurfaceKind>('pending', 'fullscreen', 'overlay'),
+    advance: fc.constantFrom<AdvanceMode>('manual', 'auto'),
+  }),
+  { nil: null },
+);
+
+const snapshotVideoArb: fc.Arbitrary<AppSnapshot['video']> = fc.oneof(
+  fc.record({ supported: fc.constant(true as const), container: fc.constantFrom<'mp4' | 'webm'>('mp4', 'webm') }),
+  fc.constant({ supported: false as const }),
+);
+
+/**
+ * App_Snapshots of 0 to 30 scenes whose texts all contain `WEBMCP_MARKER`, in
+ * every render, presenter, confirmation, and editing state. The transcript
+ * holds the scene texts (so it contains the marker) or is blank.
+ */
+export const appSnapshotCaseArb: fc.Arbitrary<AppSnapshotCase> = snapshotScenesFrom(markedTextArb, 30).chain(
+  (scenes) =>
+    fc
+      .record({
+        transcriptKind: fc.constantFrom('scenes', 'scenes', 'marker-only', 'blank'),
+        currentIndex: scenes.length > 0 ? fc.integer({ min: 0, max: scenes.length - 1 }) : fc.constant(0),
+        playing: fc.boolean(),
+        aspectRatio: aspectRatioIdArb,
+        exportFormat: fc.constantFrom(...EXPORT_FORMATS),
+        subtitleFormat: fc.constantFrom(...SUBTITLE_FORMATS),
+        video: snapshotVideoArb,
+        render: renderViewArb(scenes.length),
+        presentation: presentationViewArb,
+        confirmationOpen: fc.boolean(),
+        editing: fc.boolean(),
+      })
+      .map(({ transcriptKind, ...rest }) => {
+        const transcriptText =
+          transcriptKind === 'scenes'
+            ? scenes.map((s) => s.text).join(' ')
+            : transcriptKind === 'marker-only'
+              ? `Intro ${WEBMCP_MARKER}.`
+              : '';
+        const snapshot: AppSnapshot = { transcript: transcriptText, scenes, ...rest };
+        return { snapshot, marker: WEBMCP_MARKER };
+      }),
+);
+
+// ---- Transcript pairs (P110) -----------------------------------------------
+
+export interface TranscriptPairCase {
+  kind: TranscriptKind;
+  current: string;
+  sample: string;
+  /** The tool's text (used by set_transcript; ignored by the other two kinds). */
+  text: string;
+}
+
+const blankTextArb: fc.Arbitrary<string> = fc.constantFrom('', ' ', '\n', '\t\r\n', '\u3000', '\u00a0 ');
+
+/**
+ * Current transcript, sample transcript, tool kind, and tool text, with the
+ * equal cases (current equals the text or the sample, or equals it except
+ * for padding) and blank current and tool texts.
+ */
+export const transcriptPairArb: fc.Arbitrary<TranscriptPairCase> = fc
+  .record({
+    kind: fc.constantFrom<TranscriptKind>('set_transcript', 'load_sample', 'clear_transcript'),
+    sample: fc.oneof({ weight: 3, arbitrary: fc.constant(SAMPLE_TRANSCRIPT) }, { weight: 2, arbitrary: transcript }),
+    textKind: fc.constantFrom('free', 'free', 'blank', 'sample'),
+    currentKind: fc.constantFrom('free', 'blank', 'empty', 'text', 'text', 'sample', 'sample', 'text-padded'),
+    freeText: transcript,
+    freeCurrent: transcript,
+    blank: blankTextArb,
+  })
+  .map(({ kind, sample, textKind, currentKind, freeText, freeCurrent, blank }) => {
+    const text = textKind === 'free' ? freeText : textKind === 'blank' ? blank : sample;
+    const current =
+      currentKind === 'free'
+        ? freeCurrent
+        : currentKind === 'blank'
+          ? blank
+          : currentKind === 'empty'
+            ? ''
+            : currentKind === 'text'
+              ? text
+              : currentKind === 'sample'
+                ? sample
+                : ` ${text}\n`;
+    return { kind, current, sample, text };
+  });
+
+// ---- modelContext member shapes (P111) -------------------------------------
+
+export type ContextMemberShape =
+  | 'host-missing'
+  | 'host-null'
+  | 'missing'
+  | 'null'
+  | 'number'
+  | 'string'
+  | 'no-register'
+  | 'non-function-register'
+  | 'throwing-getter'
+  | 'throwing-register-getter'
+  | 'valid'
+  | 'valid-inherited';
+
+export interface ContextHostCase {
+  /** The `document` or `navigator` stand-in (may be undefined or null). */
+  host: unknown;
+  shape: ContextMemberShape;
+  /** True exactly when `host.modelContext` is a non-null object with a function `registerTool`. */
+  valid: boolean;
+  /** The `modelContext` object when `valid`, else null (compare by identity). */
+  context: object | null;
+}
+
+const VALID_SHAPES: ReadonlySet<ContextMemberShape> = new Set<ContextMemberShape>(['valid', 'valid-inherited']);
+
+/** Host object whose fast-check printout never reads `modelContext` (its getter may throw). */
+function contextHost(shape: ContextMemberShape, define: (host: object) => void): object {
+  const host: Record<PropertyKey, unknown> = {};
+  define(host);
+  Object.defineProperty(host, fc.toStringMethod, { value: () => `host(${shape})`, enumerable: false });
+  return host;
+}
+
+const withMember = (value: unknown) => (host: object) =>
+  Object.defineProperty(host, 'modelContext', { value, enumerable: true, configurable: true });
+
+const throwingGetter = (name: string) => (host: object) =>
+  Object.defineProperty(host, name, {
+    get() {
+      throw new Error(`${name} getter throws`);
+    },
+    enumerable: true,
+    configurable: true,
+  });
+
+function buildContextHost(shape: ContextMemberShape, variant: number, withWait: boolean): ContextHostCase {
+  const registerTool = (): undefined => undefined;
+  let context: object | null = null;
+  let host: unknown;
+  switch (shape) {
+    case 'host-missing':
+      host = undefined;
+      break;
+    case 'host-null':
+      host = null;
+      break;
+    case 'missing':
+      host = contextHost(shape, () => undefined);
+      break;
+    case 'null':
+      host = contextHost(shape, withMember(null));
+      break;
+    case 'number':
+      host = contextHost(shape, withMember([0, 42, Number.NaN][variant % 3]));
+      break;
+    case 'string':
+      host = contextHost(shape, withMember(['', 'modelContext', 'registerTool'][variant % 3]));
+      break;
+    case 'no-register':
+      host = contextHost(shape, withMember(variant % 2 === 0 ? {} : { waitForToolsUntil: () => undefined }));
+      break;
+    case 'non-function-register':
+      host = contextHost(
+        shape,
+        withMember({ registerTool: [null, 1, 'registerTool', {}, true][variant % 5] }),
+      );
+      break;
+    case 'throwing-getter':
+      host = contextHost(shape, throwingGetter('modelContext'));
+      break;
+    case 'throwing-register-getter': {
+      const member = {};
+      throwingGetter('registerTool')(member);
+      Object.defineProperty(member, fc.toStringMethod, { value: () => 'throwingRegister', enumerable: false });
+      host = contextHost(shape, withMember(member));
+      break;
+    }
+    case 'valid': {
+      const member: Record<string, unknown> = { registerTool };
+      if (withWait) member.waitForToolsUntil = () => undefined;
+      context = member;
+      host = contextHost(shape, withMember(member));
+      break;
+    }
+    case 'valid-inherited': {
+      const member = Object.create({ registerTool }) as object;
+      context = member;
+      host = contextHost(shape, withMember(member));
+      break;
+    }
+  }
+  return { host, shape, valid: VALID_SHAPES.has(shape), context };
+}
+
+const CONTEXT_SHAPES: readonly ContextMemberShape[] = [
+  'host-missing',
+  'host-null',
+  'missing',
+  'null',
+  'number',
+  'string',
+  'no-register',
+  'non-function-register',
+  'throwing-getter',
+  'throwing-register-getter',
+  'valid',
+  'valid-inherited',
+];
+
+/** One `document` or `navigator` stand-in with a `modelContext` member of the given shape (fresh objects each run). */
+export const contextHostArb: fc.Arbitrary<ContextHostCase> = fc
+  .tuple(
+    fc.oneof(
+      { weight: 3, arbitrary: fc.constantFrom(...CONTEXT_SHAPES) },
+      { weight: 1, arbitrary: fc.constantFrom<ContextMemberShape>('valid', 'valid-inherited') },
+    ),
+    fc.nat({ max: 29 }),
+    fc.boolean(),
+  )
+  .map(([shape, variant, withWait]) => buildContextHost(shape, variant, withWait));
+
+export interface ContextEnvCase {
+  env: DetectEnv;
+  document: ContextHostCase;
+  navigator: ContextHostCase;
+}
+
+/** A Detect_Env built from two independent host shapes. */
+export const contextEnvArb: fc.Arbitrary<ContextEnvCase> = fc
+  .tuple(contextHostArb, contextHostArb)
+  .map(([document, navigator]) => ({ env: { document: document.host, navigator: navigator.host }, document, navigator }));
+
+// ---- Origin_Trial_Token strings (P112) -------------------------------------
+
+/** The fixed invalid-token message of the design (Error Handling); it never contains the token. */
+export const ORIGIN_TRIAL_INVALID_MESSAGE =
+  `${ORIGIN_TRIAL_ENV} is not a valid origin trial token ` +
+  `(allowed: A-Z a-z 0-9 + / =, at most ${MAX_TOKEN_LENGTH} characters)`;
+
+const TOKEN_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+const TOKEN_PATTERN_REF = /^[A-Za-z0-9+/=]+$/;
+
+/** Characters `String.prototype.trim` removes. */
+const TRIMMED_WHITESPACE = [' ', '\t', '\n', '\r', '\v', '\f', '\u00a0', '\u3000', '\ufeff', '\u2028'] as const;
+
+/** Characters outside `A-Za-z0-9+/=`, including whitespace that is inside the token (not trimmed). */
+const OUTSIDE_TOKEN_CHARS = [
+  '-', '_', '.', '~', '!', '"', "'", '`', '<', '>', '&', '(', ')', ',', ':', ';', '?', '@',
+  '[', ']', '{', '}', '|', '^', '*', '$', '%', '#', '\\', ' ', '\t', '\n', '\u0000',
+  'é', '中', '😀', '\u00a0', '\ud800',
+] as const;
+
+const tokenBodyArb = (minLength: number, maxLength: number): fc.Arbitrary<string> =>
+  fc
+    .array(fc.constantFrom(...TOKEN_ALPHABET.split('')), { minLength, maxLength })
+    .map((cs) => cs.join(''));
+
+const paddingArb: fc.Arbitrary<string> = fc
+  .array(fc.constantFrom(...TRIMMED_WHITESPACE), { maxLength: 3 })
+  .map((cs) => cs.join(''));
+
+/** Tokens of an exact length from a short repeated seed (cheap even at 4,100 characters). */
+const tokenOfLengthArb = (lengths: { min: number; max: number }): fc.Arbitrary<string> =>
+  fc
+    .tuple(fc.integer(lengths), tokenBodyArb(1, 16))
+    .map(([n, seed]) => seed.repeat(Math.ceil(n / seed.length)).slice(0, n));
+
+export type TokenExpectation = 'none' | 'tag' | 'invalid';
+
+export interface TokenCase {
+  raw: string | undefined;
+  /** `raw.trim()`, or undefined for undefined input. */
+  trimmed: string | undefined;
+  /** By the rule of criteria 2.1 to 2.3: blank is none; 1 to 4096 characters of the alphabet is tag. */
+  expected: TokenExpectation;
+  /** True when the trimmed input occurs inside ORIGIN_TRIAL_INVALID_MESSAGE (only possible for short inputs). */
+  isSubstringOfMessage: boolean;
+}
+
+function tokenCase(raw: string | undefined): TokenCase {
+  const trimmed = raw?.trim();
+  let expected: TokenExpectation;
+  if (trimmed === undefined || trimmed === '') expected = 'none';
+  else if (trimmed.length <= MAX_TOKEN_LENGTH && TOKEN_PATTERN_REF.test(trimmed)) expected = 'tag';
+  else expected = 'invalid';
+  const isSubstringOfMessage =
+    trimmed !== undefined && trimmed !== '' && ORIGIN_TRIAL_INVALID_MESSAGE.includes(trimmed);
+  return { raw, trimmed, expected, isSubstringOfMessage };
+}
+
+/**
+ * Raw Origin_Trial_Token values tagged with the expected outcome: `undefined`,
+ * blank strings, whitespace-padded valid tokens, tokens with one character
+ * outside the alphabet, and tokens of 4,090 to 4,100 characters. May include
+ * invalid inputs that occur inside the fixed message (see `isSubstringOfMessage`).
+ */
+export const taggedTokenCaseArb: fc.Arbitrary<TokenCase> = fc
+  .oneof(
+    { weight: 1, arbitrary: fc.constant<string | undefined>(undefined) },
+    { weight: 1, arbitrary: paddingArb },
+    {
+      weight: 3,
+      arbitrary: fc.tuple(paddingArb, tokenBodyArb(1, 80), paddingArb).map(([a, t, b]) => a + t + b),
+    },
+    {
+      weight: 4,
+      arbitrary: fc
+        .tuple(
+          paddingArb,
+          tokenBodyArb(0, 20),
+          fc.oneof(
+            { weight: 3, arbitrary: fc.constantFrom(...OUTSIDE_TOKEN_CHARS) },
+            {
+              weight: 1,
+              arbitrary: fc
+                .string({ unit: 'binary', minLength: 1, maxLength: 1 })
+                .filter((c) => !TOKEN_PATTERN_REF.test(c)),
+            },
+          ),
+          tokenBodyArb(0, 20),
+          paddingArb,
+        )
+        .map(([a, pre, bad, post, b]) => a + pre + bad + post + b),
+    },
+    {
+      weight: 2,
+      arbitrary: fc
+        .tuple(paddingArb, tokenOfLengthArb({ min: MAX_TOKEN_LENGTH - 6, max: MAX_TOKEN_LENGTH + 4 }), paddingArb)
+        .map(([a, t, b]) => a + t + b),
+    },
+  )
+  .map(tokenCase);
+
+/**
+ * Like `taggedTokenCaseArb`, without invalid inputs whose trimmed text occurs
+ * in the fixed message (for example `A-Z`, `(`, or `_`), so a property can
+ * require that the message never contains the trimmed input.
+ */
+export const tokenCaseArb: fc.Arbitrary<TokenCase> = taggedTokenCaseArb.filter(
+  (c) => !(c.expected === 'invalid' && c.isSubstringOfMessage),
+);
+
+// ---------------------------------------------------------------------------
+// scenebeat-help-guide (P115 to P118): guide inline text, blocks, sections and
+// section lists, image refs, Guide_Image specs and guide file maps, and
+// Help_Gate event sequences
+// ---------------------------------------------------------------------------
+
+// ----- Guide inline text (P115, P116) -----------------------------------------
+
+/** Astral (two UTF-16 units, one code point) and BMP characters mixed. */
+const GUIDE_ASTRAL_TEXTS = ['😀', '𝒜', '🎬', '𠀀字', 'a😀b', '🇨🇳'] as const;
+
+/** Any short text: plain, astral, empty, or whitespace. */
+export const guideTextArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 3, arbitrary: fc.string({ maxLength: 12 }) },
+  { weight: 2, arbitrary: fc.string({ unit: 'binary', maxLength: 8 }) },
+  {
+    weight: 2,
+    arbitrary: fc.constantFrom('Load sample', 'Present', '字幕', 'Tip', ...GUIDE_ASTRAL_TEXTS),
+  },
+  { weight: 1, arbitrary: fc.constantFrom('', ' ', '  \t', '\n') },
+);
+
+/** Text with at least one non-whitespace character. */
+export const guideFilledTextArb: fc.Arbitrary<string> = fc
+  .tuple(fc.constantFrom('A', 'Scenes', '场景', '😀'), fc.string({ maxLength: 10 }))
+  .map(([head, tail]) => head + tail);
+
+/** A title that is text, empty, or whitespace only. */
+export const guideTitleArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 3, arbitrary: guideFilledTextArb },
+  { weight: 1, arbitrary: fc.constantFrom('', ' ', '\t', ' \n ') },
+);
+
+const guideKeyArb: fc.Arbitrary<string> = fc.constantFrom(
+  'ArrowRight',
+  'ArrowLeft',
+  'PageDown',
+  ' ',
+  'Enter',
+  'Escape',
+  'Alt',
+  'Shift',
+  'F5',
+  'b',
+);
+
+/** A plain string or one of the four marked kinds. */
+export const guideInlineArb: fc.Arbitrary<Inline> = fc.oneof(
+  { weight: 3, arbitrary: guideTextArb },
+  { weight: 1, arbitrary: guideTextArb.map((text): Inline => ({ k: 'strong', text })) },
+  { weight: 1, arbitrary: guideTextArb.map((text): Inline => ({ k: 'code', text })) },
+  { weight: 1, arbitrary: guideTextArb.map((text): Inline => ({ k: 'ui', text })) },
+  {
+    weight: 1,
+    arbitrary: fc.array(guideKeyArb, { minLength: 1, maxLength: 2 }).map((keys): Inline => ({ k: 'keys', keys })),
+  },
+);
+
+export const guideRichTextArb: fc.Arbitrary<RichText> = fc.array(guideInlineArb, { maxLength: 4 });
+
+// ----- Guide blocks (P115) ------------------------------------------------------
+
+/** Files Guide_Image refs and figures draw from, so figures are known or not and images used or not. */
+export const GUIDE_REF_FILES = ['player.png', 'scenes.png', 'present.png', 'export.png', 'offline.png'] as const;
+
+/** Figure files never in GUIDE_REF_FILES. */
+const GUIDE_UNKNOWN_FILES = ['missing.png', 'Player.png', ''] as const;
+
+/** A valid lowercase kebab-case id: 1 to 3 parts of 1 to 6 `[a-z0-9]`. */
+export const guideValidIdArb: fc.Arbitrary<string> = fc
+  .array(
+    fc.string({
+      unit: fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789'.split('')),
+      minLength: 1,
+      maxLength: 6,
+    }),
+    { minLength: 1, maxLength: 3 },
+  )
+  .map((parts) => parts.join('-'));
+
+/** A table whose rows have the header's cell count or a different one (0 to 3 rows). */
+const guideTableArb: fc.Arbitrary<GuideBlock> = fc
+  .integer({ min: 0, max: 4 })
+  .chain((columns) =>
+    fc.record({
+      kind: fc.constant('table' as const),
+      id: guideValidIdArb,
+      caption: guideTextArb,
+      header: fc.array(guideTextArb, { minLength: columns, maxLength: columns }),
+      rows: fc.array(
+        fc.oneof(
+          { weight: 3, arbitrary: fc.constant(columns) },
+          { weight: 1, arbitrary: fc.integer({ min: 0, max: 6 }) },
+        ).chain((cells) => fc.array(guideRichTextArb, { minLength: cells, maxLength: cells })),
+        { maxLength: 3 },
+      ),
+      rowHeaders: fc.boolean(),
+    }),
+  );
+
+/** One block of any kind, with broken variants (blank subheadings, ragged tables, unknown figures). */
+export const guideBlockArb: fc.Arbitrary<GuideBlock> = fc.oneof(
+  {
+    weight: 2,
+    arbitrary: fc.record({ kind: fc.constant('paragraph' as const), text: guideRichTextArb, lead: fc.boolean() }),
+  },
+  { weight: 2, arbitrary: fc.record({ kind: fc.constant('subheading' as const), title: guideTitleArb }) },
+  {
+    weight: 1,
+    arbitrary: fc.record({
+      kind: fc.constant('list' as const),
+      style: fc.constantFrom('bullets' as const, 'steps' as const),
+      items: fc.array(guideRichTextArb, { maxLength: 3 }),
+    }),
+  },
+  { weight: 2, arbitrary: guideTableArb },
+  {
+    weight: 1,
+    arbitrary: fc.record(
+      {
+        kind: fc.constant('note' as const),
+        tone: fc.constantFrom<NoteTone>('tip', 'limit', 'privacy'),
+        title: guideTextArb,
+        text: guideRichTextArb,
+      },
+      { requiredKeys: ['kind', 'tone', 'text'] },
+    ),
+  },
+  {
+    weight: 2,
+    arbitrary: fc.record({
+      kind: fc.constant('figure' as const),
+      file: fc.oneof(
+        { weight: 3, arbitrary: fc.constantFrom(...GUIDE_REF_FILES) },
+        { weight: 1, arbitrary: fc.constantFrom(...GUIDE_UNKNOWN_FILES) },
+      ),
+    }),
+  },
+);
+
+/** An empty block list (1 in 4) or 1 to 6 blocks. */
+export const guideBlocksArb: fc.Arbitrary<GuideBlock[]> = fc.oneof(
+  { weight: 1, arbitrary: fc.constant<GuideBlock[]>([]) },
+  { weight: 3, arbitrary: fc.array(guideBlockArb, { minLength: 1, maxLength: 6 }) },
+);
+
+// ----- Guide sections (P115, P116) --------------------------------------------------
+
+/**
+ * Section ids from a small pool so repeats occur; includes the other SceneBeat
+ * page ids with and without their `sb-` prefix (P116).
+ */
+const GUIDE_ID_POOL = [
+  'getting-started',
+  'scenes',
+  'step-1',
+  'step-2',
+  'step-3',
+  'sb-step-1',
+  'sb-scenes',
+  ...PANELS.map((panel) => `tab-${panel}`),
+  `sb-tab-${PANELS[0]}`,
+  'ai-assistant',
+  'a1',
+] as const;
+
+/** Strings that break SECTION_ID_PATTERN. */
+const GUIDE_INVALID_IDS = ['', ' ', 'Getting-started', 'a--b', '-a', 'a-', 'a_b', 'a b', 'é', 'step 1', 'a-😀'] as const;
+
+/** A string Section_Id: valid (generated or pooled) or invalid. */
+export const guideStringIdArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 2, arbitrary: guideValidIdArb },
+  { weight: 3, arbitrary: fc.constantFrom(...GUIDE_ID_POOL) },
+  { weight: 1, arbitrary: fc.constantFrom(...GUIDE_INVALID_IDS) },
+);
+
+/** A Section_Id value as the checker sees it: a string, or (rarely) not a string. */
+export const guideIdArb: fc.Arbitrary<unknown> = fc.oneof(
+  { weight: 9, arbitrary: guideStringIdArb },
+  { weight: 1, arbitrary: fc.constantFrom<unknown>(undefined, null, 7, { id: 'scenes' }, ['scenes']) },
+);
+
+/** A section as the Guide_Checker reads it; `id` may be a non-string. */
+export interface GuideSectionInput {
+  id: unknown;
+  title: string;
+  blocks: GuideBlock[];
+}
+
+export const guideSectionInputArb: fc.Arbitrary<GuideSectionInput> = fc.record({
+  id: guideIdArb,
+  title: guideTitleArb,
+  blocks: guideBlocksArb,
+});
+
+/** 0 to 14 sections for the Guide_Checker (P115). */
+export const guideSectionInputsArb: fc.Arbitrary<GuideSectionInput[]> = fc.array(guideSectionInputArb, {
+  maxLength: 14,
+  size: 'max',
+});
+
+/** 0 to 14 typed sections with string ids and titles, duplicates included (P116). */
+export const guideSectionsArb: fc.Arbitrary<GuideSection[]> = fc.array(
+  fc.record({ id: guideStringIdArb, title: guideTitleArb, blocks: guideBlocksArb }),
+  { maxLength: 14, size: 'max' },
+);
+
+/** 0 to 14 sections whose ids are distinct and match SECTION_ID_PATTERN (P116). */
+export const guideDistinctSectionsArb: fc.Arbitrary<GuideSection[]> = fc
+  .uniqueArray(
+    fc.oneof(
+      { weight: 1, arbitrary: guideValidIdArb },
+      { weight: 1, arbitrary: fc.constantFrom(...GUIDE_ID_POOL) },
+    ),
+    { maxLength: 14, size: 'max' },
+  )
+  .chain((ids) =>
+    fc
+      .array(fc.tuple(guideTitleArb, guideBlocksArb), { minLength: ids.length, maxLength: ids.length })
+      .map((rest) => ids.map((id, i): GuideSection => ({ id, title: rest[i]![0], blocks: rest[i]![1] }))),
+  );
+
+// ----- Guide image refs (P115) ---------------------------------------------------------
+
+const GUIDE_ALT_CHARS = ['a', 'Z', ' ', 'é', '中', '😀', '𝒜', '🎬'] as const;
+
+/** Exactly `length` code points, mixing astral and BMP characters. */
+function guideAltOfLength(length: number): fc.Arbitrary<string> {
+  return fc
+    .array(fc.constantFrom(...GUIDE_ALT_CHARS), { minLength: length, maxLength: length })
+    .map((chars) => chars.join(''));
+}
+
+/** Alt text: empty, whitespace, short, or around MAX_ALT_LENGTH code points. */
+export const guideAltArb: fc.Arbitrary<string> = fc.oneof(
+  { weight: 1, arbitrary: fc.constantFrom('', ' ', '\t\n') },
+  { weight: 3, arbitrary: guideTextArb },
+  {
+    weight: 2,
+    arbitrary: fc.integer({ min: MAX_ALT_LENGTH - 3, max: MAX_ALT_LENGTH + 3 }).chain(guideAltOfLength),
+  },
+);
+
+export const guideImageRefArb: fc.Arbitrary<GuideImageRef> = fc.record({
+  file: fc.constantFrom(...GUIDE_REF_FILES),
+  alt: guideAltArb,
+  caption: fc.oneof(
+    { weight: 3, arbitrary: guideFilledTextArb },
+    { weight: 1, arbitrary: fc.constantFrom('', '  ') },
+  ),
+});
+
+/** 0 to 6 image refs (files may repeat). */
+export const guideImageRefsArb: fc.Arbitrary<GuideImageRef[]> = fc.array(guideImageRefArb, { maxLength: 6 });
+
+/** Sections and images together: figures and images share GUIDE_REF_FILES (P115). */
+export const guideContentArb: fc.Arbitrary<{ sections: GuideSectionInput[]; images: GuideImageRef[] }> =
+  fc.record({ sections: guideSectionInputsArb, images: guideImageRefsArb });
+
+// ----- Guide_Image specs and file maps (P117) --------------------------------------------
+
+/** Spec file names: a small pool so duplicates occur. */
+export const GUIDE_IMAGE_FILES = ['contents.png', 'player.png', 'scenes.png', 'present.png', 'export.png'] as const;
+
+/** Names only an extra file uses. */
+const GUIDE_EXTRA_FILES = ['old.png', 'notes.txt', '.DS_Store'] as const;
+
+/** Sides: even, odd, zero, around MAX_GUIDE_SIDE, up to 2000. */
+export const guideSideArb: fc.Arbitrary<number> = fc.oneof(
+  { weight: 4, arbitrary: fc.integer({ min: 1, max: 800 }).map((n) => n * 2) },
+  { weight: 2, arbitrary: fc.integer({ min: 0, max: 999 }).map((n) => n * 2 + 1) },
+  { weight: 1, arbitrary: fc.constant(0) },
+  { weight: 2, arbitrary: fc.integer({ min: MAX_GUIDE_SIDE - 3, max: MAX_GUIDE_SIDE + 3 }) },
+  { weight: 1, arbitrary: fc.integer({ min: MAX_GUIDE_SIDE + 1, max: 2000 }) },
+);
+
+/** 0 to 10 specs. */
+export const guideImageSpecsArb: fc.Arbitrary<GuideImageSpec[]> = fc.array(
+  fc.record({ file: fc.constantFrom(...GUIDE_IMAGE_FILES), width: guideSideArb, height: guideSideArb }),
+  { maxLength: 10, size: 'max' },
+);
+
+/** How a named file is present: missing, a PNG of the declared or another size, a JPEG, or unknown bytes. */
+type GuideFileChoice =
+  | { kind: 'missing' }
+  | { kind: 'png-declared' }
+  | { kind: 'png-other'; width: number; height: number }
+  | { kind: 'jpeg'; jpeg: JpegSpec }
+  | { kind: 'other'; bytes: Uint8Array };
+
+const guideFileChoiceArb: fc.Arbitrary<GuideFileChoice> = fc.oneof(
+  { weight: 1, arbitrary: fc.constant<GuideFileChoice>({ kind: 'missing' }) },
+  { weight: 6, arbitrary: fc.constant<GuideFileChoice>({ kind: 'png-declared' }) },
+  {
+    weight: 1,
+    arbitrary: fc
+      .tuple(fc.integer({ min: 1, max: 2000 }), fc.integer({ min: 1, max: 2000 }))
+      .map(([width, height]): GuideFileChoice => ({ kind: 'png-other', width, height })),
+  },
+  { weight: 1, arbitrary: jpegSpecArb().map((jpeg): GuideFileChoice => ({ kind: 'jpeg', jpeg })) },
+  { weight: 1, arbitrary: unreadableBytesArb.map((bytes): GuideFileChoice => ({ kind: 'other', bytes })) },
+);
+
+/** About 1 in 20 files: padded to just under, at, or over MAX_GUIDE_IMAGE_BYTES. */
+const guidePaddedToArb: fc.Arbitrary<number | null> = fc.oneof(
+  { weight: 19, arbitrary: fc.constant(null) },
+  {
+    weight: 1,
+    arbitrary: fc.constantFrom(
+      MAX_GUIDE_IMAGE_BYTES - 1,
+      MAX_GUIDE_IMAGE_BYTES,
+      MAX_GUIDE_IMAGE_BYTES + 1,
+      MAX_GUIDE_IMAGE_BYTES + 4096,
+    ),
+  },
+);
+
+/** About 1 in 20 maps: spread a total just under, at, or over MAX_GUIDE_SET_BYTES over the present files. */
+const guideTotalArb: fc.Arbitrary<number | null> = fc.oneof(
+  { weight: 19, arbitrary: fc.constant(null) },
+  {
+    weight: 1,
+    arbitrary: fc.constantFrom(
+      MAX_GUIDE_SET_BYTES - 1,
+      MAX_GUIDE_SET_BYTES,
+      MAX_GUIDE_SET_BYTES + 1,
+      MAX_GUIDE_SET_BYTES + 8192,
+    ),
+  },
+);
+
+/**
+ * Input for `checkGuideImages`: the specs and the file map of the guide
+ * directory. `fileSpecs` records how each file was made (P117's reference
+ * model reads sizes and formats from it). Printed as a summary, not as bytes.
+ */
+export interface GuideImageCase {
+  specs: GuideImageSpec[];
+  files: Map<string, Uint8Array>;
+  fileSpecs: Map<string, ScreenshotFileSpec>;
+}
+
+function guideFileSpecOf(
+  choice: Exclude<GuideFileChoice, { kind: 'missing' }>,
+  declared: GuideImageSpec,
+  paddedTo: number | null,
+): ScreenshotFileSpec {
+  switch (choice.kind) {
+    case 'png-declared':
+      // A PNG side is at least 1, so a declared 0 gives a 1 px side (a `size` mismatch).
+      return { kind: 'png', width: Math.max(1, declared.width), height: Math.max(1, declared.height), paddedTo };
+    case 'png-other':
+      return { kind: 'png', width: choice.width, height: choice.height, paddedTo };
+    case 'jpeg':
+      return { kind: 'jpeg', jpeg: choice.jpeg, paddedTo };
+    case 'other':
+      return { kind: 'other', bytes: choice.bytes };
+  }
+}
+
+/** The header bytes of a spec without padding. */
+function guideHeadLength(spec: ScreenshotFileSpec): number {
+  return screenshotFileBytes({ ...spec, ...(spec.kind === 'other' ? {} : { paddedTo: null }) }).length;
+}
+
+/**
+ * Specs plus a file map: per spec file name (first spec wins) a missing file
+ * or a PNG (`encodePngHeader`, declared or other size), JPEG, or unknown bytes;
+ * 0 to 3 extra files. Each file is one `Uint8Array` allocation.
+ */
+export const guideImageCaseArb: fc.Arbitrary<GuideImageCase> = guideImageSpecsArb.chain((specs) => {
+  const firstByName = new Map<string, GuideImageSpec>();
+  for (const spec of specs) if (!firstByName.has(spec.file)) firstByName.set(spec.file, spec);
+  const names = [...firstByName.keys()];
+  return fc
+    .record({
+      choices: fc.array(fc.tuple(guideFileChoiceArb, guidePaddedToArb), {
+        minLength: names.length,
+        maxLength: names.length,
+      }),
+      extras: fc.uniqueArray(
+        fc.tuple(
+          fc.constantFrom(...GUIDE_EXTRA_FILES, ...GUIDE_IMAGE_FILES),
+          fc.integer({ min: 2, max: 1600 }),
+          fc.integer({ min: 2, max: 1600 }),
+        ),
+        { maxLength: 3, selector: ([name]) => name },
+      ),
+      total: guideTotalArb,
+    })
+    .map(({ choices, extras, total }) => {
+      const fileSpecs = new Map<string, ScreenshotFileSpec>();
+      names.forEach((name, i) => {
+        const [choice, paddedTo] = choices[i]!;
+        if (choice.kind === 'missing') return;
+        fileSpecs.set(name, guideFileSpecOf(choice, firstByName.get(name)!, paddedTo));
+      });
+      for (const [name, width, height] of extras) {
+        if (!fileSpecs.has(name) && !firstByName.has(name)) {
+          fileSpecs.set(name, { kind: 'png', width, height, paddedTo: null });
+        }
+      }
+      // Spread the total over the named PNG and JPEG files (unknown bytes stay as they are).
+      if (total !== null) {
+        const padded = names.filter((name) => {
+          const spec = fileSpecs.get(name);
+          return spec !== undefined && spec.kind !== 'other';
+        });
+        const fixed = names.reduce((sum, name) => {
+          const spec = fileSpecs.get(name);
+          return spec !== undefined && spec.kind === 'other' ? sum + spec.bytes.length : sum;
+        }, 0);
+        const share = Math.floor(Math.max(0, total - fixed) / Math.max(1, padded.length));
+        padded.forEach((name, i) => {
+          const spec = fileSpecs.get(name)!;
+          if (spec.kind === 'other') return;
+          const rest = i === padded.length - 1 ? Math.max(0, total - fixed) - share * (padded.length - 1) : share;
+          fileSpecs.set(name, { ...spec, paddedTo: Math.max(rest, guideHeadLength(spec)) });
+        });
+      }
+      const files = new Map<string, Uint8Array>();
+      for (const [name, spec] of fileSpecs) files.set(name, screenshotFileBytes(spec));
+      const summary = (): string =>
+        `GuideImageCase(specs=${JSON.stringify(specs)}, files=${JSON.stringify(
+          [...files].map(([name, bytes]) => {
+            const spec = fileSpecs.get(name)!;
+            const made = spec.kind === 'png' ? `png ${spec.width}x${spec.height}` : spec.kind;
+            return `${name}: ${made}, ${bytes.length} bytes`;
+          }),
+        )})`;
+      return Object.assign({ specs, files, fileSpecs }, { [fc.toStringMethod]: summary }) as GuideImageCase;
+    });
+});
+
+// ----- Help_Gate event sequences (P118) ----------------------------------------------------
+
+export const helpGateEventArb: fc.Arbitrary<HelpGateEvent> = fc.oneof(
+  {
+    weight: 6,
+    arbitrary: fc.constantFrom<HelpGateEvent>(
+      { type: 'open-help' },
+      { type: 'close-help' },
+      { type: 'confirm-opened' },
+      { type: 'confirm-closed' },
+      { type: 'presenter-opened' },
+      { type: 'presenter-closed' },
+    ),
+  },
+  {
+    weight: 1,
+    arbitrary: fc
+      .record({ confirm: fc.boolean(), presenting: fc.boolean() })
+      .map(({ confirm, presenting }): HelpGateEvent => ({ type: 'sync', confirm, presenting })),
+  },
+);
+
+/** 0 to 40 Help_Gate events. */
+export const helpGateEventsArb: fc.Arbitrary<HelpGateEvent[]> = fc.array(helpGateEventArb, {
+  maxLength: 40,
+  size: 'max',
+});

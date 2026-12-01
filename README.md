@@ -22,6 +22,8 @@ SceneBeat turns a podcast or video transcript into an animated motion storyboard
   - **Subtitles**: an SRT or WebVTT file with one caption per scene.
   - **Storyboard (JSON)**: a validated file named `scenebeat-storyboard-YYYYMMDD-HHmmss.json`.
 - **Installable app** that works offline after the first visit and remembers your work on this device (details below).
+- **Browser AI assistant tools (WebMCP)**: in browsers with WebMCP, an AI assistant can read and edit the storyboard, present it, and start exports through 19 tools (details below).
+- **Help guide**: the **Help** button (question mark) at the end of the header opens the SceneBeat guide, a dialog with twelve sections (getting started, scene styles, editing, video shapes, preview, presenting, exporting, install and offline, saved work, the AI assistant tools, keyboard shortcuts, and FAQ) and eight pictures of the app. It works offline, and Escape or the close button returns you to where you were.
 
 ### Install and offline use
 
@@ -88,6 +90,37 @@ Click **Present** in the Player controls (next to the position label) to show th
 - **iPhone and other browsers without full screen**: the presentation covers the whole window instead (including the notch areas, with the controls kept clear of them). Escape and Exit presentation close it the same way.
 - **Screen stays on**: while presenting, SceneBeat asks the browser to keep the display awake, and asks again when you come back to the tab. Browsers that don't support this, or refuse, simply let the screen dim as usual.
 
+### Using SceneBeat with a browser AI assistant (WebMCP)
+
+SceneBeat registers tools with [WebMCP](https://webmachinelearning.github.io/webmcp/), so an AI assistant built into the browser (or a browser extension) can work with the open page. The tools appear only in browsers with WebMCP: Chrome from version 149 on an origin with a valid origin trial token, or Chrome with the WebMCP flag turned on. In every other browser SceneBeat looks and works exactly as before, and nothing about tools is shown. The tools run in the page itself: nothing is sent to a server, and they work offline.
+
+| Tool | What it does |
+|---|---|
+| `get_storyboard` | Lists the scenes a page at a time (index, text, template, whether it was edited, duration). |
+| `get_settings` | Reads the video shape, the chosen download and subtitle format, and whether this browser can export video. |
+| `get_status` | Reads the scene count, current scene, playback, presentation, video export progress, and whether a dialog or scene editor is open. |
+| `set_transcript` | Replaces the whole transcript and rebuilds the scenes. |
+| `load_sample` | Replaces the transcript with the built-in sample. |
+| `clear_transcript` | Empties the transcript and removes the scene edits and the saved copy. |
+| `set_scene_template` | Forces the template of one scene. |
+| `set_scene_text` | Replaces the text of one scene, which stays one scene. |
+| `reset_scene` | Removes the edits of one scene. |
+| `set_aspect_ratio` | Chooses 16:9, 9:16, 1:1, or 4:5. |
+| `select_scene` | Makes one scene the current scene in the Player. |
+| `play` | Starts the preview from the current scene. |
+| `pause` | Pauses the preview. |
+| `start_presentation` | Opens the full-screen presentation on the current scene, with manual or auto advance. |
+| `stop_presentation` | Closes the presentation. |
+| `export_subtitles` | Downloads an SRT or WebVTT file. |
+| `export_storyboard_json` | Downloads the storyboard JSON. |
+| `start_video_export` | Starts a video render; the assistant follows its progress with `get_status`. |
+| `cancel_video_export` | Cancels the running video render. |
+
+- **You confirm transcript replacements**: when `set_transcript`, `load_sample`, or `clear_transcript` would discard a different non-empty transcript, SceneBeat shows the same Replace / Keep current dialog as for shortcuts and shared text, and the tool only goes ahead after you press Replace. Browsers that support it may also ask before the transcript and export tools run.
+- **Tools wait their turn**: while a video renders, while presenting, or while the replace dialog is open, every tool that changes the transcript, scenes, settings, or playback, or starts a presentation or an export, is refused with a reason (`rendering`, `presenting`, or `confirmation_pending`). The reading tools, `stop_presentation`, and `cancel_video_export` always work. While a scene's text editor is open, the transcript, scene edit, aspect ratio, `select_scene`, `play`, and `start_presentation` tools are refused (`editing`), so your draft is never touched.
+- **Turning the tools on for a deployment**: register the production origin for the WebMCP origin trial in Chrome's origin trials console, then set the token as the repository variable `WEBMCP_ORIGIN_TRIAL_TOKEN` (**Settings → Secrets and variables → Actions → Variables**). The deploy workflow passes it to the build, which adds `<meta http-equiv="origin-trial">` as the first element of `<head>`. Without the variable no tag is added. A token with characters other than `A-Z a-z 0-9 + / =`, or longer than 4096 characters, stops the build.
+- **Local build with a token**: `VITE_WEBMCP_ORIGIN_TRIAL=<token> pnpm build` (the token must be issued for the origin you serve from). For local testing you can instead enable the WebMCP flag in Chrome and build without a token.
+
 ### Video shapes
 
 | Shape | Size (pixels) | Good for |
@@ -151,7 +184,7 @@ pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, servi
 
 `pnpm check:pwa` exits with code 0 when the build passes and 1 otherwise, printing each problem. `pnpm build` never runs `generate:pwa-assets`; the generated files under `public/` are committed.
 
-**Screenshots**: `pnpm build && pnpm render:screenshots` renders the install-dialog screenshots from the built app with headless Chrome (set `CHROME_PATH` if Chrome is not in the default place) and replaces `public/screenshots/`; commit the result. `generate:pwa-assets` no longer writes screenshots. If a run fails now and then with "stage did not settle", run it again.
+**Screenshots**: `pnpm build && pnpm render:screenshots` renders both image sets from the built app with headless Chrome (set `CHROME_PATH` if Chrome is not in the default place): the install-dialog screenshots, which replace `public/screenshots/`, and the eight help guide images (the Guide_Image_Set, defined in `src/content/guideImages.ts`), which replace `public/guide/`. `pnpm render:screenshots --set guide` renders only the guide images, and `--set showcase` only the screenshots. Commit `public/screenshots/` and `public/guide/` after a run. Unlike the screenshots, the guide images are precached, so the guide shows them offline; `pnpm check:pwa` checks their sizes against the definition and keeps each under 512 KiB and the set under 2 MiB. `generate:pwa-assets` no longer writes screenshots. If a run fails now and then with "stage did not settle", run it again.
 
 **Deploying under a sub-path**: the build uses relative URLs throughout, so the same `dist/` works at the site root and under a sub-path such as `https://zh30.github.io/scenebeat/`. Upload `dist/` as is; no base setting is needed.
 
@@ -250,6 +283,37 @@ Real fullscreen changes, clicker keys, the screen wake lock, pointer hiding, can
 8. Auto-advance: turn it on while a scene is holding (no jump back to the entrance), let it run to the end (it stops on the last scene and the toggle turns off), and switch tabs while it runs (it is off when you return).
 9. VoiceOver: the dialog is announced as "Presentation", the position is announced on each scene change, and the scene text can be read by moving the virtual cursor.
 
+### Manual WebMCP checklist
+
+How a real agent or extension discovers and shows the tools, whether the browser asks before consequential tools, which result types early trial builds accept, the origin trial token on the production origin, and fullscreen without a user click can't be checked in jsdom.
+
+1. `pnpm build && pnpm preview` (or the deployed site) in Chrome with WebMCP enabled: the origin trial token set through `WEBMCP_ORIGIN_TRIAL_TOKEN` on the production origin, or a local build with `VITE_WEBMCP_ORIGIN_TRIAL` and the WebMCP flag. View the page source and confirm one `origin-trial` meta tag as the first element of `<head>`; build once without the variable and confirm the tag is absent.
+2. Open a WebMCP inspector or an agent extension (for example the [Example WebMCP extension](https://github.com/GoogleChromeLabs/webmcp-extension/)) and list the tools: 19 tools, in catalog order or alphabetical as the inspector shows them, with the expected annotations (three read-only, `get_storyboard` untrusted, six consequential).
+3. Call every tool once with valid input: `get_storyboard` (check paging with `limit: 2`), `get_settings`, `get_status`, `set_transcript` (with the sample loaded, so the in-app dialog appears: try Replace, then again with Keep current), `load_sample`, `clear_transcript`, `set_scene_template`, `set_scene_text`, `reset_scene`, `set_aspect_ratio`, `select_scene`, `play`, `pause`, `start_presentation` (manual, then auto; check the surface kind in the result), `stop_presentation`, `export_subtitles` (both formats), `export_storyboard_json`, `start_video_export` (watch the Download tab progress, then `get_status`), `cancel_video_export`. Compare each effect with the same action in the UI.
+4. In a Chrome build from 149 to 158 (if one is available) and in a current build, confirm that an object result arrives as JSON in the inspector. If a version shows an error or an empty result, set `encodeResult` in `src/webmcp/browserDeps.ts` to return `JSON.stringify(result)` and record the version in the design.
+5. A tool that the browser marks consequential (a transcript or export tool) shows the browser's own confirmation before running, in a browser that enforces the hint; the in-app dialog for a transcript replacement appears afterwards.
+6. While a video renders, call `set_scene_text`: the result is `rendering`; call `cancel_video_export`: the render stops and the notice is the same as after pressing Cancel. While presenting, call `set_scene_text`: `presenting`. While a scene editor is open, call `set_scene_text`: `editing` and the draft is unchanged.
+7. In a browser without WebMCP (Firefox, Safari, or Chrome without the flag): the app looks and behaves exactly as before, with nothing about tools on screen and no console error.
+8. Offline: after the first visit, the app works as before with tools registered; there is no network request from the tools (DevTools Network tab).
+
+### Manual help guide checklist
+
+Real capture states in Chrome, the look of the guide dialog at real sizes, sticky and smooth scrolling, screen reader output, 200% text size, the Window Controls Overlay, iOS Safari, and offline images can't be checked in tests.
+
+1. **Render**: on macOS with Chrome, `pnpm build && pnpm render:screenshots --set guide` exits with code 0 and lists eight files with the sizes in `src/content/guideImages.ts` and a total under 2048 KB. Open each file: it shows the intended app state and the canvas stage (not the plain text fallback), with no notice, install button, caret, or focus ring; `scene-editing.png` shows the Quote chip, "Edited", and the edit and reset buttons on row 2. Then `pnpm render:screenshots` (both sets) also exits with code 0, and `git diff --stat public/screenshots` shows only byte changes.
+2. **Wide** (1440×900) and **medium** (1024×768): the Help button is the last item of the header; the dialog is centred with at least 24 px around it, the table of contents is a sticky column, the active section is marked while scrolling, and only the article scrolls; the backdrop dims the app.
+3. **Compact** (390×844 and 844×390): the dialog is a full-screen sheet clear of the notch and home indicator; the table of contents is a card at the top of the article; the close button stays visible while scrolling.
+4. **Header at 320 px** with the install button shown (DevTools device toolbar, `beforeinstallprompt` from an installable build): one line, with the brand mark, "Install app", its dismiss button, and the Help button unclipped.
+5. **Keyboard only**: Tab reaches the Help button; Enter opens the guide with focus on its title; Down and Page Down scroll the article; Tab cycles through the close button, the contents links, the article, and back; a contents link moves focus to its heading without changing the address bar or adding a history entry; Escape closes the guide and focus is back on the Help button; Back afterwards leaves SceneBeat as before.
+6. **Screen reader** (VoiceOver on macOS Safari and iOS; NVDA on Windows Chrome): the dialog is announced as "SceneBeat guide, dialog"; the headings list shows the twelve sections (level 3) and their subheadings (level 4); tables read with column and row headers; key caps read as "Right arrow", "Page Down", and so on; each image reads its alt text; notes read their title.
+7. **200% text size** (browser settings, not zoom): the article reflows with no horizontal scroll except inside tables; long file names wrap; the table of contents column, if shown, stays usable.
+8. **Reduced motion** (DevTools **Rendering → prefers-reduced-motion: reduce**): the dialog appears and disappears without animation, and contents links jump without smooth scrolling; with no preference the entrance is the short scale-in and links scroll smoothly.
+9. **Offline**: install the production build, wait for "Ready to work offline", go offline (DevTools **Network**), reload, and open the guide: all text and all eight images show. DevTools **Application → Cache storage** lists the eight `guide/` files, and still no `screenshots/` file or `og-image.png`.
+10. **During work**: start a video render and open the guide: the render keeps going and the Download tab percentage keeps updating. Open a scene editor with a draft, then open and close the guide: the draft is still there. While presenting, no Help button is visible.
+11. **Window Controls Overlay** (installed desktop app, title bar toggled): the Help button sits in the title bar and clicks without dragging; the dialog's close button is not under the window controls in a 900 px wide window.
+12. **iOS Safari** (device or simulator): the Help button opens the sheet; momentum scrolling stays inside the article and never moves the page; the sheet clears the notch; images load offline from the home-screen app after the first visit.
+13. **Replace confirmation**: with the guide open, open `./?text=Hello.` in the installed app (launch handler) or share text to SceneBeat: the guide closes, and the confirmation opens with focus on "Keep current".
+
 ## Link preview image
 
 When someone pastes the SceneBeat link into Facebook, YouTube (community posts and comments), X, LinkedIn, Slack or iMessage, the preview card uses `public/og-image.png` (1200 × 630) and the Open Graph and Twitter Card tags in `index.html`.
@@ -283,6 +347,7 @@ To redeploy an existing tag, run the "Deploy to Cloudflare" workflow from the Ac
 | Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API token with **Account → Workers Scripts → Edit** |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
 | Variable | `SITE_URL` | Public address with a trailing slash: `https://scenebeat.zhanghe.dev/` |
+| Variable (optional) | `WEBMCP_ORIGIN_TRIAL_TOKEN` | WebMCP origin trial token for the production origin; leave unset to build without the `origin-trial` tag (see "Using SceneBeat with a browser AI assistant") |
 
 `SITE_URL` is used for the absolute Open Graph image URLs, so it must match the address people share.
 

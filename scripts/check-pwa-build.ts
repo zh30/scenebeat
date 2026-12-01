@@ -1,6 +1,7 @@
 /**
  * Check a finished Production_Build for the PWA App_Shell (scenebeat-pwa Requirement
- * 17.6, 17.7; scenebeat-install-showcase Requirement 7.3 to 7.7).
+ * 17.6, 17.7; scenebeat-install-showcase Requirement 7.3 to 7.7; scenebeat-help-guide
+ * Requirement 11.4, 11.5, 11.7).
  *
  * Usage:
  *   pnpm check:pwa                 (checks dist/)
@@ -20,6 +21,12 @@
  *   6. Screenshots: the Screenshot_Checker (checkScreenshots) over the manifest
  *      `screenshots` and the build files.
  *   Checks 5 and 6 run only when manifest.webmanifest parses as a JSON object.
+ *   7. Guide images: the Guide_Image_Checker (checkGuideImages in guideImageRules.ts)
+ *      over the files under guide/ (prefix removed) against GUIDE_IMAGES.
+ *   8. Guide precache: every Guide_Image appears as guide/<file> among the precache
+ *      URLs of sw.js (leading `./` dropped). Runs only when sw.js exists.
+ *   Check 4 keeps screenshots/ and og-image.png out of the precache; the Guide_Images
+ *   are precached on purpose (scenebeat-help-guide Decision 10).
  *
  * Exit codes: 0 when the build passes, 1 when any problem is found or the
  * directory cannot be read.
@@ -27,7 +34,16 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GUIDE_IMAGES } from '../src/content/guideImages.ts';
+import { checkGuideImages, formatGuideImageProblem, type GuideImageSpec } from './guideImageRules.ts';
 import { checkDescription, checkScreenshots, formatScreenshotProblem } from './screenshotRules.ts';
+
+export interface CheckBuildOptions {
+  /** The Guide_Image_Definition to check against (default GUIDE_IMAGES). */
+  guideImages?: readonly GuideImageSpec[];
+}
+
+const GUIDE_PREFIX = 'guide/';
 
 export type BuildFiles = Map<string, string | Uint8Array>;
 
@@ -113,7 +129,8 @@ export function builtManifestUrls(m: unknown): string[] {
  * (forward slashes, no leading `./`) to their contents. Returns one message
  * per problem; an empty list means the build passes.
  */
-export function checkBuild(files: BuildFiles): string[] {
+export function checkBuild(files: BuildFiles, options: CheckBuildOptions = {}): string[] {
+  const guideImages = options.guideImages ?? GUIDE_IMAGES;
   const problems: string[] = [];
   const paths = [...files.keys()];
 
@@ -194,6 +211,29 @@ export function checkBuild(files: BuildFiles): string[] {
     for (const [path, content] of files) bytes.set(path, typeof content === 'string' ? encoder.encode(content) : content);
     for (const p of checkScreenshots(manifestObject.screenshots, bytes)) {
       problems.push(`manifest.webmanifest: ${formatScreenshotProblem(p)}`);
+    }
+  }
+
+  // 7. Guide images: the Guide_Image_Checker over dist/guide/.
+  const guideFiles = new Map<string, Uint8Array>();
+  for (const [path, content] of files) {
+    if (!path.startsWith(GUIDE_PREFIX)) continue;
+    guideFiles.set(path.slice(GUIDE_PREFIX.length), typeof content === 'string' ? encoder.encode(content) : content);
+  }
+  for (const p of checkGuideImages(guideImages, guideFiles)) {
+    problems.push(formatGuideImageProblem(p));
+  }
+
+  // 8. Guide precache: every Guide_Image is in the precache list.
+  if (sw !== undefined) {
+    const listed = new Set(precacheUrls(asText(sw)).map(normalise));
+    const reported = new Set<string>();
+    for (const spec of guideImages) {
+      const url = `${GUIDE_PREFIX}${spec.file}`;
+      if (!listed.has(url) && !reported.has(url)) {
+        reported.add(url);
+        problems.push(`sw.js: Guide_Image not precached: ${url}`);
+      }
     }
   }
 

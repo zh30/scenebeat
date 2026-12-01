@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 export const APP_BAR_TITLE = 'Turn a transcript into an animated storyboard.';
 
 export interface AppBarProps {
-  /** Install_UI slot (InstallButton). */
+  /** Right-end slot, rendered in order: the Install_UI button, then the Help_Button. */
   children?: ReactNode;
 }
 
-/** Top bar of the App_Frame: brand mark, product name, a visually hidden page heading, and the install slot. */
+/** Top bar of the App_Frame: brand mark, product name, a visually hidden page heading, and the right-end slot (install, then help). */
 export function AppBar({ children }: AppBarProps) {
   return (
     <header className="sb-appbar">

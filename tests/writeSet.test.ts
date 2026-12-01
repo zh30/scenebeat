@@ -5,7 +5,13 @@ import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { nodeFsOps, replaceDirectory, type FsOps } from '../scripts/screenshots/writeSet.ts';
+import {
+  nodeFsOps,
+  replaceDirectories,
+  replaceDirectory,
+  type DirectoryJob,
+  type FsOps,
+} from '../scripts/screenshots/writeSet.ts';
 
 let root: string;
 let target: string;
@@ -98,5 +104,94 @@ describe('replaceDirectory', () => {
       'narrow-1-edit.png': Buffer.from('narrow one').toString('base64'),
       'wide-1-edit.png': Buffer.from('wide one').toString('base64'),
     });
+  });
+});
+
+// Help-guide criterion 10.6: the Showcase_Set and the Guide_Image_Set are replaced
+// together, all or nothing.
+describe('replaceDirectories', () => {
+  const guideSet = new Map<string, Uint8Array>([
+    ['guide-1-paste.png', bytes('guide one')],
+    ['guide-2-scenes.png', bytes('guide two')],
+  ]);
+
+  function jobs(): DirectoryJob[] {
+    return [
+      { target, files: newSet, ...dirs },
+      {
+        target: join(root, 'guide'),
+        files: guideSet,
+        staging: join(root, 'guide.staging'),
+        old: join(root, 'guide.old'),
+      },
+    ];
+  }
+
+  async function seedBoth(): Promise<void> {
+    await seedPlaceholders();
+    const guide = join(root, 'guide');
+    await mkdir(guide);
+    await writeFile(join(guide, 'guide-old.png'), bytes('old guide'));
+  }
+
+  it('swaps both directories in', async () => {
+    await seedBoth();
+
+    await replaceDirectories(jobs(), nodeFsOps);
+
+    expect((await readdir(target)).sort()).toEqual(['narrow-1-edit.png', 'wide-1-edit.png']);
+    expect(await snapshot(join(root, 'guide'))).toEqual({
+      'guide-1-paste.png': Buffer.from('guide one').toString('base64'),
+      'guide-2-scenes.png': Buffer.from('guide two').toString('base64'),
+    });
+    for (const job of jobs()) {
+      expect(await nodeFsOps.exists(job.old)).toBe(false);
+      expect(await nodeFsOps.exists(job.staging)).toBe(false);
+    }
+  });
+
+  it('restores both targets byte-identically when the second swap fails', async () => {
+    await seedBoth();
+    const before = [await snapshot(target), await snapshot(join(root, 'guide'))];
+    const secondStaging = jobs()[1]!.staging;
+    const failing: FsOps = {
+      ...nodeFsOps,
+      async rename(from, to) {
+        if (from === secondStaging) throw new Error('rename failed');
+        await nodeFsOps.rename(from, to);
+      },
+    };
+
+    await expect(replaceDirectories(jobs(), failing)).rejects.toThrow('rename failed');
+
+    expect([await snapshot(target), await snapshot(join(root, 'guide'))]).toEqual(before);
+    for (const job of jobs()) {
+      expect(await nodeFsOps.exists(job.old)).toBe(false);
+    }
+  });
+
+  it('touches neither target when a staging write fails', async () => {
+    await seedBoth();
+    const before = [await snapshot(target), await snapshot(join(root, 'guide'))];
+    const renames: string[] = [];
+    const failing: FsOps = {
+      ...nodeFsOps,
+      async writeFile(path, data) {
+        if (path.includes('guide.staging')) throw new Error('disk full');
+        await nodeFsOps.writeFile(path, data);
+      },
+      async rename(from, to) {
+        renames.push(from);
+        await nodeFsOps.rename(from, to);
+      },
+    };
+
+    await expect(replaceDirectories(jobs(), failing)).rejects.toThrow('disk full');
+
+    expect(renames).toEqual([]);
+    expect([await snapshot(target), await snapshot(join(root, 'guide'))]).toEqual(before);
+    for (const job of jobs()) {
+      expect(await nodeFsOps.exists(job.old)).toBe(false);
+    }
   });
 });

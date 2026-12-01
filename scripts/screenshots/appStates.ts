@@ -8,6 +8,7 @@
 import type { AspectRatioId } from '../../src/core/aspectRatio.ts';
 import type { PanelId } from '../../src/core/panelState.ts';
 import type { SceneTemplate } from '../../src/core/types.ts';
+import { TEMPLATE_LABELS } from '../../src/components/templateLabels.ts';
 import type { AppState, CaptureTarget, FormFactor } from '../../src/pwa/showcase.ts';
 
 export type Step =
@@ -20,6 +21,8 @@ export type Step =
   /** Wheel the element's scroll region until the element is fully visible (at most 20 wheels). */
   | { kind: 'reveal'; selector: string; label: string }
   | { kind: 'hover'; selector: string; label: string }
+  /** `Input.dispatchKeyEvent` keyDown (with `text` when given, so type-ahead sees a character), then keyUp. */
+  | { kind: 'key'; key: string; text?: string; label: string }
   /** Hover `.sb-brand`, so no row or button shows a hover style. */
   | { kind: 'park' }
   /** `document.activeElement.blur()`. */
@@ -36,7 +39,12 @@ export interface CleanExpectation {
   presenting: boolean;
   panel?: PanelId;
   listAtTop?: boolean;
+  /** The Current_Scene row must be edited (`.sb-list__item[data-current][data-edited]`). */
+  editedCurrent?: boolean;
 }
+
+/** The Current_Scene row after a `retemplate`. */
+export const EDITED_CURRENT_SELECTOR = '.sb-list__item[data-current][data-edited]';
 
 /** Criterion 5.8 needs at least 1500 ms; Settle_Time is at most 1400 ms. */
 export const SETTLE_WAIT_MS = 1600;
@@ -45,11 +53,35 @@ export const STABLE_GAP_MS = 300;
 /** Capture pairs tried before the frame counts as still animating. */
 export const STABLE_ATTEMPTS = 3;
 
-export const CAPTURE_SELECTOR: Readonly<Record<CaptureTarget, string>> = Object.freeze({
+/** The capture targets of the Showcase_Set. */
+export type ShowcaseCaptureTarget = Extract<CaptureTarget, 'frame' | 'stage' | 'surface'>;
+
+export const CAPTURE_SELECTOR: Readonly<Record<ShowcaseCaptureTarget, string>> = Object.freeze({
   frame: ':root',
   stage: '.sb-player__screen',
   surface: '.sb-present',
 });
+
+/**
+ * The selector of the element an App_State captures: frame ':root', stage
+ * '.sb-player__screen', surface '.sb-present', panel `[data-panel="<panel>"]`
+ * (`state.panel` required), player '.sb-player'.
+ */
+export function captureSelector(state: AppState): string {
+  switch (state.capture) {
+    case 'frame':
+    case 'stage':
+    case 'surface':
+      return CAPTURE_SELECTOR[state.capture];
+    case 'panel':
+      if (state.panel === undefined) {
+        throw new Error('App_State with capture "panel" needs a panel');
+      }
+      return `[data-panel="${state.panel}"]`;
+    case 'player':
+      return '.sb-player';
+  }
+}
 
 const TAB_NAMES: Readonly<Record<PanelId, string>> = {
   transcript: 'Transcript',
@@ -83,12 +115,30 @@ const PAUSE_STEP: Step = {
   skipIf: '.sb-play-button[aria-label="Play"]',
 };
 
-function selectSteps(template: SceneTemplate): Step[] {
+function selectSteps(state: AppState): Step[] {
+  if (state.select === undefined) return [];
+  const template = state.select;
   const selector = `.sb-list__item:has(.sb-chip[data-template="${template}"]) .sb-list__row`;
   const label = `Scene row (${template})`;
-  return [
+  const steps: Step[] = [
     { kind: 'reveal', selector, label },
     { kind: 'click', selector, label },
+  ];
+  if (state.retemplate !== undefined) steps.push(...retemplateSteps(state.retemplate));
+  return steps;
+}
+
+/**
+ * From the focused row button: Tab to its Template_Chip and type the lowercased first
+ * letter of the template's label (type-ahead on the closed native select), then wait
+ * for the Current_Scene row to be marked edited.
+ */
+function retemplateSteps(template: SceneTemplate): Step[] {
+  const letter = TEMPLATE_LABELS[template].charAt(0).toLowerCase();
+  return [
+    { kind: 'key', key: 'Tab', label: 'Tab to Template_Chip' },
+    { kind: 'key', key: letter, text: letter, label: `Type-ahead ${TEMPLATE_LABELS[template]}` },
+    { kind: 'wait-for', selector: EDITED_CURRENT_SELECTOR, label: 'Edited current row' },
   ];
 }
 
@@ -102,7 +152,7 @@ function compactSteps(state: AppState): Step[] {
   const finalPanel: PanelId = state.panel ?? 'preview';
   const steps: Step[] = [tabStep('preview'), ratioStep(state.ratio), PAUSE_STEP];
   if (state.select !== undefined) {
-    steps.push(tabStep('scenes'), ...selectSteps(state.select));
+    steps.push(tabStep('scenes'), ...selectSteps(state));
     if (finalPanel !== 'scenes') steps.push(tabStep(finalPanel));
   } else if (finalPanel !== 'preview') {
     steps.push(tabStep(finalPanel));
@@ -113,7 +163,7 @@ function compactSteps(state: AppState): Step[] {
 
 function wideSteps(state: AppState): Step[] {
   const steps: Step[] = [ratioStep(state.ratio), PAUSE_STEP];
-  if (state.select !== undefined) steps.push(...selectSteps(state.select));
+  steps.push(...selectSteps(state));
   if (state.panel !== undefined) steps.push(panelWait(state.panel));
   if (state.present === true) {
     // The pointer stays over the Presenter_Controls, which keeps them shown.
@@ -138,6 +188,7 @@ export function planCapture(state: AppState, form: FormFactor): Step[] {
   if (state.layout === 'compact') expect.panel = state.panel ?? 'preview';
   else if (state.panel !== undefined) expect.panel = state.panel;
   if (state.listAtTop === true) expect.listAtTop = true;
+  if (state.select !== undefined && state.retemplate !== undefined) expect.editedCurrent = true;
 
   return [
     { kind: 'viewport', form },
@@ -203,6 +254,9 @@ if (expect.listAtTop) {
   var rows = doc.querySelector('.sb-list__rows');
   if (rows === null) violations.push('scene list (.sb-list__rows) is missing');
   else if (rows.scrollTop !== 0) violations.push('scene list is scrolled to ' + rows.scrollTop + ', expected 0');
+}
+if (expect.editedCurrent && !has('.sb-list__item[data-current][data-edited]')) {
+  violations.push('the current scene row is not edited (.sb-list__item[data-current][data-edited])');
 }
 return violations;
 `;

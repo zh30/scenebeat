@@ -26,6 +26,8 @@ export interface CapturePage {
   click(selector: string, label: string): Promise<void>;
   hover(selector: string, label: string): Promise<void>;
   wheel(selector: string, deltaY: number): Promise<void>;
+  /** keyDown (with `text` when given, so type-ahead sees a character), then keyUp. */
+  press(key: string, label: string, text?: string): Promise<void>;
   capture(clip: Rect, format: 'png' | 'jpeg', quality?: number): Promise<Uint8Array>;
   /** `Page.setDocumentContent` on the main frame. */
   setContent(html: string): Promise<void>;
@@ -53,6 +55,26 @@ export function roundClipOutward(clip: Rect): Rect {
   const right = Math.ceil((clip.x + clip.width) * 2) / 2;
   const bottom = Math.ceil((clip.y + clip.height) * 2) / 2;
   return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/** Named keys the Render_Script presses: DOM `code` and Windows virtual key code. */
+const NAMED_KEYS: Readonly<Record<string, { code: string; keyCode: number }>> = {
+  Tab: { code: 'Tab', keyCode: 9 },
+  Enter: { code: 'Enter', keyCode: 13 },
+  Escape: { code: 'Escape', keyCode: 27 },
+  ' ': { code: 'Space', keyCode: 32 },
+};
+
+/** `code` and `windowsVirtualKeyCode` of a key, or null when it is not supported. */
+export function keyIdentity(key: string): { code: string; keyCode: number } | null {
+  const named = NAMED_KEYS[key];
+  if (named !== undefined) return named;
+  if (/^[a-z]$/i.test(key)) {
+    const upper = key.toUpperCase();
+    return { code: `Key${upper}`, keyCode: upper.charCodeAt(0) };
+  }
+  if (/^[0-9]$/.test(key)) return { code: `Digit${key}`, keyCode: key.charCodeAt(0) };
+  return null;
 }
 
 function rectExpression(selector: string): string {
@@ -156,6 +178,25 @@ export function createPage(cdp: CdpClient, sessionId: string): CapturePage {
     async wheel(selector, deltaY) {
       const { x, y } = await centreOf(selector, selector);
       await mouse({ type: 'mouseWheel', x, y, deltaX: 0, deltaY });
+    },
+
+    async press(key, label, text) {
+      const identity = keyIdentity(key);
+      if (identity === null) throw new Error(`${label}: unsupported key ${JSON.stringify(key)}`);
+      const base = {
+        key,
+        code: identity.code,
+        windowsVirtualKeyCode: identity.keyCode,
+        nativeVirtualKeyCode: identity.keyCode,
+      };
+      // 'keyDown' with text also emits the character (type-ahead); 'rawKeyDown' does not.
+      await send(
+        'Input.dispatchKeyEvent',
+        text === undefined
+          ? { type: 'rawKeyDown', ...base }
+          : { type: 'keyDown', ...base, text, unmodifiedText: text },
+      );
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
     },
 
     async capture(clip, format, quality) {
