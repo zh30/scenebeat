@@ -16,7 +16,7 @@ import {
 
 const root = resolve(__dirname, '..');
 
-/** The design's Guide_Image_Definition table (sizes as tuned in task 9.1). */
+/** The design's Guide_Image_Definition table (sizes as tuned in scenebeat-compact-layout task 10.1). */
 const EXPECTED = [
   {
     id: 'transcript-panel',
@@ -36,7 +36,7 @@ const EXPECTED = [
   {
     id: 'scene-editing',
     width: 760,
-    height: 540,
+    height: 1174,
     alt: 'The Scenes panel with the second scene selected. Its chip now reads Quote, an Edited marker follows the text, and the edit and reset buttons sit on the row.',
     caption: 'An edited scene. The chip shows the chosen style, and Edited marks scenes you changed.',
   },
@@ -72,10 +72,10 @@ const EXPECTED = [
   },
   {
     id: 'download-panel',
-    width: 512,
-    height: 1002,
-    alt: 'The Download panel on a phone, with the Video, Subtitles, and Storyboard (JSON) options and the Download video button.',
-    caption: 'Choose what to download, then press the download button. Everything is made in your browser.',
+    width: 764,
+    height: 236,
+    alt: 'The Download panel on a desktop screen: the Video, Subtitles, and Storyboard (JSON) buttons, a line saying what the video will be, and the Download video button.',
+    caption: 'Pick a file type, check the line beside the button, then download. Everything is made in your browser.',
   },
 ] as const;
 
@@ -122,8 +122,8 @@ describe('guideImageUrl and displaySize', () => {
   it('halves each pixel side', () => {
     expect(displaySize({ width: 912, height: 520 })).toEqual({ width: 456, height: 260 });
     expect(displaySize(GUIDE_IMAGES.find((image) => image.id === 'download-panel')!)).toEqual({
-      width: 256,
-      height: 501,
+      width: 382,
+      height: 118,
     });
     for (const image of GUIDE_IMAGES) {
       const size = displaySize(image);

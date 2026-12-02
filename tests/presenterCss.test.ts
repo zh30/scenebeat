@@ -1,5 +1,6 @@
 // CSS rules for Presenter_Mode (scenebeat-presenter-mode).
 // Validates: Requirements 1.6, 2.3, 2.5, 2.7, 7.2, 7.7, 7.9, 11.7
+// Feature: scenebeat-compact-layout. **Validates: Requirements 14.1, 14.3, 14.7**
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -76,22 +77,40 @@ describe('presenter CSS', () => {
     expect(contrastRatio(colour, '#000000')).toBeGreaterThanOrEqual(3);
   });
 
-  it('puts the Present_Button aside on its own centred row in compact (Req 1.6)', () => {
-    const r = base(".sb-app[data-layout='compact'] .sb-player__aside");
+  // compact-layout Req 14.1, 14.7: the compact second-row rule is gone (one Transport_Row
+  // outside wide), and the 520 px rule applies only to the wide Player.
+  it('puts the Present_Button aside on its own centred row only in a wide Player below 520 px (Req 1.6, compact-layout Req 14.7)', () => {
+    expect(rules.some((x) => x.selectors.some((s) => /data-layout='compact'\] \.sb-player__aside/.test(s)))).toBe(
+      false,
+    );
+    const in520 = rules.filter((x) =>
+      atRulesOf(x, 'container').some((a) => /^@container sb-player \(max-width:\s*519\.98px\)$/.test(a)),
+    );
+    expect(in520.length).toBeGreaterThan(0);
+    for (const x of in520) {
+      for (const s of x.selectors) expect(s.startsWith(".sb-app[data-layout='wide'] ")).toBe(true);
+    }
+    const r = in520.filter((x) => x.selectors.includes(".sb-app[data-layout='wide'] .sb-player__aside"));
     expect(anyHas(r, 'grid-column', /^1\s*\/\s*-1$/)).toBe(true);
     expect(anyHas(r, 'grid-row', /^2$/)).toBe(true);
     expect(anyHas(r, 'justify-self', /^center$/)).toBe(true);
   });
 
-  it('puts the Present_Button aside on its own centred row below 520 px (Req 1.6)', () => {
-    const r = rules.filter(
-      (x) =>
-        x.selectors.includes('.sb-player__aside') &&
-        atRulesOf(x, 'container').some((a) => /max-width:\s*519\.98px/.test(a)),
+  it('makes the Player the sb-player container and shows one Transport_Row outside wide (compact-layout Req 14.1)', () => {
+    expect(anyHas(base('.sb-player'), 'container', /^sb-player\s*\/\s*inline-size$/)).toBe(true);
+    const row = base(".sb-app:not([data-layout='wide']) .sb-player__controls");
+    expect(anyHas(row, 'display', /^flex$/)).toBe(true);
+    expect(anyHas(row, 'flex-wrap', /^wrap$/)).toBe(true);
+  });
+
+  it('shows only the Present_Button icon in a Player below 22rem (compact-layout Req 14.3)', () => {
+    const narrow = rules.filter((x) =>
+      atRulesOf(x, 'container').some((a) => /^@container sb-player \(width\s*<\s*22rem\)$/.test(a)),
     );
-    expect(r.length).toBeGreaterThan(0);
-    expect(anyHas(r, 'grid-column', /^1\s*\/\s*-1$/)).toBe(true);
-    expect(anyHas(r, 'grid-row', /^2$/)).toBe(true);
-    expect(anyHas(r, 'justify-self', /^center$/)).toBe(true);
+    const span = narrow.filter((x) => x.selectors.includes('.sb-present-button > span'));
+    expect(anyHas(span, 'display', /^none$/)).toBe(true);
+    const button = narrow.filter((x) => x.selectors.includes('.sb-present-button'));
+    expect(anyHas(button, 'width', /^44px$/)).toBe(true);
+    expect(anyHas(button, 'padding', /^0$/)).toBe(true);
   });
 });

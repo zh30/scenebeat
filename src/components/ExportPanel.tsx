@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { getAspectRatio, type AspectRatioId } from '../core/aspectRatio';
+import { choiceLine } from '../core/choiceLine';
 import { formatVideoFilename } from '../core/exportFilename';
 import { totalDuration, videoLengthSeconds } from '../core/framePlan';
 import type { RenderNotice, RenderStatus, RenderStatusAction } from '../core/renderStatus';
@@ -17,7 +18,7 @@ import {
   type ExportOutcome,
   type VideoStart,
 } from './exportActions';
-import { DownloadIcon } from './icons';
+import { BracesIcon, CaptionsIcon, DownloadIcon, FilmIcon } from './icons';
 
 import type { ExportFormat, SubtitleFormat } from '../core/savedWork';
 
@@ -48,27 +49,36 @@ export interface ExportPanelProps {
   now?: () => Date;
   /** Receives the ExportHandle on every render (the WebMCP tool host reads it). */
   handleRef?: { current: ExportHandle | null };
+  /** Rendered first in the top row of the Download_Bar (App passes the step 3 heading). */
+  heading?: ReactNode;
 }
 
 interface FormatOption {
   id: ExportFormat;
   label: string;
   desc: string;
+  icon: ComponentType;
 }
 
 const FORMAT_OPTIONS: readonly FormatOption[] = [
-  { id: 'video', label: 'Video', desc: 'A ready-to-post video of your scenes (no sound)' },
+  { id: 'video', label: 'Video', desc: 'A ready-to-post video of your scenes (no sound)', icon: FilmIcon },
   {
     id: 'subtitles',
     label: 'Subtitles',
     desc: 'Captions to import into CapCut / 剪映, Premiere Pro, DaVinci Resolve, or YouTube',
+    icon: CaptionsIcon,
   },
-  { id: 'storyboard-json', label: 'Storyboard (JSON)', desc: 'Scene data for developers and other tools' },
+  {
+    id: 'storyboard-json',
+    label: 'Storyboard (JSON)',
+    desc: 'Scene data for developers and other tools',
+    icon: BracesIcon,
+  },
 ];
 
-const SUBTITLE_OPTIONS: readonly { id: SubtitleFormat; label: string }[] = [
-  { id: 'srt', label: 'SRT (works almost everywhere)' },
-  { id: 'vtt', label: 'WebVTT (web players and YouTube)' },
+const SUBTITLE_OPTIONS: readonly { id: SubtitleFormat; label: string; short: string }[] = [
+  { id: 'srt', label: 'SRT (works almost everywhere)', short: 'SRT' },
+  { id: 'vtt', label: 'WebVTT (web players and YouTube)', short: 'VTT' },
 ];
 
 const DOWNLOAD_LABEL: Readonly<Record<ExportFormat, string>> = {
@@ -112,10 +122,12 @@ export function ExportPanel({
   validate = validateStoryboard,
   now = () => new Date(),
   handleRef,
+  heading,
 }: ExportPanelProps) {
   const [errors, setErrors] = useState<ValidationError[]>([]);
   const controllerRef = useRef<AbortController | null>(null);
   const baseId = useId();
+  const unsupportedId = `${baseId}-unsupported`;
 
   // Abort a running job when the panel unmounts.
   useEffect(
@@ -247,116 +259,130 @@ export function ExportPanel({
   const seconds = videoLengthSeconds(totalDuration(storyboard.scenes.map((s) => s.durationMs)));
 
   return (
-    <div className="sb-export-panel">
-      <fieldset className="sb-format" disabled={rendering}>
-        <legend className="sb-format__legend">What do you want to download?</legend>
-        <div className="sb-format__options">
-          {FORMAT_OPTIONS.map((option) => {
-            const checked = effectiveFormat === option.id;
-            const optionDisabled = option.id === 'video' && !videoAvailable;
-            const labelId = `${baseId}-format-${option.id}-label`;
-            const descId = `${baseId}-format-${option.id}-desc`;
-            const classes = [
-              'sb-format__option',
-              checked ? 'sb-format__option--checked' : '',
-              optionDisabled ? 'sb-format__option--disabled' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            return (
-              <label key={option.id} className={classes}>
-                <input
-                  type="radio"
-                  className="sb-format__input sb-visually-hidden"
-                  name={`${baseId}-format`}
-                  value={option.id}
-                  checked={checked}
-                  disabled={optionDisabled}
-                  aria-labelledby={labelId}
-                  aria-describedby={descId}
-                  onChange={() => handleFormatChange(option.id)}
-                />
-                <span className="sb-format__text">
-                  <span id={labelId} className="sb-format__label">
+    <div className="sb-export-panel sb-download-bar">
+      <div className="sb-download-bar__top">
+        {heading}
+        <fieldset className="sb-format" disabled={rendering}>
+          <legend className="sb-format__legend sb-visually-hidden">What do you want to download?</legend>
+          <div className="sb-format__options">
+            {FORMAT_OPTIONS.map((option) => {
+              const checked = effectiveFormat === option.id;
+              const optionDisabled = option.id === 'video' && !videoAvailable;
+              const labelId = `${baseId}-format-${option.id}-label`;
+              const descId = `${baseId}-format-${option.id}-desc`;
+              const classes = [
+                'sb-format__option',
+                checked ? 'sb-format__option--checked' : '',
+                optionDisabled ? 'sb-format__option--disabled' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+              const Icon = option.icon;
+              return (
+                <label
+                  key={option.id}
+                  className={classes}
+                  title={`${option.label}: ${optionDisabled ? UNSUPPORTED_MESSAGE : option.desc}`}
+                >
+                  <input
+                    type="radio"
+                    className="sb-format__input sb-visually-hidden"
+                    name={`${baseId}-format`}
+                    value={option.id}
+                    checked={checked}
+                    disabled={optionDisabled}
+                    aria-labelledby={labelId}
+                    aria-describedby={optionDisabled ? unsupportedId : descId}
+                    onChange={() => handleFormatChange(option.id)}
+                  />
+                  <Icon />
+                  <span id={labelId} className="sb-format__label sb-visually-hidden">
                     {option.label}
                   </span>
-                  <span id={descId} className="sb-format__desc">
+                  <span id={descId} className="sb-format__desc sb-visually-hidden">
                     {option.desc}
                   </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        {!videoAvailable && <p className="sb-export-panel__unsupported">{UNSUPPORTED_MESSAGE}</p>}
-      </fieldset>
-
-      {effectiveFormat === 'subtitles' && (
-        <fieldset className="sb-format__sub" disabled={rendering}>
-          <legend className="sb-format__sub-legend">Subtitle file type</legend>
-          {SUBTITLE_OPTIONS.map((option) => {
-            const checked = subtitleFormat === option.id;
-            return (
-              <label
-                key={option.id}
-                className={`sb-format__sub-option${checked ? ' sb-format__sub-option--checked' : ''}`}
-              >
-                <input
-                  type="radio"
-                  className="sb-format__sub-input sb-visually-hidden"
-                  name={`${baseId}-subtitle`}
-                  value={option.id}
-                  checked={checked}
-                  onChange={() => onSubtitleFormatChange(option.id)}
-                />
-                {option.label}
-              </label>
-            );
-          })}
+                </label>
+              );
+            })}
+          </div>
         </fieldset>
-      )}
 
-      {empty ? (
-        <p className="sb-export-panel__info">Add some text first. There is nothing to download yet.</p>
-      ) : (
-        effectiveFormat === 'video' && (
-          <p className="sb-export-panel__info">
-            <strong>{ratioLabel}</strong> · {seconds} seconds
-          </p>
-        )
-      )}
-
-      <div className="sb-export-panel__actions">
-        <button
-          type="button"
-          className="sb-button sb-button--primary sb-button--large sb-export-panel__download"
-          onClick={handleDownload}
-          disabled={downloadDisabled}
-        >
-          <DownloadIcon />
-          {DOWNLOAD_LABEL[effectiveFormat]}
-        </button>
+        {effectiveFormat === 'subtitles' && (
+          <fieldset className="sb-format__sub" disabled={rendering}>
+            <legend className="sb-format__sub-legend sb-visually-hidden">Subtitle file type</legend>
+            {SUBTITLE_OPTIONS.map((option) => {
+              const checked = subtitleFormat === option.id;
+              return (
+                <label
+                  key={option.id}
+                  className={`sb-format__sub-option${checked ? ' sb-format__sub-option--checked' : ''}`}
+                  title={option.label}
+                >
+                  <input
+                    type="radio"
+                    className="sb-format__sub-input sb-visually-hidden"
+                    name={`${baseId}-subtitle`}
+                    value={option.id}
+                    checked={checked}
+                    aria-label={option.label}
+                    onChange={() => onSubtitleFormatChange(option.id)}
+                  />
+                  {option.short}
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
       </div>
 
-      {renderStatus.phase === 'rendering' && (
-        <div className="sb-render">
-          <progress
-            className="sb-render__bar"
-            max={100}
-            value={renderStatus.progress.percent}
-            aria-label="Video export progress"
-          />
-          <div className="sb-render__meta" aria-live="polite">
-            <span className="sb-render__percent">{renderStatus.progress.percent}%</span>
-            <span className="sb-render__scene">
-              Scene {renderStatus.progress.sceneNumber} / {renderStatus.progress.sceneTotal}
+      {renderStatus.phase === 'rendering' ? (
+        <>
+          <div className="sb-render">
+            <progress
+              className="sb-render__bar"
+              max={100}
+              value={renderStatus.progress.percent}
+              aria-label="Video export progress"
+            />
+            <span className="sb-render__meta" aria-live="polite">
+              <span className="sb-render__percent">{renderStatus.progress.percent}%</span>{' '}
+              <span className="sb-render__scene">
+                Scene {renderStatus.progress.sceneNumber} / {renderStatus.progress.sceneTotal}
+              </span>
             </span>
+            <button type="button" className="sb-button sb-button--soft sb-render__cancel" onClick={handleCancel}>
+              Cancel
+            </button>
           </div>
           <p className="sb-render__message">{RENDERING_MESSAGE}</p>
-          <button type="button" className="sb-button sb-button--soft sb-render__cancel" onClick={handleCancel}>
-            Cancel
+        </>
+      ) : (
+        <div className="sb-download-bar__row">
+          <p className="sb-export-panel__info sb-download-bar__choice">
+            {choiceLine({
+              format: effectiveFormat,
+              sceneCount: empty ? 0 : storyboard.scenes.length,
+              ratioLabel,
+              seconds,
+            })}
+          </p>
+          <button
+            type="button"
+            className="sb-button sb-button--primary sb-export-panel__download"
+            onClick={handleDownload}
+            disabled={downloadDisabled}
+          >
+            <DownloadIcon />
+            {DOWNLOAD_LABEL[effectiveFormat]}
           </button>
         </div>
+      )}
+
+      {!videoAvailable && (
+        <p id={unsupportedId} className="sb-export-panel__unsupported">
+          {UNSUPPORTED_MESSAGE}
+        </p>
       )}
 
       {notice && (

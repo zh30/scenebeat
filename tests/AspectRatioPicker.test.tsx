@@ -95,4 +95,47 @@ describe('AspectRatioPicker', () => {
       expect(screen.getByRole('radio', { name: `${spec.label} ${spec.hint}` })).toBe(radios[i]);
     });
   });
+
+  // compact-layout Requirement 12: the Compact_Ratio_Picker (buttons variant).
+  describe('buttons variant (compact-layout 12.1 to 12.3, 12.7)', () => {
+    const shapeSides = (label: Element) => {
+      const shape = label.querySelector('.sb-ratio__shape') as HTMLElement;
+      return [parseFloat(shape.style.width), parseFloat(shape.style.height)];
+    };
+
+    it('keeps the four radio names and values, adds a "label hint" title, and sets data-variant', () => {
+      render(<AspectRatioPicker value="16:9" onChange={() => {}} variant="buttons" />);
+      const group = screen.getByRole('group', { name: 'Video shape' });
+      expect(group.getAttribute('data-variant')).toBe('buttons');
+      const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+      expect(radios).toHaveLength(4);
+      ASPECT_RATIOS.forEach((spec, i) => {
+        expect(radios[i].value).toBe(spec.id);
+        expect(screen.getByRole('radio', { name: `${spec.label} ${spec.hint}` })).toBe(radios[i]);
+        const label = radios[i].closest('label')!;
+        expect(label.getAttribute('data-ratio')).toBe(spec.id);
+        expect(label.getAttribute('title')).toBe(`${spec.label} ${spec.hint}`);
+        const [w, h] = shapeSides(label);
+        expect(Math.max(w, h)).toBe(16);
+        expect(Math.min(w, h)).toBeGreaterThan(0);
+        expect(w / h).toBeCloseTo(spec.width / spec.height, 0);
+      });
+    });
+
+    it('calls onChange with the chosen ratio', () => {
+      const onChange = vi.fn();
+      render(<AspectRatioPicker value="16:9" onChange={onChange} variant="buttons" />);
+      fireEvent.click(screen.getByRole('radio', { name: /^4:5/ }));
+      expect(onChange).toHaveBeenCalledWith('4:5');
+    });
+
+    it('defaults to cards with no title and 28 px shapes', () => {
+      renderPicker();
+      expect(screen.getByRole('group', { name: 'Video shape' }).getAttribute('data-variant')).toBe('cards');
+      for (const label of document.querySelectorAll('label.sb-ratio__option')) {
+        expect(label.hasAttribute('title')).toBe(false);
+        expect(Math.max(...shapeSides(label))).toBe(28);
+      }
+    });
+  });
 });

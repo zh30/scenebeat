@@ -502,6 +502,42 @@ describe('Other modes and dialogs (Req 3.1 to 3.8)', () => {
   });
 });
 
+describe('Medium layout with the Side_Switch (compact-layout Req 10.6)', () => {
+  const sideSwitch = () => document.querySelector('.sb-side-switch') as HTMLElement;
+  const sideTab = (name: 'Transcript' | 'Scenes') =>
+    screen.getByRole('tab', { name, hidden: true }) as HTMLButtonElement;
+  const sideView = () => ({
+    transcript: sideTab('Transcript').getAttribute('aria-selected'),
+    scenes: sideTab('Scenes').getAttribute('aria-selected'),
+    inert: [...document.querySelectorAll('[data-panel]')].map(
+      (el) => `${el.getAttribute('data-panel')}:${el.hasAttribute('inert')}`,
+    ),
+  });
+
+  it.each(['Scenes', 'Transcript'] as const)(
+    'with the %s side view: the Side_Switch is inert with the App_Frame while open, and the side view is the same after close',
+    (side) => {
+      mount({ mode: 'medium' });
+      expect(appFrame().getAttribute('data-layout')).toBe('medium');
+      fireEvent.click(sideTab(side));
+      expect(sideTab(side).getAttribute('aria-selected')).toBe('true');
+      const before = sideView();
+
+      openHelp();
+      expect(helpDialog()).not.toBeNull();
+      expect(appFrame().hasAttribute('inert')).toBe(true);
+      expect(appFrame().contains(sideSwitch())).toBe(true);
+      expect(sideSwitch().closest('[inert]')).not.toBeNull();
+
+      fireEvent.click(closeButton());
+      expect(helpDialog()).toBeNull();
+      expect(document.activeElement).toBe(helpButton());
+      expect(sideSwitch().closest('[inert]')).toBeNull();
+      expect(sideView()).toEqual(before);
+    },
+  );
+});
+
 describe('During a Render_Job (Req 1.7, 3.7)', () => {
   let frameCb: ((now: number) => void) | null = null;
 

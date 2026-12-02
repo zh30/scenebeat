@@ -69,7 +69,7 @@ export const GUIDE_IMAGES: readonly GuideImage[] = Object.freeze([
     id: 'scene-editing',
     file: 'scene-editing.png',
     width: 760,
-    height: 540,
+    height: 1174,
     alt: 'The Scenes panel with the second scene selected. Its chip now reads Quote, an Edited marker follows the text, and the edit and reset buttons sit on the row.',
     caption: 'An edited scene. The chip shows the chosen style, and Edited marks scenes you changed.',
     captures: [
@@ -129,11 +129,11 @@ export const GUIDE_IMAGES: readonly GuideImage[] = Object.freeze([
   image({
     id: 'download-panel',
     file: 'download-panel.png',
-    width: 512,
-    height: 1002,
-    alt: 'The Download panel on a phone, with the Video, Subtitles, and Storyboard (JSON) options and the Download video button.',
-    caption: 'Choose what to download, then press the download button. Everything is made in your browser.',
-    captures: [state({ layout: 'compact', ratio: '9:16', panel: 'download', capture: 'panel' })],
+    width: 764,
+    height: 236,
+    alt: 'The Download panel on a desktop screen: the Video, Subtitles, and Storyboard (JSON) buttons, a line saying what the video will be, and the Download video button.',
+    caption: 'Pick a file type, check the line beside the button, then download. Everything is made in your browser.',
+    captures: [state({ layout: 'wide', ratio: '16:9', panel: 'download', capture: 'panel' })],
   }),
 ]);
 

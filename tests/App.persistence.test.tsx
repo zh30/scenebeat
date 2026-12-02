@@ -426,3 +426,98 @@ describe('App keeps layout state out of storage (Req 5.14, 14.2)', () => {
     );
   });
 });
+
+// Feature: scenebeat-compact-layout — the Side_View stays out of Saved_Work (task 5.8)
+// Requirements 9.1, 9.9, 20.2
+
+const sideSwitch = () => screen.getByRole('tablist', { name: 'Side panel' });
+const sideOption = (name: string) =>
+  [...sideSwitch().querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((el) => el.textContent === name)!;
+const sideView = () =>
+  [...sideSwitch().querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    .filter((el) => el.getAttribute('aria-selected') === 'true')
+    .map((el) => el.textContent);
+
+describe('App keeps the Side_View out of Saved_Work (Req 9.1, 9.9, 20.2)', () => {
+  it('in medium, a Side_Switch change leaves the saved value byte-equal and writes nothing', () => {
+    const log = loggingStorage();
+    const h = harness(log.storage);
+    const saved = serializeWork({
+      transcript: TRANSCRIPT,
+      overrides: {},
+      aspectRatio: '4:5',
+      exportFormat: 'storyboard-json',
+      subtitleFormat: 'vtt',
+    });
+    log.storage.setItem(SAVED_WORK_KEY, saved);
+    log.writes.length = 0;
+    const lh = layoutHarness(MEDIUM);
+
+    const { container } = render(<App pwa={h.deps} layout={lh.deps} />);
+    expect(appMode(container)).toBe('medium');
+    advance(2000);
+    const before = stored(log.storage);
+    expect(before).toBe(saved);
+
+    for (const name of ['Transcript', 'Scenes', 'Transcript']) {
+      fireEvent.click(sideOption(name));
+      expect(sideView()).toEqual([name]);
+      advance(600);
+    }
+    fireEvent.keyDown(sideOption('Transcript'), { key: 'ArrowRight' });
+    expect(sideView()).toEqual(['Scenes']);
+    advance(2000);
+    h.hide();
+
+    expect(stored(log.storage)).toBe(before);
+    expect(log.writes).toEqual([]);
+  });
+
+  it('in medium, work saved after a Side_Switch change equals work saved without it', () => {
+    const h = harness();
+    const lh = layoutHarness(MEDIUM);
+    render(<App pwa={h.deps} layout={lh.deps} />);
+
+    fireEvent.click(sideOption('Transcript'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Transcript' }), { target: { value: TRANSCRIPT } });
+    advance(500);
+    const before = stored(h.storage);
+    expect(before).toBe(
+      serializeWork({
+        transcript: TRANSCRIPT,
+        overrides: {},
+        aspectRatio: '16:9',
+        exportFormat: 'subtitles',
+        subtitleFormat: 'srt',
+      }),
+    );
+
+    fireEvent.click(sideOption('Scenes'));
+    advance(600);
+    h.hide();
+    expect(stored(h.storage)).toBe(before);
+    expect(Object.keys(storedWork(h.storage))).toEqual(SAVED_WORK_KEYS);
+  });
+
+  it.each([
+    ['a non-empty restored transcript', TRANSCRIPT, 'Scenes'],
+    ['a blank restored transcript', '  \n ', 'Transcript'],
+  ])('starts the Side_View from %s, whatever was chosen before the reload', (_label, transcript, expected) => {
+    const storage = createMemoryStorage();
+    storage.setItem(
+      SAVED_WORK_KEY,
+      serializeWork({ transcript, overrides: {}, aspectRatio: '16:9', exportFormat: 'subtitles', subtitleFormat: 'srt' }),
+    );
+
+    const first = render(<App pwa={harness(storage).deps} layout={layoutHarness(MEDIUM).deps} />);
+    expect(sideView()).toEqual([expected]);
+    const other = expected === 'Scenes' ? 'Transcript' : 'Scenes';
+    fireEvent.click(sideOption(other));
+    expect(sideView()).toEqual([other]);
+    advance(2000);
+    first.unmount();
+
+    render(<App pwa={harness(storage).deps} layout={layoutHarness(MEDIUM).deps} />);
+    expect(sideView()).toEqual([expected]);
+  });
+});

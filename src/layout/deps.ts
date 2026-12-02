@@ -4,10 +4,11 @@
  * `App` receives a `LayoutDeps` through its optional `layout` prop. The real
  * browser values are built by `src/layout/browserDeps.ts`, which only
  * `src/main.tsx` imports. `defaultLayoutDeps()` is the safe fallback used when
- * no prop is passed (tests, existing component tests): a fixed 1024x768
- * viewport (the Medium_Layout, matching jsdom's default window size), no
- * `visualViewport`, no events, and `setTimeout(0)` frames
- * (Requirements 1.7, 2.10, 8.1, 13.5, 13.6).
+ * no prop is passed (tests, existing component tests): a fixed 1280x800
+ * viewport (the Wide_Layout), no `visualViewport`, no events, and
+ * `setTimeout(0)` frames (Requirements 1.7, 2.10, 8.1, 13.5, 13.6; compact
+ * layout 19.5). Tests that need the Medium_Layout or the Compact_Layout pass
+ * a fake `LayoutDeps`; `src/main.tsx` always passes the browser deps.
  */
 
 import type { ViewportSize } from '../core/layoutMode';
@@ -43,8 +44,8 @@ export interface LayoutDeps {
   frames: FrameScheduler;
 }
 
-/** Default layout size: jsdom's default window size, which selects the Medium_Layout. */
-const DEFAULT_LAYOUT_SIZE: ViewportSize = { width: 1024, height: 768 };
+/** Default layout size: 1280x800, which selects the Wide_Layout. */
+const DEFAULT_LAYOUT_SIZE: ViewportSize = { width: 1280, height: 800 };
 
 /** Frames backed by `setTimeout(0)`, typed as numeric ids regardless of the runtime (browser or Node). */
 const timeoutFrames: FrameScheduler = {
@@ -54,7 +55,7 @@ const timeoutFrames: FrameScheduler = {
   },
 };
 
-/** Defaults with no browser integration: fixed 1024x768 viewport, no visualViewport, no events, setTimeout(0) frames. */
+/** Defaults with no browser integration: fixed 1280x800 viewport (wide), no visualViewport, no events, setTimeout(0) frames. */
 export function defaultLayoutDeps(): LayoutDeps {
   return {
     viewport: {

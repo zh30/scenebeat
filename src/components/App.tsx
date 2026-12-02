@@ -22,7 +22,16 @@ import { useLaunchIntent, type LaunchIntentResult } from '../pwa/useLaunchIntent
 import { usePwa } from '../pwa/usePwa';
 import { oncePerLaunchUnavailable, useSavedWork } from '../pwa/useSavedWork';
 import { selectLayout, type LayoutMode } from '../core/layoutMode';
-import { downloadTabBadge, initialPanelState, panelReducer, PANELS, type PanelId } from '../core/panelState';
+import {
+  downloadTabBadge,
+  focusReturnPanel,
+  initialPanelState,
+  isSidePanel,
+  panelReducer,
+  panelView,
+  PANELS,
+  type PanelId,
+} from '../core/panelState';
 import { defaultLayoutDeps, type LayoutDeps } from '../layout/deps';
 import { defaultStageDeps, type StageDeps } from '../video/stageDeps';
 import { defaultPresenterDeps, type PresenterDeps } from '../presenter/deps';
@@ -60,6 +69,7 @@ import { ExportPanel, type ExportFormat, type SubtitleFormat } from './ExportPan
 import { Player } from './Player';
 import { PresentationSurface } from './PresentationSurface';
 import { SceneTotal } from './SceneTotal';
+import { SideSwitch } from './SideSwitch';
 import { StoryboardList, type SceneEditorBindings } from './StoryboardList';
 import { TabBar } from './TabBar';
 import { TranscriptInput } from './TranscriptInput';
@@ -228,7 +238,7 @@ function SceneBeat({
   const [panelState, dispatchPanel] = useReducer(panelReducer, null, () =>
     initialPanelState(selectLayout(layout.viewport.layoutSize()), start.work.transcript),
   );
-  const { mode, active } = panelState;
+  const { mode, active, side } = panelState;
 
   const [text, setText] = useState(start.work.transcript);
   const [debouncedText, flushRegeneration] = useDebouncedValue(text, REGENERATE_DEBOUNCE_MS);
@@ -359,7 +369,9 @@ function SceneBeat({
   };
 
   // Replace_Confirmation closed: when focus is lost or sits in a hidden Panel, move it to the
-  // Active_Panel's step heading, unless the Transcript_Input is about to be focused (Req 9.5).
+  // step heading of focusReturnPanel (the Side_View in `medium`, else the Active_Panel), unless
+  // the Transcript_Input is about to be focused (Req 9.5; compact-layout 10.5).
+  const returnPanel = focusReturnPanel(panelState);
   const prevPendingRef = useRef(pending);
   useLayoutEffect(() => {
     const wasOpen = prevPendingRef.current !== null;
@@ -368,8 +380,8 @@ function SceneBeat({
     const focused = document.activeElement;
     const lost = focused === null || focused === document.body || focused.closest('[data-panel][inert]') !== null;
     if (!lost) return;
-    document.getElementById(STEP_HEADING_IDS[active])?.focus();
-  }, [pending, active]);
+    document.getElementById(STEP_HEADING_IDS[returnPanel])?.focus();
+  }, [pending, returnPanel]);
   // Presenter_Mode (presenter-mode design: App). Nothing of it is written to storage (10.6).
   const total = storyboard.scenes.length;
   const latestRef = useRef({ index: state.index, total });
@@ -552,11 +564,23 @@ function SceneBeat({
   useLayoutEffect(() => {
     inCommitRef.current = true;
   });
+  // True when the Side_Switch had focus as the Layout_Mode left `medium`; the switch unmounts, so
+  // focus moves to the focusReturnPanel heading after that commit (design: "Switch focus on a mode change").
+  const switchFocusLostRef = useRef(false);
   const onModeChange = (next: LayoutMode): void => {
-    const event = { type: 'layout-changed', mode: next, focusedPanel: panelOf(document.activeElement) } as const;
+    const focused = document.activeElement;
+    if (next !== 'medium' && focused instanceof Element && focused.closest('.sb-side-switch') !== null) {
+      switchFocusLostRef.current = true;
+    }
+    const event = { type: 'layout-changed', mode: next, focusedPanel: panelOf(focused) } as const;
     if (inCommitRef.current) dispatchPanel(event);
     else flushSync(() => dispatchPanel(event)); // Req 2.10: apply the new mode before the next paint.
   };
+  useLayoutEffect(() => {
+    if (!switchFocusLostRef.current || mode === 'medium') return;
+    switchFocusLostRef.current = false;
+    document.getElementById(STEP_HEADING_IDS[returnPanel])?.focus();
+  }, [mode, returnPanel]);
   const { keyboardOpen } = useViewport(layout.viewport, frameRef, { mode, onModeChange, textFieldFocused });
   useRootScrollLock(layout.viewport, layout.frames);
   useLayoutEffect(() => {
@@ -566,7 +590,9 @@ function SceneBeat({
   const handleFrameFocus = (e: FocusEvent<HTMLDivElement>): void => {
     if (isTextField(e.target)) setTextFieldFocused(true);
     const panel = panelOf(e.target);
-    if (panel !== null && panel !== active) dispatchPanel({ type: 'focus-entered', panel });
+    if (panel !== null && (panel !== active || (isSidePanel(panel) && panel !== side))) {
+      dispatchPanel({ type: 'focus-entered', panel });
+    }
   };
   const handleFrameBlur = (e: FocusEvent<HTMLDivElement>): void => {
     if (isTextField(e.target)) setTextFieldFocused(false);
@@ -610,12 +636,13 @@ function SceneBeat({
         )}
 
         <div className="sb-panels">
+          {mode === 'medium' && (
+            <SideSwitch side={side} onChoose={(panel) => dispatchPanel({ type: 'side-chosen', panel })} />
+          )}
           <AppPanel
             panel="transcript"
-            mode={mode}
-            active={active === 'transcript'}
+            view={panelView(panelState, 'transcript')}
             headingId="sb-step-1"
-            tabId="sb-tab-transcript"
             scroll="panel"
           >
             <div className="sb-intro">
@@ -639,19 +666,24 @@ function SceneBeat({
           <div className="sb-column">
             <AppPanel
               panel="preview"
-              mode={mode}
-              active={active === 'preview'}
+              view={panelView(panelState, 'preview')}
               headingId="sb-step-2"
-              tabId="sb-tab-preview"
               scroll="panel"
             >
-              <StepTitle
-                id="sb-step-2"
-                step={2}
-                title="Watch the preview"
-                aside={total > 0 ? `${total} ${total === 1 ? 'scene' : 'scenes'}` : undefined}
-              />
-              <AspectRatioPicker value={ratio} onChange={setRatio} disabled={locked} />
+              <div className="sb-preview-head">
+                <StepTitle
+                  id="sb-step-2"
+                  step={2}
+                  title="Watch the preview"
+                  aside={total > 0 ? `${total} ${total === 1 ? 'scene' : 'scenes'}` : undefined}
+                />
+                <AspectRatioPicker
+                  value={ratio}
+                  onChange={setRatio}
+                  disabled={locked}
+                  variant={mode === 'wide' ? 'cards' : 'buttons'}
+                />
+              </div>
               <Player
                 storyboard={storyboard}
                 index={state.index}
@@ -673,14 +705,12 @@ function SceneBeat({
 
             <AppPanel
               panel="download"
-              mode={mode}
-              active={active === 'download'}
+              view={panelView(panelState, 'download')}
               headingId="sb-step-3"
-              tabId="sb-tab-download"
               scroll="panel"
             >
-              <StepTitle id="sb-step-3" step={3} title="Download" />
               <ExportPanel
+                heading={<StepTitle id="sb-step-3" step={3} title="Download" />}
                 storyboard={storyboard}
                 ratio={ratio}
                 videoSupport={videoSupport}
@@ -699,10 +729,8 @@ function SceneBeat({
 
           <AppPanel
             panel="scenes"
-            mode={mode}
-            active={active === 'scenes'}
+            view={panelView(panelState, 'scenes')}
             headingId="sb-scenes"
-            tabId="sb-tab-scenes"
             scroll="inner"
           >
             <div className="sb-step sb-step--scenes">

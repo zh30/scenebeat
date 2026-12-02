@@ -609,6 +609,77 @@ describe('Aspect ratio and playback tools (Req 9.1, 9.2, 9.4, 9.5)', () => {
   });
 });
 
+// Feature: scenebeat-compact-layout (task 5.6), Requirements 10.1, 10.4, 19.3.
+describe('Medium Side_View and agent tools (compact-layout Req 10.1, 10.4, 19.3)', () => {
+  type Side = 'transcript' | 'scenes';
+  const sideTab = (side: Side) => document.getElementById(`sb-side-tab-${side}`) as HTMLButtonElement;
+  const switchState = () =>
+    [...document.querySelectorAll('.sb-side-switch [role="tab"]')].map(
+      (t) => `${t.id}:${t.getAttribute('aria-selected')}`,
+    );
+
+  async function runTools(m: Mount) {
+    const select = await call(m, 'select_scene', { index: 2 });
+    const text = await call(m, 'set_scene_text', { index: 1, text: 'Agent new line.' });
+    const status = await call(m, 'get_status');
+    return { select, text, status };
+  }
+
+  async function compactResults() {
+    const m = mount({ layout: 'compact' });
+    const out = await runTools(m);
+    m.unmount();
+    return out;
+  }
+
+  it.each<Side>(['scenes', 'transcript'])(
+    'with the %s Side_View, select_scene and set_scene_text match compact and change neither the Side_View nor focus',
+    async (side) => {
+      const expected = await compactResults();
+      const m = mount({ layout: 'medium' });
+      expect(document.querySelector('.sb-side-switch')).not.toBeNull();
+      fireEvent.click(sideTab(side));
+      expect(sideTab(side).getAttribute('aria-selected')).toBe('true');
+      // A real focus target inside the shown Side_View.
+      act(() => {
+        if (side === 'transcript') textarea().focus();
+        else rowSelect(1).focus();
+      });
+      const focused = document.activeElement;
+      expect(focused).not.toBe(document.body);
+      const before = switchState();
+      const view = panelView();
+
+      const got = await runTools(m);
+      expect(got).toEqual(expected);
+      expect(got.text).toMatchObject({ ok: true, changed: true, index: 1 });
+      expect(row(3).getAttribute('data-current')).toBe('true');
+      expect(switchState()).toEqual(before);
+      expect(panelView()).toEqual(view);
+      expect(document.activeElement).toBe(focused);
+    },
+  );
+
+  it('an Inline_Editor open in the hidden Scenes_Panel keeps the Tool_Gate at editing', async () => {
+    const m = mount({ layout: 'medium' });
+    expect(sideTab('scenes').getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Edit text of scene 1' }));
+    fireEvent.change(screen.getByLabelText('Text of scene 1'), { target: { value: 'My unsaved draft.' } });
+    fireEvent.click(sideTab('transcript'));
+    expect(sideTab('transcript').getAttribute('aria-selected')).toBe('true');
+    expect(panel('scenes').hasAttribute('inert')).toBe(true);
+
+    expect(await call(m, 'get_status')).toMatchObject({ editing: true });
+    const blocked = await call(m, 'set_scene_text', { index: 0, text: 'Agent text.' });
+    expect(blocked.error?.code).toBe('editing');
+    expect((await call(m, 'set_transcript', { text: 'Other words.' })).error?.code).toBe('editing');
+    expect(textarea().value).toBe(TRANSCRIPT);
+    expect(sideTab('transcript').getAttribute('aria-selected')).toBe('true');
+    const field = panel('scenes').querySelector('textarea') as HTMLTextAreaElement;
+    expect(field.value).toBe('My unsaved draft.');
+  });
+});
+
 describe('Exports match the Export_Panel (Req 11.1 to 11.6)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });

@@ -69,7 +69,10 @@ export interface PresenterDeps {
   now(): number;
 }
 
-/** Default screen size: matches `defaultLayoutDeps()` (jsdom's default window size). */
+/**
+ * Default screen size: jsdom's default window size. It is independent of
+ * `defaultLayoutDeps()`, which reports a 1280x800 viewport (the Wide_Layout).
+ */
 const DEFAULT_SCREEN_SIZE: ScreenSize = { width: 1024, height: 768 };
 
 /** Real timers, typed as numeric ids regardless of the runtime (browser or Node). */

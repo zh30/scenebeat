@@ -14,6 +14,7 @@ import {
 } from '../src/components/ExportPanel';
 import type { AspectRatioId } from '../src/core/aspectRatio';
 import { buildStoryboard } from '../src/core/buildStoryboard';
+import { EMPTY_CHOICE } from '../src/core/choiceLine';
 import { buildEditedStoryboard } from '../src/core/editedStoryboard';
 import { totalDuration } from '../src/core/framePlan';
 import { INITIAL_RENDER_STATUS, renderStatusReducer, type RenderStatus } from '../src/core/renderStatus';
@@ -405,7 +406,7 @@ describe('ExportPanel: format choice', () => {
     render(<Harness ratio="9:16" />);
     const info = document.querySelector('.sb-export-panel__info');
     const seconds = (Math.round(TOTAL_MS / 100) / 10).toFixed(1);
-    expect(info?.textContent).toBe(`9:16 · ${seconds} seconds`);
+    expect(info?.textContent).toBe(`9:16 · ${seconds} seconds · no sound`);
   });
 
   it('names the Download button after the chosen format', () => {
@@ -550,8 +551,9 @@ describe('ExportPanel: video', () => {
     expect(screen.getByText(`Scene 1 / ${storyboard.scenes.length}`)).toBeTruthy();
     expect(screen.getByText(RENDERING_MESSAGE)).toBeTruthy();
 
-    // Controls are locked; Cancel is the only enabled export control.
-    expect(button('Download video').disabled).toBe(true);
+    // Controls are locked; the Render_Row replaces the Download_Button, and Cancel is the only
+    // enabled export control.
+    expect(screen.queryByRole('button', { name: 'Download video' })).toBeNull();
     for (const label of ['Video', 'Subtitles', 'Storyboard (JSON)']) {
       expect(isDisabled(formatRadio(label))).toBe(true);
     }
@@ -661,5 +663,233 @@ describe('ExportPanel: video', () => {
     expect(fake.recorderLog).toContain('discard');
     expect(fake.pending.size).toBe(0);
     expect(createObjectURL).not.toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Download_Bar (scenebeat-compact-layout criteria 2 to 5, 19.1)
+// ---------------------------------------------------------------------------
+
+describe('ExportPanel: Download_Bar', () => {
+  const VIDEO_DESC = 'A ready-to-post video of your scenes (no sound)';
+  const SUBTITLES_DESC =
+    'Captions to import into CapCut / 剪映, Premiere Pro, DaVinci Resolve, or YouTube';
+  const JSON_DESC = 'Scene data for developers and other tools';
+  const SRT_NAME = 'SRT (works almost everywhere)';
+  const VTT_NAME = 'WebVTT (web players and YouTube)';
+  const oneScene = buildEditedStoryboard(buildStoryboard('Hello there.', created), {});
+
+  const descOf = (input: HTMLInputElement) =>
+    document.getElementById(input.getAttribute('aria-describedby') ?? '');
+  const toggleOf = (input: HTMLInputElement) => input.closest('label') as HTMLLabelElement;
+  const choiceText = () => document.querySelector('.sb-download-bar__choice')?.textContent;
+
+  it('shows three icon Format_Toggles in order with names, descriptions, and tooltips (3.1, 3.2, 3.3)', () => {
+    render(<Harness />);
+    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['video', 'subtitles', 'storyboard-json']);
+
+    const cases = [
+      ['Video', VIDEO_DESC],
+      ['Subtitles', SUBTITLES_DESC],
+      ['Storyboard (JSON)', JSON_DESC],
+    ] as const;
+    const icons: string[] = [];
+    for (const [name, desc] of cases) {
+      const input = formatRadio(name);
+      expect(descOf(input)?.textContent).toBe(desc);
+      const label = toggleOf(input);
+      expect(label.getAttribute('title')).toBe(`${name}: ${desc}`);
+      const svg = label.querySelector('svg');
+      expect(svg).not.toBeNull();
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      icons.push(svg?.innerHTML ?? '');
+      // No visible text label: the label and description spans are visually hidden.
+      for (const span of label.querySelectorAll('span')) {
+        expect(span.classList.contains('sb-visually-hidden')).toBe(true);
+      }
+    }
+    expect(new Set(icons).size).toBe(3);
+    // One single-choice group.
+    expect(new Set(radios.map((r) => r.name)).size).toBe(1);
+  });
+
+  it('names the group with a visually hidden legend (3.2)', () => {
+    render(<Harness />);
+    const group = screen.getByRole('group', { name: 'What do you want to download?' });
+    const legend = group.querySelector('legend');
+    expect(legend?.classList.contains('sb-visually-hidden')).toBe(true);
+  });
+
+  it('marks the chosen toggle as checked (3.4, 3.5)', () => {
+    render(<Harness />);
+    expect(toggleOf(formatRadio('Video')).classList.contains('sb-format__option--checked')).toBe(true);
+    fireEvent.click(formatRadio('Storyboard (JSON)'));
+    expect(formatRadio('Storyboard (JSON)').checked).toBe(true);
+    expect(formatRadio('Video').checked).toBe(false);
+    expect(toggleOf(formatRadio('Storyboard (JSON)')).classList.contains('sb-format__option--checked')).toBe(
+      true,
+    );
+    expect(toggleOf(formatRadio('Video')).classList.contains('sb-format__option--checked')).toBe(false);
+  });
+
+  it('shows the Subtitle_Switch with SRT and VTT only for Subtitles (3.7, 3.8, 3.9)', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('group', { name: 'Subtitle file type' })).toBeNull();
+
+    fireEvent.click(formatRadio('Subtitles'));
+    const group = screen.getByRole('group', { name: 'Subtitle file type' });
+    const labels = [...group.querySelectorAll('label')];
+    expect(labels.map((l) => l.textContent)).toEqual(['SRT', 'VTT']);
+    expect(labels.map((l) => l.getAttribute('title'))).toEqual([SRT_NAME, VTT_NAME]);
+    expect(formatRadio(SRT_NAME).checked).toBe(true);
+    // On the row of the Format_Toggles.
+    expect(group.closest('.sb-download-bar__top')).not.toBeNull();
+
+    fireEvent.click(formatRadio('Storyboard (JSON)'));
+    expect(screen.queryByRole('group', { name: 'Subtitle file type' })).toBeNull();
+  });
+
+  it('keeps the chosen subtitle format after switching away and back (3.9)', () => {
+    render(<Harness initialFormat="subtitles" />);
+    fireEvent.click(formatRadio(VTT_NAME));
+    fireEvent.click(formatRadio('Video'));
+    expect(screen.queryByRole('radio', { name: VTT_NAME })).toBeNull();
+    fireEvent.click(formatRadio('Subtitles'));
+    expect(formatRadio(VTT_NAME).checked).toBe(true);
+    expect(formatRadio(SRT_NAME).checked).toBe(false);
+  });
+
+  it('shows the Choice_Line for each format (4.1, 4.2, 4.3)', () => {
+    render(<Harness ratio="1:1" />);
+    const n = storyboard.scenes.length;
+    const seconds = (Math.round(TOTAL_MS / 100) / 10).toFixed(1);
+    expect(choiceText()).toBe(`1:1 · ${seconds} seconds · no sound`);
+    fireEvent.click(formatRadio('Subtitles'));
+    expect(choiceText()).toBe(`${n} captions, one per scene`);
+    fireEvent.click(formatRadio('Storyboard (JSON)'));
+    expect(choiceText()).toBe(`${n} scenes with text, style, and timing`);
+  });
+
+  it('uses the singular for one scene (4.2, 4.3)', () => {
+    expect(oneScene.scenes).toHaveLength(1);
+    render(<Harness storyboard={oneScene} initialFormat="subtitles" />);
+    expect(choiceText()).toBe('1 caption, one per scene');
+    fireEvent.click(formatRadio('Storyboard (JSON)'));
+    expect(choiceText()).toBe('1 scene with text, style, and timing');
+  });
+
+  it.each(['video', 'subtitles', 'storyboard-json'] as const)(
+    'shows the empty Choice_Line and a disabled Download_Button with zero scenes for %s (4.4)',
+    (format) => {
+      render(<Harness storyboard={emptyStoryboard} initialFormat={format} />);
+      expect(choiceText()).toBe(EMPTY_CHOICE);
+      expect((document.querySelector('.sb-export-panel__download') as HTMLButtonElement).disabled).toBe(true);
+    },
+  );
+
+  it('shows one primary Download_Button with the download icon on the Choice_Line row (2.3, 4.5)', () => {
+    render(<Harness />);
+    const b = button('Download video');
+    expect(b.querySelector('svg')).not.toBeNull();
+    expect(b.classList.contains('sb-button--large')).toBe(false);
+    expect(b.closest('.sb-download-bar__row')?.querySelector('.sb-download-bar__choice')).not.toBeNull();
+    expect(document.querySelectorAll('.sb-download-bar .sb-button--primary')).toHaveLength(1);
+  });
+
+  it('gives the unsupported Video toggle the message as tooltip and description, shown below the row (3.6)', () => {
+    render(<Harness videoSupport={UNSUPPORTED} />);
+    const video = formatRadio('Video');
+    expect(video.disabled).toBe(true);
+    expect(toggleOf(video).getAttribute('title')).toBe(`Video: ${UNSUPPORTED_MESSAGE}`);
+    const desc = descOf(video);
+    expect(desc?.textContent).toBe(UNSUPPORTED_MESSAGE);
+    expect(desc?.classList.contains('sb-export-panel__unsupported')).toBe(true);
+    expect(desc?.classList.contains('sb-visually-hidden')).toBe(false);
+    expect(screen.getAllByText(UNSUPPORTED_MESSAGE)).toHaveLength(1);
+    const row = document.querySelector('.sb-download-bar__row') as Element;
+    expect(row.compareDocumentPosition(desc as Element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('renders the heading slot first in the top row (2.2)', () => {
+    render(
+      <ExportPanel
+        storyboard={storyboard}
+        ratio="16:9"
+        videoSupport={SUPPORTED}
+        format="video"
+        onFormatChange={() => {}}
+        subtitleFormat="srt"
+        onSubtitleFormatChange={() => {}}
+        renderStatus={INITIAL_RENDER_STATUS}
+        dispatchRender={() => {}}
+        heading={<h2 id="test-heading">Download</h2>}
+      />,
+    );
+    const top = document.querySelector('.sb-download-bar__top') as Element;
+    expect(top.firstElementChild?.id).toBe('test-heading');
+    expect(top.querySelector('fieldset.sb-format')).not.toBeNull();
+  });
+
+  it('shows notices and validation errors below the Choice_Line row (2.5)', () => {
+    render(
+      <Harness
+        initialFormat="storyboard-json"
+        initialStatus={{ phase: 'idle', notice: 'failed' }}
+        validate={() => [{ path: '$', message: 'broken' }]}
+      />,
+    );
+    fireEvent.click(button('Download storyboard'));
+    const row = document.querySelector('.sb-download-bar__row') as Element;
+    for (const alert of screen.getAllByRole('alert')) {
+      expect(row.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(screen.getAllByRole('alert')).toHaveLength(2);
+  });
+
+  it('shows the Render_Row and the message in place of the Choice_Line row during a render (5.1 to 5.4, 3.10)', async () => {
+    const fake = createFakeDeps();
+    render(<Harness initialSubtitleFormat="srt" renderDeps={fake.deps} />);
+    fireEvent.click(button('Download video'));
+    await flush();
+
+    const renderRow = document.querySelector('.sb-render') as Element;
+    expect(renderRow).not.toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Video export progress' })).toBeTruthy();
+    const live = renderRow.querySelector('[aria-live="polite"]') as Element;
+    expect(live.textContent).toBe(`0% Scene 1 / ${storyboard.scenes.length}`);
+    expect(renderRow.contains(button('Cancel'))).toBe(true);
+    expect(button('Cancel').disabled).toBe(false);
+
+    const message = screen.getByText(RENDERING_MESSAGE);
+    expect(renderRow.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    expect(document.querySelector('.sb-download-bar__row')).toBeNull();
+    expect(document.querySelector('.sb-export-panel__download')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Download/ })).toBeNull();
+    for (const label of ['Video', 'Subtitles', 'Storyboard (JSON)']) {
+      expect(isDisabled(formatRadio(label))).toBe(true);
+    }
+
+    fireEvent.click(button('Cancel'));
+    await flush();
+    expect(document.querySelector('.sb-render')).toBeNull();
+    expect(document.querySelector('.sb-download-bar__row')).not.toBeNull();
+    expect(button('Download video').disabled).toBe(false);
+  });
+
+  it('disables the Subtitle_Switch while rendering (3.10)', () => {
+    render(
+      <Harness
+        initialFormat="subtitles"
+        initialStatus={{
+          phase: 'rendering',
+          progress: { percent: 10, sceneNumber: 1, sceneTotal: storyboard.scenes.length },
+        } as RenderStatus}
+      />,
+    );
+    expect(isDisabled(formatRadio(SRT_NAME))).toBe(true);
+    expect(isDisabled(formatRadio(VTT_NAME))).toBe(true);
+    expect(isDisabled(formatRadio('Subtitles'))).toBe(true);
   });
 });

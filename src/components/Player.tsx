@@ -139,9 +139,13 @@ export function Player({
   const stageSize = fit
     ? { width: fit.width, height: fit.height }
     : { width: screenWidth, height: (screenWidth * spec.height) / spec.width };
+  // Unused Stage_Region height below the Stage_Frame; the medium and compact
+  // CSS moves the progress bar and the Transport_Row up by it (compact-layout 13.3, 13.4).
+  const lift = fit && region ? Math.max(0, region.height - fit.height) : 0;
+  const playerStyle = { '--sb-stage-lift': `${lift}px` } as CSSProperties;
 
   return (
-    <section className="sb-player" aria-label="Preview">
+    <section className="sb-player" aria-label="Preview" style={playerStyle}>
       <div className="sb-player__stage-region" ref={regionRef}>
         <div
           className="sb-player__screen"
@@ -225,6 +229,7 @@ export function Player({
               type="button"
               className="sb-button sb-present-button"
               aria-label="Present full screen"
+              title="Present"
               ref={presentButtonRef}
               onClick={onPresent}
               disabled={disabled || isEmpty}

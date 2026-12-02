@@ -7,7 +7,13 @@ import { deriveData, leadingLabel } from '../../src/core/deriveData';
 import { buildEditedStoryboard } from '../../src/core/editedStoryboard';
 import type { InstallEvent } from '../../src/core/installPrompt';
 import type { LayoutMode, ViewportSize } from '../../src/core/layoutMode';
-import { PANELS, type PanelEvent, type PanelId, type PanelState } from '../../src/core/panelState';
+import {
+  PANELS,
+  type PanelEvent,
+  type PanelId,
+  type PanelState,
+  type SidePanelId,
+} from '../../src/core/panelState';
 import type { RegionBox, TargetBox } from '../../src/core/reveal';
 import type { VisibilityEvent } from '../../src/core/controlVisibility';
 import type { ScreenSize } from '../../src/core/presentationFit';
@@ -679,9 +685,15 @@ export const aspectRatioIdArb: fc.Arbitrary<AspectRatioId> = fc.constantFrom(...
 const LAYOUT_MODES: readonly LayoutMode[] = ['wide', 'medium', 'compact'];
 export const layoutModeArb: fc.Arbitrary<LayoutMode> = fc.constantFrom(...LAYOUT_MODES);
 export const panelIdArb: fc.Arbitrary<PanelId> = fc.constantFrom(...PANELS);
+/** The two side Panels the Side_View can show in the medium layout. */
+export const sidePanelIdArb: fc.Arbitrary<SidePanelId> = fc.constantFrom(
+  'transcript' as const,
+  'scenes' as const,
+);
 
 /** Every Panel_State event kind, with every PanelId, launch intent, and Layout_Mode. */
 export const panelEventArb: fc.Arbitrary<PanelEvent> = fc.oneof(
+  sidePanelIdArb.map((panel) => ({ type: 'side-chosen' as const, panel })),
   panelIdArb.map((panel) => ({ type: 'tab-activated' as const, panel })),
   fc
     .constantFrom('new-transcript' as const, 'load-sample' as const, 'share' as const)
@@ -701,12 +713,13 @@ export const panelEventsArb: fc.Arbitrary<PanelEvent[]> = fc.array(panelEventArb
 /**
  * Any reachable Panel_State. `panelReducer` clears `newResult` whenever Download
  * is visible, so `newResult` is true only when `mode === 'compact'` and
- * `active !== 'download'`.
+ * `active !== 'download'`. `side` is either side Panel in every mode.
  */
 export const panelStateArb: fc.Arbitrary<PanelState> = fc
   .record({
     mode: layoutModeArb,
     active: panelIdArb,
+    side: sidePanelIdArb,
     newResult: fc.boolean(),
   })
   .map((state) => ({

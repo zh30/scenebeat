@@ -98,4 +98,38 @@ describe('TabBar', () => {
     expect(tab("Download").textContent).toBe("Download");
     expect(screen.queryByRole('img', { name: 'New result' })).toBeNull();
   });
+
+  // compact-layout Requirement 15: a Tab_Icon before each label.
+  it('shows an aria-hidden icon before each label and keeps the names (compact-layout 15.1, 15.2)', () => {
+    render(<TabBar active="preview" onActivate={() => {}} badge={NO_BADGE} />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual(['Transcript', 'Preview', 'Scenes', 'Download']);
+    for (const name of ['Transcript', 'Preview', 'Scenes', 'Download']) {
+      expect(screen.getByRole('tab', { name })).toBeTruthy();
+    }
+    for (const t of tabs) {
+      const icons = t.querySelectorAll('svg');
+      expect(icons).toHaveLength(1);
+      expect(icons[0].getAttribute('aria-hidden')).toBe('true');
+      const label = t.querySelector('.sb-tabbar__label')!;
+      expect(icons[0].compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('keeps the percent and the "New result" marker inside the Download tab (compact-layout 15.4, 15.5)', () => {
+    const { rerender } = render(
+      <TabBar active="preview" onActivate={() => {}} badge={{ percent: 37, newResult: false }} />,
+    );
+    // jsdom applies no CSS, so the label and percent spans (flex items in a browser)
+    // are joined without a space in the computed name.
+    const download = screen.getByRole('tab', { name: /^Download\s*37%$/ });
+    expect(download.querySelector('.sb-tabbar__percent')?.textContent).toBe(' 37%');
+    expect(download.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    rerender(<TabBar active="preview" onActivate={() => {}} badge={{ percent: null, newResult: true }} />);
+    expect(tab('Download').contains(screen.getByRole('img', { name: 'New result' }))).toBe(true);
+    for (const name of ['Transcript', 'Preview', 'Scenes']) {
+      expect(tab(name).querySelector('.sb-tabbar__percent, .sb-tabbar__dot')).toBeNull();
+    }
+  });
 });
+

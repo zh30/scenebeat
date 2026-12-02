@@ -91,7 +91,8 @@ const TABLE: Record<ShowcaseEntry['id'], string[][]> = {
     ],
   ],
   N2: [[tab('Preview', 'preview'), ratio('9:16'), PAUSE, tab('Scenes', 'scenes'), ...PARK_BLUR]],
-  N3: [[tab('Preview', 'preview'), ratio('9:16'), PAUSE, tab('Download', 'download'), ...PARK_BLUR]],
+  // The compact Scenes tab with the first quote row selected; the Scenes tab stays, so no final tab change.
+  N3: [[tab('Preview', 'preview'), ratio('9:16'), PAUSE, tab('Scenes', 'scenes'), ...select('quote'), ...PARK_BLUR]],
 };
 
 const wideStageSteps = (r: string, template: string): string[] => [ratio(r), PAUSE, ...select(template), ...PARK_BLUR];
@@ -116,7 +117,8 @@ const GUIDE_TABLE: Record<GuideImageId, string[][]> = {
   'preview-desktop': [wideStageSteps('16:9', 'big-number')],
   'preview-phone': TABLE.N1,
   presenting: TABLE.W3,
-  'download-panel': TABLE.N3,
+  // The wide Download panel, the same steps as W4.
+  'download-panel': [[ratio('16:9'), PAUSE, 'wait-for Download panel @ [data-panel="download"] .sb-export-panel', ...PARK_BLUR]],
 };
 
 const CAPTURES: Record<ShowcaseEntry['id'], string[]> = {
@@ -205,6 +207,12 @@ describe('planCapture', () => {
       panel: 'scenes',
       listAtTop: true,
     });
+    expect(expectationOf('N3')).toEqual({ layout: 'compact', ratio: '9:16', presenting: false, panel: 'scenes' });
+    const download = GUIDE_IMAGES.find((g) => g.id === 'download-panel')?.captures[0];
+    if (download === undefined) throw new Error('no download-panel capture');
+    const downloadCheck = planCapture(download, 'wide').find((s) => s.kind === 'clean-check');
+    if (downloadCheck?.kind !== 'clean-check') throw new Error('no clean-check');
+    expect(downloadCheck.expect).toEqual({ layout: 'wide', ratio: '16:9', presenting: false, panel: 'download' });
   });
 
   it('waits at least 1500 ms before the clean check, and maps capture targets to selectors', () => {

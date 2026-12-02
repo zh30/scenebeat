@@ -114,8 +114,36 @@ describe('Column minimum widths (Req 4.7)', () => {
   const columns = rulesStyling('sb-panels').flatMap((r) => values(r, 'grid-template-columns'));
   const count = (v: string, re: RegExp) => (v.match(re) ?? []).length;
 
-  it('has a two-column grid with each column at least 320px (medium)', () => {
-    expect(columns.some((v) => count(v, /minmax\(320px/g) === 2 && count(v, /minmax\(/g) === 2)).toBe(true);
+  // compact-layout Req 7.1 to 7.4 replace the medium two-column 320px grid (app-layout 4.2, 4.7).
+  it('has the medium template 340px minmax(0, 1fr) with areas switch/main over side/main (compact-layout Req 7.1, 7.3)', () => {
+    const last = (prop: string) => {
+      const all = base('.sb-panels').flatMap((r) => values(r, prop));
+      expect(all.length).toBeGreaterThan(0);
+      return all[all.length - 1].replace(/\s+/g, ' ').trim();
+    };
+    expect(last('grid-template-columns')).toBe('340px minmax(0, 1fr)');
+    expect(last('grid-template-rows')).toBe('auto minmax(0, 1fr)');
+    const areas = (last('grid-template-areas').match(/'[^']*'|"[^"]*"/g) ?? []).map((row) =>
+      row.slice(1, -1).trim().replace(/\s+/g, ' '),
+    );
+    expect(areas).toEqual(['switch main', 'side main']);
+    // The column template is not repeated elsewhere with 320px minimums for medium.
+    expect(columns.some((v) => count(v, /minmax\(320px/g) === 2)).toBe(false);
+  });
+
+  it('puts both side Panels in `side`, the Side_Switch in `switch`, and .sb-column in `main` (compact-layout Req 7.2, 7.3)', () => {
+    for (const selector of ['.sb-panel--transcript', '.sb-panel--scenes']) {
+      expect(base(selector).some((r) => has(r, 'grid-area', /^side$/))).toBe(true);
+    }
+    expect(base('.sb-side-switch').some((r) => has(r, 'grid-area', /^switch$/))).toBe(true);
+    expect(base('.sb-column').some((r) => has(r, 'grid-area', /^main$/))).toBe(true);
+    // Wide keeps explicit areas for the side Panels.
+    expect(
+      wideRules(".sb-app[data-layout='wide'] .sb-panel--transcript").some((r) => has(r, 'grid-area', /^transcript$/)),
+    ).toBe(true);
+    expect(
+      wideRules(".sb-app[data-layout='wide'] .sb-panel--scenes").some((r) => has(r, 'grid-area', /^scenes$/)),
+    ).toBe(true);
   });
 
   const WIDE_TEMPLATE = 'minmax(320px, 360px) minmax(470px, 1fr) minmax(362px, 434px)';
@@ -136,7 +164,8 @@ describe('Column minimum widths (Req 4.7)', () => {
     expect(maxWidths[maxWidths.length - 1]).toBe('none');
   });
 
-  it('has no wide cap on the Download content; the 520px container rule stacks the format options (Req 4.10)', () => {
+  // compact-layout Req 2, 3 replace the 520px container rule that stacked the format options (app-layout 4.10).
+  it('has no wide cap on the Download content and no 520px format rule; the Download_Bar rows wrap (Req 4.10, compact-layout Req 2.4)', () => {
     const wideExport = rulesStyling('sb-export-panel').filter(
       (r) => !inMedia(r) && r.selectors.some((s) => s.includes("[data-layout='wide']")),
     );
@@ -145,9 +174,15 @@ describe('Column minimum widths (Req 4.7)', () => {
     const stacked = rules.filter(
       (r) =>
         atRulesOf(r, 'container').some((a) => a.includes('520px')) &&
-        r.selectors.includes('.sb-format__options'),
+        r.selectors.some((s) => s.includes('.sb-format')),
     );
-    expect(stacked.some((r) => has(r, 'grid-template-columns', /^1fr$/))).toBe(true);
+    expect(stacked).toEqual([]);
+
+    for (const selector of ['.sb-download-bar__top', '.sb-download-bar__row', '.sb-download-bar .sb-render']) {
+      const r = base(selector);
+      expect(r.some((x) => has(x, 'display', /^flex$/))).toBe(true);
+      expect(r.some((x) => has(x, 'flex-wrap', /^wrap$/))).toBe(true);
+    }
   });
 
   describe('wide grid with the full-height Preview (Req 4.1, 4.11 to 4.13)', () => {
@@ -299,38 +334,34 @@ function base(selector: string): Rule[] {
   return rules.filter((r) => !inMedia(r) && !inContainer(r) && r.selectors.includes(selector));
 }
 
-describe('Column heights (Req 4.3, 4.4, 15.6)', () => {
-  it('declares the four Panel minimums on .sb-app with their values', () => {
+describe('Column heights (Req 4.3, 4.4, 15.6; compact-layout Req 7.4)', () => {
+  it('declares the two Panel minimums on .sb-app with their values', () => {
     const app = base('.sb-app');
     const decl = (prop: string) => app.flatMap((r) => values(r, prop));
-    expect(decl('--sb-preview-need')).toEqual(['calc(240px + 18rem)']);
-    expect(decl('--sb-transcript-need')).toEqual(['calc(120px + 22rem)']);
     expect(decl('--sb-scenes-min')).toEqual(['13rem']);
     expect(decl('--sb-download-min')).toEqual(['10rem']);
   });
 
-  it('sizes the medium Transcript row from the Transcript_Need and the Scenes_Minimum', () => {
-    const panelRows = base('.sb-panels').flatMap((r) => values(r, 'grid-template-rows'));
-    expect(panelRows.length).toBeGreaterThan(0);
-    const last = panelRows[panelRows.length - 1];
-    expect(last).toContain('var(--sb-transcript-need)');
-    expect(last).toContain('var(--sb-scenes-min)');
-    expect(last).toContain('1fr');
+  it('removes the Preview_Need and Transcript_Need variables from the whole file', () => {
+    expect(cssText).not.toMatch(/--sb-preview-need/);
+    expect(cssText).not.toMatch(/--sb-transcript-need/);
   });
 
-  it('limits the Download_Panel height only in medium', () => {
+  it('limits the Download_Panel height to max(var(--sb-download-min), 40%) only in medium', () => {
     const selector = ".sb-app[data-layout='medium'] .sb-column > .sb-panel--download";
     const limited = base(selector);
     const maxHeights = limited.flatMap((r) => values(r, 'max-height'));
-    expect(maxHeights).toHaveLength(1);
-    expect(maxHeights[0]).toContain('var(--sb-download-min)');
-    expect(maxHeights[0]).toContain('50%');
-    expect(maxHeights[0]).toContain('var(--sb-preview-need)');
+    expect(maxHeights).toEqual(['max(var(--sb-download-min), 40%)']);
 
     for (const r of rulesStyling('sb-panel--download')) {
       if (r.selectors.includes(selector)) continue;
       expect(values(r, 'max-height')).toEqual([]);
     }
+  });
+
+  it('lets the medium Preview flex while the Download_Panel takes its content height', () => {
+    expect(base('.sb-column > .sb-panel--preview').some((r) => has(r, 'flex', /^1 1 auto$/))).toBe(true);
+    expect(base('.sb-column > .sb-panel--download').some((r) => has(r, 'flex', /^0 0 auto$/))).toBe(true);
   });
 
   it('keeps the Stage_Region min-height at 120px', () => {
@@ -350,19 +381,26 @@ describe('Ratio_Options (Req 16.1, 16.2, 16.4, 16.8)', () => {
     expect(base('.sb-ratio__options').some((r) => has(r, 'grid-template-columns', /repeat\(4/))).toBe(true);
   });
 
-  it('switches to two columns with the Ratio_Platforms shown below 26rem', () => {
+  // compact-layout Req 12.2: the card rule applies only to the cards variant (wide).
+  it('switches the cards to two columns with the Ratio_Platforms shown below 26rem', () => {
     const narrow = rules.filter((r) => atRulesOf(r, 'container').some((a) => a.includes('26rem')));
+    expect(narrow.length).toBeGreaterThan(0);
+    const CARDS = ".sb-ratio[data-variant='cards'] ";
+    for (const r of narrow) {
+      for (const s of r.selectors) expect(s.startsWith(CARDS)).toBe(true);
+    }
+    const scoped = (cls: string) => `${CARDS}${cls}`;
     expect(
       narrow.some(
-        (r) => r.selectors.includes('.sb-ratio__options') && has(r, 'grid-template-columns', /repeat\(2/),
+        (r) => r.selectors.includes(scoped('.sb-ratio__options')) && has(r, 'grid-template-columns', /repeat\(2/),
       ),
     ).toBe(true);
     expect(
-      narrow.some((r) => r.selectors.includes('.sb-ratio__platforms') && has(r, 'position', /^static$/)),
+      narrow.some((r) => r.selectors.includes(scoped('.sb-ratio__platforms')) && has(r, 'position', /^static$/)),
     ).toBe(true);
     // The label and hint stack in .sb-ratio__text instead of sharing one cell.
-    for (const selector of ['.sb-ratio__label', '.sb-ratio__hint']) {
-      expect(narrow.some((r) => r.selectors.includes(selector) && has(r, 'grid-area', /^auto$/))).toBe(true);
+    for (const cls of ['.sb-ratio__label', '.sb-ratio__hint']) {
+      expect(narrow.some((r) => r.selectors.includes(scoped(cls)) && has(r, 'grid-area', /^auto$/))).toBe(true);
     }
   });
 
@@ -372,5 +410,84 @@ describe('Ratio_Options (Req 16.1, 16.2, 16.4, 16.8)', () => {
 
   it('keeps each Ratio_Option at least 44px tall', () => {
     expect(base('.sb-ratio__option').some((r) => has(r, 'min-height', /^44px$/))).toBe(true);
+  });
+});
+
+// Feature: scenebeat-compact-layout. Rules of the Visual Specification checked from app.css.
+// **Validates: Requirements 1.2, 8.7, 13.2, 16.2, 16.7**
+describe('compact-layout rules', () => {
+  const inCoarse = (r: Rule) => atRulesOf(r, 'media').some((a) => /pointer:\s*coarse/.test(a));
+  const coarse = (selector: string) => rules.filter((r) => inCoarse(r) && r.selectors.includes(selector));
+  const atLeast44 = /^(44px|max\(44px\b)/;
+
+  it('has no media or container query with 560, 768, 1279, or 1280 in the whole file (Req 1.2)', () => {
+    const headers = cssText.match(/@(media|container)[^{]*/g) ?? [];
+    expect(headers.length).toBeGreaterThan(0);
+    for (const h of headers) expect(h).not.toMatch(/(^|[^\d.])(560|768|1279|1280)(?!\d)/);
+  });
+
+  it('gives every Download_Bar, Ratio_Button, Side_Switch, and transport control 44 px with a coarse pointer (Req 16.2)', () => {
+    const format = coarse('.sb-format__option');
+    expect(format.some((r) => has(r, 'width', atLeast44) && has(r, 'height', atLeast44))).toBe(true);
+    for (const selector of [
+      '.sb-format__sub-option',
+      '.sb-download-bar .sb-export-panel__download',
+      '.sb-download-bar .sb-render__cancel',
+      ".sb-ratio[data-variant='buttons'] .sb-ratio__option",
+      '.sb-icon-button',
+      '.sb-present-button',
+    ]) {
+      const r = coarse(selector);
+      expect(r.some((x) => has(x, 'min-width', atLeast44) && has(x, 'min-height', atLeast44)), selector).toBe(true);
+    }
+    expect(coarse('.sb-side-switch__option').some((r) => has(r, 'min-height', atLeast44))).toBe(true);
+    // The Play button is 52 px and the tabs keep their 44 px minimum in every pointer mode.
+    const play = base('.sb-play-button');
+    expect(play.some((r) => has(r, 'width', /^52px$/) && has(r, 'height', /^52px$/))).toBe(true);
+    const tab = base(".sb-tabbar [role='tab']");
+    expect(tab.some((r) => has(r, 'min-width', /^44px$/) && has(r, 'min-height', /^44px$/))).toBe(true);
+  });
+
+  it('puts no transition or animation on the Side_Switch and its options (Req 8.7)', () => {
+    const switchRules = rules.filter((r) => r.selectors.some((s) => s.includes('.sb-side-switch')));
+    expect(switchRules.length).toBeGreaterThan(0);
+    for (const r of switchRules) {
+      for (const [p, v] of r.decls) {
+        if (p.startsWith('transition') || p.startsWith('animation')) expect(v).toBe('none');
+      }
+    }
+  });
+
+  it('lays the Preview_Header out as one wrapping row and moves the Ratio_Buttons to their own row below 34rem (Req 13.2)', () => {
+    const head = base(".sb-app:not([data-layout='wide']) .sb-preview-head");
+    expect(head.some((r) => has(r, 'display', /^flex$/) && has(r, 'flex-wrap', /^wrap$/))).toBe(true);
+    const narrow = rules.filter((r) =>
+      atRulesOf(r, 'container').some((a) => /^@container\s*\(\s*width\s*<\s*34rem\s*\)$/.test(a)),
+    );
+    expect(
+      narrow.some(
+        (r) =>
+          r.selectors.includes(".sb-app:not([data-layout='wide']) .sb-preview-head > .sb-ratio") &&
+          has(r, 'flex', /^1 1 100%$/),
+      ),
+    ).toBe(true);
+    expect(
+      narrow.some(
+        (r) =>
+          r.selectors.includes(".sb-app:not([data-layout='wide']) .sb-preview-head > .sb-ratio .sb-ratio__option") &&
+          has(r, 'flex', /^1 1 0$/),
+      ),
+    ).toBe(true);
+  });
+
+  it('sets the font sizes of the new blocks in rem (Req 16.7)', () => {
+    const NEW_BLOCK = /\.sb-(side-switch|download-bar|format|tabbar|preview-head)|\[data-variant='buttons'\]/;
+    const sized = rules.filter(
+      (r) => r.selectors.some((s) => NEW_BLOCK.test(s)) && values(r, 'font-size').length > 0,
+    );
+    expect(sized.length).toBeGreaterThan(0);
+    for (const r of sized) {
+      for (const v of values(r, 'font-size')) expect(v, r.selectors.join(', ')).toMatch(/^[\d.]+rem$/);
+    }
   });
 });
