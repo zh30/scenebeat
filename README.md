@@ -122,7 +122,7 @@ SceneBeat registers tools with [WebMCP](https://webmachinelearning.github.io/web
 
 - **You confirm transcript replacements**: when `set_transcript`, `load_sample`, or `clear_transcript` would discard a different non-empty transcript, SceneBeat shows the same Replace / Keep current dialog as for shortcuts and shared text, and the tool only goes ahead after you press Replace. Browsers that support it may also ask before the transcript and export tools run.
 - **Tools wait their turn**: while a video renders, while presenting, or while the replace dialog is open, every tool that changes the transcript, scenes, settings, or playback, or starts a presentation or an export, is refused with a reason (`rendering`, `presenting`, or `confirmation_pending`). The reading tools, `stop_presentation`, and `cancel_video_export` always work. While a scene's text editor is open, the transcript, scene edit, aspect ratio, `select_scene`, `play`, and `start_presentation` tools are refused (`editing`), so your draft is never touched.
-- **Turning the tools on for a deployment**: register the production origin for the WebMCP origin trial in Chrome's origin trials console, then set the token as the repository variable `WEBMCP_ORIGIN_TRIAL_TOKEN` (**Settings → Secrets and variables → Actions → Variables**). The deploy workflow passes it to the build, which adds `<meta http-equiv="origin-trial">` as the first element of `<head>`. Without the variable no tag is added. A token with characters other than `A-Z a-z 0-9 + / =`, or longer than 4096 characters, stops the build.
+- **Turning the tools on for a deployment**: register the production origin for the WebMCP origin trial in Chrome's origin trials console, then set the token as the variable `WEBMCP_ORIGIN_TRIAL_TOKEN`, either for the repository (**Settings → Secrets and variables → Actions → Variables**) or for the `production` environment that the deploy job uses (**Settings → Environments → production**). It must be a variable, not a secret, and a first-party token: leave "third-party matching" unchecked when you register, because Chrome ignores a third-party token in a `<meta>` tag. The deploy workflow passes it to the build, which adds `<meta http-equiv="origin-trial">` as the first element of `<head>`. Without the variable no tag is added. A token with characters other than `A-Z a-z 0-9 + / =`, or longer than 4096 characters, stops the build.
 - **Local build with a token**: `VITE_WEBMCP_ORIGIN_TRIAL=<token> pnpm build` (the token must be issued for the origin you serve from). For local testing you can instead enable the WebMCP flag in Chrome and build without a token.
 
 ### Video shapes
@@ -180,6 +180,16 @@ pnpm preview   # serve the production build locally
 pnpm test      # run all unit and property-based tests once (Vitest)
 ```
 
+Other scripts, all run by hand:
+
+| Command | What it does |
+|---|---|
+| `pnpm validate:storyboard <file>` | Validate a storyboard JSON file (see "Storyboard JSON format") |
+| `pnpm check:pwa` | Check the PWA output in `dist/` after `pnpm build` (see "PWA development") |
+| `pnpm generate:pwa-assets` | Regenerate the icons and favicon in `public/` |
+| `pnpm render:screenshots` | Render the install screenshots and the help guide images from the built app with headless Chrome |
+| `pnpm render:og-image` | Render the link preview image `public/og-image.png` |
+
 ## PWA development
 
 The service worker is registered only in the production build; `pnpm dev` never registers one, so development never serves stale cached files. To try install, offline use, and updates locally, use `pnpm build && pnpm preview`. Service workers only run over HTTPS or on `localhost`, so a deployed copy must be served over HTTPS.
@@ -198,7 +208,7 @@ pnpm build && pnpm check:pwa   # build, then check dist/ for the manifest, servi
 ### Manual Chrome checklist
 
 1. Run `pnpm build && pnpm preview` and open DevTools **Application → Manifest**: no errors or warnings; icons, screenshots, shortcuts, share target, and Window Controls Overlay are listed; the installability section reports no issues.
-2. **Application → Service workers**: `sw.js` is activated with a scope equal to the page base. **Cache storage**: the `workbox-precache-v2-…` cache lists `index.html`, all bundles, the manifest, and the icons, but no `screenshots/` file and no `og-image.png`.
+2. **Application → Service workers**: `sw.js` is activated with a scope equal to the page base. **Cache storage**: the `workbox-precache-v2-…` cache lists `index.html`, all bundles, the manifest, the icons, and the eight `guide/` images, but no `screenshots/` file and no `og-image.png`.
 3. **Network → Offline**, then reload: the app loads. Paste a transcript, edit a scene, and export SRT, JSON, and a video.
 4. Install from the address-bar install icon and from the in-app "Install app" button; the installed window opens without browser UI. Right-click the dock or taskbar icon: "New transcript" and "Load sample" work, with the confirmation when a transcript exists.
 5. In the installed window, toggle the title bar (the Window Controls Overlay chevron): the header moves into the title bar, dragging works on empty areas, and the buttons still click.
@@ -384,7 +394,7 @@ To redeploy an existing tag, run the "Deploy to Cloudflare" workflow from the Ac
 | Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API token with **Account → Workers Scripts → Edit** |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
 | Variable | `SITE_URL` | Public address with a trailing slash: `https://scenebeat.zhanghe.dev/` |
-| Variable (optional) | `WEBMCP_ORIGIN_TRIAL_TOKEN` | WebMCP origin trial token for the production origin; leave unset to build without the `origin-trial` tag (see "Using SceneBeat with a browser AI assistant") |
+| Variable (optional, repository or `production` environment) | `WEBMCP_ORIGIN_TRIAL_TOKEN` | First-party WebMCP origin trial token for the production origin; leave unset to build without the `origin-trial` tag (see "Using SceneBeat with a browser AI assistant") |
 
 `SITE_URL` is used for the absolute Open Graph image URLs, so it must match the address people share.
 
@@ -460,8 +470,10 @@ The file uses two-space indentation and a fixed key order (`version`, `createdAt
 To validate a file from the command line:
 
 ```sh
-pnpm exec tsx scripts/validate-storyboard.ts path/to/file.storyboard.json
+pnpm validate:storyboard path/to/file.storyboard.json
 ```
+
+(The Kiro hook runs the same script as `pnpm exec tsx scripts/validate-storyboard.ts`.)
 
 The script prints each error as `path: message` and exits with code 1 on validation errors or malformed JSON, and 0 otherwise.
 
@@ -469,7 +481,21 @@ The script prints each error as `path: message` and exits with code 1 on validat
 
 - **Steering files** in `.kiro/steering/` describe the product, the tech stack, and the directory structure, so Kiro follows the project's conventions.
 - **Storyboard validation hook** in `.kiro/hooks/` runs `scripts/validate-storyboard.ts` whenever a `*.storyboard.json` or `scenebeat-storyboard-*.json` file is saved in the workspace, and reports any validation errors.
-- The spec for the MVP (requirements, design, and tasks) is in `.kiro/specs/scenebeat-mvp/`. The spec for scene editing, subtitles, and video export is in `.kiro/specs/scenebeat-edit-export/`. The spec for the installable, offline PWA (install, offline use, updates, saved work, shortcuts, and share target) is in `.kiro/specs/scenebeat-pwa/`.
+- **Specs** in `.kiro/specs/`: each feature was built from its own spec, with `requirements.md`, `design.md`, and `tasks.md`. Correctness properties are numbered across all specs, and each one has a property test in `tests/properties/pNN-*.property.test.ts`; a new spec starts at P121.
+
+  | Spec | What it covers | Properties |
+  |---|---|---|
+  | `scenebeat-mvp/` | Transcript splitting, template assignment, durations, Player, storyboard list, JSON export, and the validator | P1 to P24 |
+  | `scenebeat-edit-export/` | Scene editing, video shapes, video export, and SRT and WebVTT subtitles | P25 to P51 |
+  | `scenebeat-pwa/` | Install, offline use, updates, saved work, shortcuts, and the share target | P52 to P65 |
+  | `scenebeat-app-layout/` | The single-screen layout (wide, medium, compact), panel scrolling, the fitted stage, and the tab bar | P66 to P72 |
+  | `scenebeat-scene-list/` | The compact scene list with the template chip, inline text editing, and reset | P73 to P75 |
+  | `scenebeat-scene-visuals/` | Scene looks per template, the canvas renderer shared by preview and video, and scene motion | P76 to P91 |
+  | `scenebeat-presenter-mode/` | Full-screen presenting, keyboard and clicker navigation, auto-advance, and the screen wake lock | P92 to P99 |
+  | `scenebeat-install-showcase/` | The store-style install screenshots and the longer app description | P100 to P104 |
+  | `scenebeat-webmcp/` | The 19 WebMCP tools for browser AI assistants and the origin trial tag | P105 to P112 (P113 and P114 unused) |
+  | `scenebeat-help-guide/` | The Help button, the guide dialog, and its eight images | P115 to P118 |
+  | `scenebeat-compact-layout/` | The preview-first medium layout, the short Download bar, and the narrow-screen controls | P119 to P120 |
 
 ## License
 
