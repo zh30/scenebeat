@@ -1,0 +1,869 @@
+{
+  "pbtResults": {
+    "1.8 Write property test for Panel visibility in `tests/properties/p120-panel-visibility.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168904050
+    },
+    "1.7 Write property test for the Side_View model in `tests/properties/p119-side-view-model.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796168907510
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the Side_View to the Panel_State in `src/core/panelState.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657070
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168699352
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168837733
+      }
+    ],
+    "1.2 Implement the Choice_Line texts in `src/core/choiceLine.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657073
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168700345
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168838738
+      }
+    ],
+    "1.3 Extend the Panel_State generators in `tests/properties/arbitraries.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657075
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168700878
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168839732
+      }
+    ],
+    "1.4 Update `tests/panelState.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657077
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168848379
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169263058
+      }
+    ],
+    "1.5 Update `tests/properties/p69-panel-transitions.property.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657078
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168848667
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169264062
+      }
+    ],
+    "2. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657080
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169272995
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169323952
+      }
+    ],
+    "3.1 Add the icons to `src/components/icons.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657082
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169330757
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169807231
+      }
+    ],
+    "3.2 Implement `src/components/SideSwitch.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657083
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169820314
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169988440
+      }
+    ],
+    "3.3 Change `src/components/AppPanel.tsx` to take a `PanelView`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657085
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169331766
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169808235
+      }
+    ],
+    "3.4 Rebuild `src/components/ExportPanel.tsx` as the Download_Bar": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657087
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169820349
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169989441
+      }
+    ],
+    "3.5 Add the `buttons` variant to `src/components/AspectRatioPicker.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657088
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169332758
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169809235
+      }
+    ],
+    "3.6 Add the stage lift and the Present tooltip to `src/components/Player.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657089
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169333767
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169810237
+      }
+    ],
+    "3.7 Add the Tab_Icons to `src/components/TabBar.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657101
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169821010
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169990935
+      }
+    ],
+    "3.8 Update `src/styles/app.css`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657103
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169334500
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169811228
+      }
+    ],
+    "3.9 Update `tests/ExportPanel.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657105
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169998525
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170242617
+      }
+    ],
+    "3.10 Update `tests/layoutCss.test.ts` and `tests/presenterCss.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657107
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170000023
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170243616
+      }
+    ],
+    "3.11 Update `tests/AspectRatioPicker.test.tsx`, `tests/Player.test.tsx`, and `tests/TabBar.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657110
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170001529
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170245120
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657111
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170254200
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170304654
+      }
+    ],
+    "5.1 Change the default viewport in `src/layout/deps.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657112
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170311929
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170643528
+      }
+    ],
+    "5.2 Wire `src/components/App.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657113
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170312541
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170643824
+      }
+    ],
+    "5.3 Update `tests/App.layout.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657114
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170774578
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170929680
+      }
+    ],
+    "5.4 Update `tests/App.test.tsx` and keep the other default-viewport App tests green": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657116
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170775576
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170930694
+      }
+    ],
+    "5.5 Update `tests/App.launch.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657117
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170776590
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170932188
+      }
+    ],
+    "5.6 Update `tests/App.webmcp.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657118
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170778076
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170932686
+      }
+    ],
+    "5.7 Update `tests/App.help.test.tsx` and `tests/App.presenter.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657119
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170778524
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170934685
+      }
+    ],
+    "5.8 Update `tests/App.persistence.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657120
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170934963
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171034783
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657125
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171041080
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171085945
+      }
+    ],
+    "7.1 Update the Guide_Content in `src/content/guide.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657126
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171093356
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171211379
+      }
+    ],
+    "7.2 Update `tests/guideContent.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657127
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171220714
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171329104
+      }
+    ],
+    "8.1 Update the Showcase_Definition in `src/pwa/showcase.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657128
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171094354
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171212395
+      }
+    ],
+    "8.2 Update the Guide_Image_Definition and the guide layouts": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657129
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171095298
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171213879
+      }
+    ],
+    "8.3 Update `tests/appStates.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657130
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171221315
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171330395
+      }
+    ],
+    "9. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657132
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171343565
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171398552
+      }
+    ],
+    "10.1 Dry-run the Guide_Image_Set and tune the definitions": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657133
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171405346
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171539716
+      }
+    ],
+    "10.2 Render both sets with `pnpm build && pnpm render:screenshots`, review the images, and tune": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657134
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171539758
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171897782
+      }
+    ],
+    "11.1 Update `tests/guideImages.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657135
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171904170
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171963879
+      }
+    ],
+    "11.2 Run `pnpm build && pnpm check:pwa` and `pnpm test`, and fix what they report": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657136
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171970452
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172034085
+      }
+    ],
+    "12.1 Update `.kiro/steering/tech.md`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657138
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172041033
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172267381
+      }
+    ],
+    "12.2 Update `.kiro/steering/structure.md`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657139
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172042051
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172268383
+      }
+    ],
+    "12.3 Update `.kiro/steering/product.md`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657140
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172043537
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172266389
+      }
+    ],
+    "12.4 Update `README.md`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657142
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172043734
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172269383
+      }
+    ],
+    "13. Final checkpoint - Build, test, and check the PWA output": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168657143
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172275684
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172373606
+      }
+    ],
+    "1.6 Write unit tests in `tests/choiceLine.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168666319
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168850177
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169265049
+      }
+    ],
+    "1.7 Write property test for the Side_View model in `tests/properties/p119-side-view-model.property.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168666620
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168851169
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169266559
+      }
+    ],
+    "1.8 Write property test for Panel visibility in `tests/properties/p120-panel-visibility.property.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168668179
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168851845
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169266781
+      }
+    ],
+    "3.12 Write the Side_Switch tests in `tests/SideSwitch.test.tsx`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168669174
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170002032
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170246112
+      }
+    ],
+    "3.13 Write the contrast tests in `tests/compactLayoutContrast.test.ts`": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796168670184
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170002944
+      },
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170247607
+      }
+    ],
+    "1. Add the pure core logic": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796169264064
+      }
+    ],
+    "3. Build the components and the styles": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796170245123
+      }
+    ],
+    "5. Wire the layout into the app": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171034786
+      }
+    ],
+    "7. Update the help guide copy": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171329107
+      }
+    ],
+    "8. Update the Showcase and Guide_Image definitions": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171330398
+      }
+    ],
+    "10. Re-render the image sets": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796171897788
+      }
+    ],
+    "11. Check the build output and the image tests": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172034088
+      }
+    ],
+    "12. Update the steering files and the README": [
+      {
+        "executionId": "3758039f-964f-4832-8978-ba8aad517521",
+        "chatSessionId": "sess_6a1f7c37-bd1c-441a-bafe-2292ce709c37",
+        "timestamp": 1796172269386
+      }
+    ]
+  }
+}

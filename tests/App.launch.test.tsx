@@ -318,3 +318,85 @@ describe('App launch intents in the Compact_Layout (Req 5.8, 5.9, 9.5)', () => {
     expect(document.activeElement).toBe(document.getElementById('sb-step-2'));
   });
 });
+
+describe('App launch intents set the Side_View in the Medium_Layout (compact-layout Req 9.2, 9.3, 10.5)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** A 1024x768 viewport selects the Medium_Layout. */
+  function mediumLayout(): LayoutDeps {
+    const base = defaultLayoutDeps();
+    return { ...base, viewport: { ...base.viewport, layoutSize: () => ({ width: 1024, height: 768 }) } };
+  }
+
+  const sideSwitch = () => screen.getByRole('tablist', { name: 'Side panel' });
+  const sideOption = (name: 'Transcript' | 'Scenes') =>
+    Array.from(sideSwitch().querySelectorAll<HTMLElement>('[role="tab"]')).find(
+      (t) => t.textContent === name,
+    ) as HTMLElement;
+  const panel = (id: string) => document.querySelector(`[data-panel="${id}"]`) as HTMLElement;
+  const input = () => panel('transcript').querySelector('textarea') as HTMLTextAreaElement;
+  const expectSide = (shown: 'transcript' | 'scenes') => {
+    const hidden = shown === 'transcript' ? 'scenes' : 'transcript';
+    expect(sideOption(shown === 'transcript' ? 'Transcript' : 'Scenes').getAttribute('aria-selected')).toBe('true');
+    expect(sideOption(hidden === 'transcript' ? 'Transcript' : 'Scenes').getAttribute('aria-selected')).toBe('false');
+    expect(panel(shown).hasAttribute('inert')).toBe(false);
+    expect(panel(hidden).hasAttribute('inert')).toBe(true);
+    // The Preview and the Download_Panel stay visible in the Medium_Layout.
+    expect(panel('preview').hasAttribute('inert')).toBe(false);
+    expect(panel('download').hasAttribute('inert')).toBe(false);
+  };
+
+  it('?action=new shows the Transcript side view and focuses the textarea', () => {
+    const f = fakeDeps({ initialSearch: '?action=new', storedTranscript: 'My own words.' });
+    render(<App pwa={f.deps} layout={mediumLayout()} />);
+    // A non-empty transcript starts on Scenes; Replace switches to Transcript.
+    expectSide('scenes');
+    fireEvent.click(dialogButton('Replace'));
+    expectSide('transcript');
+    expect(input().value).toBe('');
+    expect(document.activeElement).toBe(input());
+  });
+
+  it('?action=sample shows the Scenes side view', () => {
+    const f = fakeDeps({ initialSearch: '?action=sample', storedTranscript: '' });
+    render(<App pwa={f.deps} layout={mediumLayout()} />);
+    expect(dialogTitle()).toBeNull();
+    expect(input().value).toBe(SAMPLE_TRANSCRIPT);
+    expectSide('scenes');
+  });
+
+  it('a share shows the Scenes side view', () => {
+    const f = fakeDeps({ initialSearch: '?text=Shared%20line.', storedTranscript: '' });
+    render(<App pwa={f.deps} layout={mediumLayout()} />);
+    expect(input().value).toBe('Shared line.');
+    expectSide('scenes');
+  });
+
+  it('after a confirmed share with focus in the textarea, focus lands on the "All scenes" heading', () => {
+    // jsdom does not enforce `inert`: browsers ignore focus() inside an inert Panel, so the
+    // dialog's focus restore to the now hidden textarea is a no-op.
+    const realFocus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (this: HTMLElement, opts?: FocusOptions) {
+      if (this.closest('[inert]') === null) realFocus.call(this, opts);
+    });
+    const f = fakeDeps({ launchQueue: true });
+    render(<App pwa={f.deps} layout={mediumLayout()} />);
+    f.deliver(`${ORIGIN}`); // first delivery, no params
+    fireEvent.click(sideOption('Transcript'));
+    expectSide('transcript');
+    act(() => input().focus());
+    expect(document.activeElement).toBe(input());
+
+    f.deliver(`${ORIGIN}?text=Shared%20line.`);
+    expect(dialogTitle()).not.toBeNull();
+    fireEvent.click(dialogButton('Replace'));
+    expect(dialogTitle()).toBeNull();
+    expect(input().value).toBe('Shared line.');
+    expectSide('scenes');
+    const heading = document.getElementById('sb-scenes') as HTMLElement;
+    expect(heading.textContent).toContain('All scenes');
+    expect(document.activeElement).toBe(heading);
+  });
+});

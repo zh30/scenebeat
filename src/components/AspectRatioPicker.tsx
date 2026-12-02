@@ -6,16 +6,20 @@ export interface AspectRatioPickerProps {
   onChange: (ratio: AspectRatioId) => void;
   /** Locks every option, for example while a video renders (Requirement 15.3). */
   disabled?: boolean;
+  /** 'cards' (Wide_Layout, default) or 'buttons' (Compact_Ratio_Picker, Requirement 12.1). */
+  variant?: AspectRatioPickerVariant;
 }
 
-/** Longest side of the shape preview, in CSS px. */
-const SHAPE_MAX_PX = 28;
+export type AspectRatioPickerVariant = 'cards' | 'buttons';
 
-function shapeStyle(spec: AspectRatioSpec): CSSProperties {
+/** Longest side of the shape preview, in CSS px, per variant. */
+const SHAPE_MAX_PX: Record<AspectRatioPickerVariant, number> = { cards: 28, buttons: 16 };
+
+function shapeStyle(spec: AspectRatioSpec, maxPx: number): CSSProperties {
   const longest = Math.max(spec.width, spec.height);
   return {
-    width: `${Math.round((SHAPE_MAX_PX * spec.width) / longest)}px`,
-    height: `${Math.round((SHAPE_MAX_PX * spec.height) / longest)}px`,
+    width: `${Math.round((maxPx * spec.width) / longest)}px`,
+    height: `${Math.round((maxPx * spec.height) / longest)}px`,
   };
 }
 
@@ -32,8 +36,17 @@ function splitHint(hint: string): { kind: string; platforms: string } {
   return { kind: hint.slice(0, at), platforms: hint.slice(at) };
 }
 
-/** "Video shape" radio group with one card per Aspect_Ratio (Requirement 8.1). */
-export function AspectRatioPicker({ value, onChange, disabled = false }: AspectRatioPickerProps) {
+/**
+ * "Video shape" radio group with one option per Aspect_Ratio (Requirement 8.1).
+ * The `buttons` variant (Requirement 12) uses the same markup with a "label hint"
+ * tooltip on each option and smaller shapes; CSS keys off `data-variant`.
+ */
+export function AspectRatioPicker({
+  value,
+  onChange,
+  disabled = false,
+  variant = 'cards',
+}: AspectRatioPickerProps) {
   const name = useId();
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -42,17 +55,19 @@ export function AspectRatioPicker({ value, onChange, disabled = false }: AspectR
   };
 
   return (
-    <fieldset className="sb-ratio" disabled={disabled}>
+    <fieldset className="sb-ratio" data-variant={variant} disabled={disabled}>
       <legend className="sb-ratio__legend">Video shape</legend>
       <div className="sb-ratio__options">
         {ASPECT_RATIOS.map((spec) => {
           const checked = spec.id === value;
           const { kind, platforms } = splitHint(spec.hint);
+          const fullName = `${spec.label} ${spec.hint}`;
           return (
             <label
               key={spec.id}
               className={checked ? 'sb-ratio__option sb-ratio__option--checked' : 'sb-ratio__option'}
               data-ratio={spec.id}
+              title={variant === 'buttons' ? fullName : undefined}
             >
               {/* The explicit name keeps "label hint" exact (Req 16.4, 16.6): name-from-content
                   trims each child span, which would drop the space before " · ". */}
@@ -61,11 +76,11 @@ export function AspectRatioPicker({ value, onChange, disabled = false }: AspectR
                 className="sb-ratio__input sb-visually-hidden"
                 name={name}
                 value={spec.id}
-                aria-label={`${spec.label} ${spec.hint}`}
+                aria-label={fullName}
                 checked={checked}
                 onChange={handleChange}
               />
-              <span className="sb-ratio__shape" style={shapeStyle(spec)} aria-hidden="true" />
+              <span className="sb-ratio__shape" style={shapeStyle(spec, SHAPE_MAX_PX[variant])} aria-hidden="true" />
               <span className="sb-ratio__text">
                 <span className="sb-ratio__label">{spec.label}</span>{' '}
                 <span className="sb-ratio__hint">

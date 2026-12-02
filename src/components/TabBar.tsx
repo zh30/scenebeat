@@ -1,5 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { PANELS, TAB_LABELS, type DownloadTabBadge, type PanelId } from '../core/panelState.ts';
+import { PanelIcon } from './icons.tsx';
 
 export interface TabBarProps {
   active: PanelId;
@@ -8,7 +9,9 @@ export interface TabBarProps {
 }
 
 /**
- * Bottom tab bar for the compact layout. Roving tabIndex; Left/Right wrap,
+ * Bottom tab bar for the compact layout. Each tab shows its Tab_Icon
+ * (aria-hidden) above the label; the Download tab's percent badge and
+ * "New result" dot sit on that icon. Roving tabIndex; Left/Right wrap,
  * Home/End jump, and every move focuses and activates the tab.
  * State changes are instant (no transition or animation).
  */
@@ -64,6 +67,7 @@ export function TabBar({ active, onActivate, badge }: TabBarProps) {
               onClick={() => onActivate(panel)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
+              <PanelIcon panel={panel} />
               <span className="sb-tabbar__label">{TAB_LABELS[panel]}</span>
               {isDownload && badge.percent !== null && (
                 <span className="sb-tabbar__percent"> {badge.percent}%</span>

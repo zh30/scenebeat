@@ -317,6 +317,56 @@ describe('Guide_Content', () => {
     expect(sectionText(s)).toContain('Clear');
   });
 
+  // ---------- scenebeat-compact-layout Requirement 17 ----------
+
+  /** The `ui` inline texts of a section. */
+  function uiNamesOf(id: string): string[] {
+    return section(id)
+      .blocks.flatMap(richTextsOf)
+      .flatMap((t) => [...t])
+      .flatMap((i) => (typeof i !== 'string' && i.k === 'ui' ? [i.text] : []));
+  }
+
+  it('describes the medium side switch in getting-started (criterion 17.1)', () => {
+    const items = section('getting-started').blocks.flatMap((b) => (b.kind === 'list' ? b.items.map(richText) : []));
+    const medium = items.find((t) => t.startsWith('Medium windows'));
+    expect(medium).toBeDefined();
+    expect(medium).toContain('Download below it');
+    expect(medium).toContain('switch');
+    expect(uiNamesOf('getting-started')).toEqual(expect.arrayContaining(['Transcript', 'Scenes']));
+    expect(items.some((t) => t.startsWith('Wide windows show three columns'))).toBe(true);
+    expect(items.some((t) => t.includes('one panel at a time') && t.includes('tab bar'))).toBe(true);
+  });
+
+  it('describes the Download_Bar controls in exporting (criterion 17.2)', () => {
+    const names = uiNamesOf('exporting');
+    expect(names).toEqual(expect.arrayContaining(['Video', 'Subtitles', 'Storyboard (JSON)', 'SRT', 'VTT', 'Cancel']));
+    expect(names).not.toContain('WebVTT');
+    const text = sectionText(section('exporting'));
+    expect(text).toContain('16:9 · 42.5 seconds · no sound');
+    expect(text).toMatch(/progress bar, the percentage, the scene number, and Cancel replace the download button/);
+  });
+
+  it('mentions the shape tooltip in video-shapes (criterion 17.3)', () => {
+    const text = sectionText(section('video-shapes'));
+    expect(text).toMatch(/small buttons/);
+    expect(text).toMatch(/tooltip/);
+  });
+
+  it('mentions the icon-only Present button in presenting (criterion 17.5)', () => {
+    expect(sectionText(section('presenting'))).toMatch(/small screens Present shows only its icon/);
+  });
+
+  it('lists the Side panel switch keys in keyboard-shortcuts (criterion 17.4)', () => {
+    const rows = table('keyboard-shortcuts', 'keyboard-shortcuts').rows.filter(
+      (row) => richText(row[0]!) === 'Side panel switch',
+    );
+    expect(rows.map((row) => [richText(row[1]!), keysOf(row[2]!)])).toEqual([
+      ['Other option', [['ArrowLeft'], ['ArrowRight']]],
+      ['First or last option', [['Home'], ['End']]],
+    ]);
+  });
+
   it('has a KEY_LABELS entry for every key it names', () => {
     const keys = allInlines().flatMap((inline) => (typeof inline !== 'string' && inline.k === 'keys' ? [...inline.keys] : []));
     expect(keys.length).toBeGreaterThan(0);

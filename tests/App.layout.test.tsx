@@ -1,5 +1,7 @@
 // Feature: scenebeat-app-layout — App layout wiring (task 7.5)
 // Requirements 2.4, 2.7, 2.8, 2.9, 2.10, 3.5, 3.6, 4.5, 5.1, 5.6, 5.7, 5.11, 5.12, 8.2, 9.3, 10.6, 11.5, 13.5
+// Feature: scenebeat-compact-layout — medium Side_Switch wiring (task 5.3)
+// Requirements 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 8.2, 9.1, 9.5, 9.6, 10.1, 12.1, 12.2, 19.1, 19.5
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../src/components/App';
@@ -117,10 +119,7 @@ describe('compact layout: Tab_Bar and inactive Panels (Req 5.1, 5.6)', () => {
     expect(visible[0]!.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it.each([
-    ['wide', WIDE],
-    ['medium', MEDIUM],
-  ])('shows no tablist and no inert Panel in %s', (mode, size) => {
+  it.each([['wide', WIDE]])('shows no tablist and no inert Panel in %s', (mode, size) => {
     render(<App layout={fakeLayout(size).deps} />);
     expect(frame().getAttribute('data-layout')).toBe(mode);
     expect(screen.queryByRole('tablist')).toBeNull();
@@ -152,14 +151,15 @@ describe('headings, order, landmarks, and Transcript_Panel content in every mode
     expect(within(document.querySelector('.sb-appbar') as HTMLElement).getByText('SceneBeat')).not.toBeNull();
   });
 
-  it('medium: Panels are regions named by their headings', () => {
+  it('medium: Preview and Download are regions named by their headings; the Side_View is a tabpanel', () => {
     render(<App layout={fakeLayout(MEDIUM).deps} />);
     // jsdom's name computation drops the space after the visually hidden "Step N:" prefix.
-    expect(screen.getByRole('region', { name: /^Step 1: ?Paste your transcript$/ })).toBe(panel('transcript'));
     expect(screen.getByRole('region', { name: /^Step 2: ?Watch the preview$/ })).toBe(panel('preview'));
     expect(screen.getByRole('region', { name: /^Step 3: ?Download$/ })).toBe(panel('download'));
-    expect(screen.getByRole('region', { name: 'All scenes' })).toBe(panel('scenes'));
-    expect(screen.queryByRole('tabpanel')).toBeNull();
+    for (const id of ['transcript', 'scenes']) expect(panel(id).getAttribute('role')).toBe('tabpanel');
+    // With the sample, Scenes is the Side_View; the hidden Transcript_Panel is out of the tree.
+    expect(screen.getAllByRole('tabpanel')).toHaveLength(1);
+    expect(screen.getByRole('tabpanel', { name: 'Scenes' })).toBe(panel('scenes'));
   });
 
   it('compact: Panels are tabpanels named by their tabs and controlled by them', () => {
@@ -294,7 +294,12 @@ describe('Layout_Mode changes keep app state and focus (Req 2.10, 3.5, 3.6, 13.5
 
     layout.resize(MEDIUM);
     expect(frame().getAttribute('data-layout')).toBe('medium');
-    expect(screen.queryByRole('tablist')).toBeNull();
+    // Focus in the Transcript_Panel makes it the Side_View (compact-layout Req 9.6).
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    expect(screen.getByRole('tablist', { name: 'Side panel' })).not.toBeNull();
+    expect(selectedTab().textContent).toBe('Transcript');
+    expect(panel('transcript').hasAttribute('inert')).toBe(false);
+    expect(panel('scenes').hasAttribute('inert')).toBe(true);
     expectKept();
   });
 
@@ -308,6 +313,152 @@ describe('Layout_Mode changes keep app state and focus (Req 2.10, 3.5, 3.6, 13.5
     expect(selectedTab().textContent).toBe('Scenes');
     expect(panel('scenes').hasAttribute('inert')).toBe(false);
     expect(document.activeElement).toBe(select);
+  });
+});
+
+describe('medium layout: Side_Switch and Side_View (compact-layout Req 7.5 to 7.10, 8.2, 9.1, 9.5, 9.6, 10.1, 12.1, 12.2)', () => {
+  const switchList = () => screen.getByRole('tablist', { name: 'Side panel' });
+  const sideTab = (name: 'Transcript' | 'Scenes') => within(switchList()).getByRole('tab', { name });
+  const selectedSide = () => within(switchList()).getByRole('tab', { selected: true }).textContent;
+
+  it('shows one tablist "Side panel" with Transcript and Scenes, and no Tab_Bar', () => {
+    render(<App layout={fakeLayout(MEDIUM).deps} />);
+    expect(frame().getAttribute('data-layout')).toBe('medium');
+    const lists = screen.getAllByRole('tablist');
+    expect(lists).toHaveLength(1);
+    expect(lists[0]).toBe(switchList());
+    expect(within(lists[0]!).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Transcript', 'Scenes']);
+    expect(document.querySelector('.sb-tabbar')).toBeNull();
+  });
+
+  it.each([
+    ['wide', WIDE],
+    ['compact', COMPACT],
+  ])('shows no Side_Switch in %s', (mode, size) => {
+    render(<App layout={fakeLayout(size).deps} />);
+    expect(frame().getAttribute('data-layout')).toBe(mode);
+    expect(screen.queryByRole('tablist', { name: 'Side panel' })).toBeNull();
+    expect(document.querySelector('.sb-side-switch')).toBeNull();
+  });
+
+  it('keeps the Hidden_Side_Panel mounted, inert, and aria-hidden; the side tabpanel is labelled by its option', () => {
+    render(<App layout={fakeLayout(MEDIUM).deps} />);
+    const check = (shown: 'transcript' | 'scenes', hidden: 'transcript' | 'scenes') => {
+      expect(panel(hidden).isConnected).toBe(true);
+      expect(panel(hidden).hasAttribute('inert')).toBe(true);
+      expect(panel(hidden).getAttribute('aria-hidden')).toBe('true');
+      for (const id of [shown, 'preview', 'download']) {
+        expect(panel(id).hasAttribute('inert')).toBe(false);
+        expect(panel(id).hasAttribute('aria-hidden')).toBe(false);
+      }
+      for (const id of [shown, hidden]) {
+        expect(panel(id).getAttribute('role')).toBe('tabpanel');
+        expect(panel(id).getAttribute('aria-labelledby')).toBe(`sb-side-tab-${id}`);
+      }
+      const name = shown === 'transcript' ? 'Transcript' : 'Scenes';
+      expect(screen.getByRole('tabpanel', { name })).toBe(panel(shown));
+      expect(sideTab(name).getAttribute('aria-controls')).toBe(panel(shown).id);
+    };
+    check('scenes', 'transcript');
+    fireEvent.click(sideTab('Transcript'));
+    check('transcript', 'scenes');
+    // The textarea stays mounted in the hidden Panel.
+    fireEvent.click(sideTab('Scenes'));
+    expect(panel('transcript').querySelector('textarea')).not.toBeNull();
+  });
+
+  describe('start Side_View', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('is Scenes with the sample, and Transcript after Clear and remount', () => {
+      const pwa = defaultPwaDeps();
+      const first = render(<App pwa={pwa} layout={fakeLayout(MEDIUM).deps} />);
+      expect(textarea().value).not.toBe('');
+      expect(selectedSide()).toBe('Scenes');
+
+      fireEvent.click(sideTab('Transcript'));
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      first.unmount();
+
+      render(<App pwa={pwa} layout={fakeLayout(MEDIUM).deps} />);
+      expect(textarea().value).toBe('');
+      expect(selectedSide()).toBe('Transcript');
+      expect(panel('transcript').hasAttribute('inert')).toBe(false);
+    });
+  });
+
+  it.each(['Transcript', 'Scenes'] as const)(
+    'tab order with the %s side view: App_Bar, Side_Switch, then the document order without the hidden Panel',
+    (side) => {
+      render(<App layout={fakeLayout(MEDIUM).deps} />);
+      fireEvent.click(sideTab(side));
+      const FOCUSABLE = 'button, input, select, textarea, a[href], [tabindex]';
+      const areas = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)]
+        .filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.closest('[inert]') === null)
+        .map((el) => {
+          if (el.closest('.sb-appbar')) return 'appbar';
+          if (el.closest('.sb-side-switch')) return 'switch';
+          return el.closest('[data-panel]')?.getAttribute('data-panel') ?? null;
+        })
+        .filter((a): a is string => a !== null)
+        .filter((a, i, all) => i === 0 || all[i - 1] !== a);
+      expect(areas).toEqual(
+        side === 'Transcript'
+          ? ['appbar', 'switch', 'transcript', 'preview', 'download']
+          : ['appbar', 'switch', 'preview', 'download', 'scenes'],
+      );
+      // Only the selected option is in the tab order (roving tabIndex).
+      expect([...switchList().querySelectorAll('[role="tab"]')].map((t) => (t as HTMLElement).tabIndex)).toEqual(
+        side === 'Transcript' ? [0, -1] : [-1, 0],
+      );
+      expect(document.querySelectorAll('[tabindex]:not([tabindex="0"]):not([tabindex^="-"])')).toHaveLength(0);
+    },
+  );
+
+  it('keeps an open Inline_Editor and its draft across a switch to Transcript and back', () => {
+    render(<App layout={fakeLayout(MEDIUM).deps} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit text of scene 1' }));
+    fireEvent.change(screen.getByLabelText('Text of scene 1'), { target: { value: 'Unsaved draft' } });
+
+    fireEvent.click(sideTab('Transcript'));
+    expect(panel('scenes').hasAttribute('inert')).toBe(true);
+    const field = panel('scenes').querySelector('.sb-editor__field') as HTMLTextAreaElement;
+    expect(field.value).toBe('Unsaved draft');
+
+    fireEvent.click(sideTab('Scenes'));
+    expect(panel('scenes').hasAttribute('inert')).toBe(false);
+    expect((screen.getByLabelText('Text of scene 1') as HTMLTextAreaElement).value).toBe('Unsaved draft');
+  });
+
+  it('carries a compact tab choice into medium', () => {
+    const layout = fakeLayout(COMPACT);
+    render(<App layout={layout.deps} />);
+    fireEvent.click(tab('Transcript'));
+    fireEvent.click(tab('Preview'));
+    expect(document.activeElement).toBe(document.body);
+
+    layout.resize(MEDIUM);
+    expect(frame().getAttribute('data-layout')).toBe('medium');
+    expect(selectedSide()).toBe('Transcript');
+    expect(panel('transcript').hasAttribute('inert')).toBe(false);
+  });
+
+  it.each([
+    ['wide', 'cards', WIDE],
+    ['medium', 'buttons', MEDIUM],
+    ['compact', 'buttons', COMPACT],
+  ])('%s: the Aspect_Ratio_Selector uses the %s variant', (mode, variant, size) => {
+    render(<App layout={fakeLayout(size).deps} />);
+    expect(frame().getAttribute('data-layout')).toBe(mode);
+    expect(panel('preview').querySelector('.sb-ratio')?.getAttribute('data-variant')).toBe(variant);
   });
 });
 

@@ -270,6 +270,26 @@ describe('Player stage fit (Req 7.4, 7.5)', () => {
     expect(px(screenEl(container).style.height)).toBeCloseTo(tall.height, 3);
   });
 
+  it('sets --sb-stage-lift to the region height minus the fitted height (compact-layout 13.3, 13.4)', () => {
+    const region = { width: 300, height: 400 };
+    installResizeObserver(region);
+    const { container, props, rerender } = renderPlayer({ ratio: '16:9' });
+    const player = () => container.querySelector('.sb-player') as HTMLElement;
+    const wide = fitStage(region, '16:9');
+    expect(wide.height).toBeLessThan(region.height);
+    expect(px(player().style.getPropertyValue('--sb-stage-lift'))).toBeCloseTo(region.height - wide.height, 3);
+
+    rerender(<Player {...props} ratio="1:1" />);
+    const square = fitStage(region, '1:1');
+    expect(px(player().style.getPropertyValue('--sb-stage-lift'))).toBeCloseTo(region.height - square.height, 3);
+  });
+
+  it('sets --sb-stage-lift to 0px without a ResizeObserver (compact-layout 13.4)', () => {
+    delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+    const { container } = renderPlayer();
+    expect((container.querySelector('.sb-player') as HTMLElement).style.getPropertyValue('--sb-stage-lift')).toBe('0px');
+  });
+
   it('leaves the inline size absent without a measurement', () => {
     const { container, unmount } = renderPlayer();
     expect(screenEl(container).style.width).toBe('');
@@ -375,6 +395,14 @@ describe('Player Present_Button (presenter-mode Req 1.1, 1.2, 1.3, 11.1)', () =>
     expect(btn.textContent).toBe('Present');
     expect(btn.querySelector('svg')).not.toBeNull();
     expect(btn.disabled).toBe(false);
+  });
+
+  it('has the tooltip "Present" and keeps the name "Present full screen" (compact-layout 14.4)', () => {
+    renderPlayer({ onPresent: vi.fn() });
+    const btn = present();
+    expect(btn.getAttribute('title')).toBe('Present');
+    expect(btn.getAttribute('aria-label')).toBe('Present full screen');
+    expect(btn.textContent).toBe('Present');
   });
 
   it('sits in the playback controls after the position label', () => {

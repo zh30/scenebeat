@@ -599,3 +599,45 @@ describe('Interaction with the rest of the app (Req 10.1 to 10.3, 10.6, 10.7)', 
     expect(storage.getItem(SAVED_WORK_KEY)).toBe(before);
   });
 });
+
+describe('Medium layout with the Side_Switch (compact-layout Req 10.6, 10.7)', () => {
+  const MEDIUM = { width: 1024, height: 768 } as const;
+  const sideSwitch = () => document.querySelector('.sb-side-switch') as HTMLElement;
+  const sideTab = (name: 'Transcript' | 'Scenes') =>
+    screen.getByRole('tab', { name, hidden: true }) as HTMLButtonElement;
+  const sideView = () => ({
+    transcript: sideTab('Transcript').getAttribute('aria-selected'),
+    scenes: sideTab('Scenes').getAttribute('aria-selected'),
+    inert: [...document.querySelectorAll('[data-panel]')].map(
+      (el) => `${el.getAttribute('data-panel')}:${el.hasAttribute('inert')}`,
+    ),
+  });
+
+  it.each([
+    ['Scenes', 'the Escape key on the Overlay_Surface', false],
+    ['Transcript', 'the exit button in fullscreen', true],
+  ] as const)(
+    'with the %s side view, closing with %s keeps the side view and focuses the Present_Button',
+    (side, _how, fullscreen) => {
+      const { p } = setup({ layout: layoutOf(MEDIUM), presenter: { fullscreen } });
+      expect(appFrame().getAttribute('data-layout')).toBe('medium');
+      fireEvent.click(sideTab(side));
+      expect(sideTab(side).getAttribute('aria-selected')).toBe('true');
+      const before = sideView();
+
+      present();
+      if (fullscreen) act(() => p.fullscreen!.fireChange(openSurface()));
+      expect(appFrame().hasAttribute('inert')).toBe(true);
+      expect(appFrame().contains(sideSwitch())).toBe(true);
+      expect(sideSwitch().closest('[inert]')).not.toBeNull();
+      expect(appFrame().contains(openSurface())).toBe(false);
+
+      if (fullscreen) exitPresentation();
+      else press(p, 'Escape');
+      expect(surface()).toBeNull();
+      expect(document.activeElement).toBe(presentButton());
+      expect(sideSwitch().closest('[inert]')).toBeNull();
+      expect(sideView()).toEqual(before);
+    },
+  );
+});

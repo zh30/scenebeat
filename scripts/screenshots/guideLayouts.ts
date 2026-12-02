@@ -40,7 +40,7 @@ export const GUIDE_LAYOUTS: Readonly<Record<GuideImageId, GuideLayout>> = Object
     tile(0, 268, 448, 252, 12),
     tile(464, 268, 448, 252, 12),
   ),
-  'scene-editing': layout(tile(0, 0, 760, 540, 0)),
+  'scene-editing': layout(tile(0, 0, 760, 1174, 0)),
   'video-shapes': layout(
     tile(0, 0, 526, 296, 12),
     tile(542, 0, 166, 296, 12),
@@ -50,7 +50,7 @@ export const GUIDE_LAYOUTS: Readonly<Record<GuideImageId, GuideLayout>> = Object
   'preview-desktop': layout(tile(0, 0, 658, 830, 0)),
   'preview-phone': layout(tile(0, 0, 468, 1012, 0)),
   presenting: layout(tile(0, 0, 896, 504, 0)),
-  'download-panel': layout(tile(0, 0, 512, 1002, 0)),
+  'download-panel': layout(tile(0, 0, 764, 236, 0)),
 });
 
 const NOMINAL_DPR = 2;
@@ -58,15 +58,15 @@ const NOMINAL_DPR = 2;
 /** Nominal CSS sizes at 1280x800 (README manual layout checklist). */
 const STAGE_CSS: Readonly<Record<AspectRatioId, { width: number; height: number }>> = Object.freeze({
   '16:9': Object.freeze({ width: 428, height: 241 }),
-  '9:16': Object.freeze({ width: 252, height: 448 }),
+  '9:16': Object.freeze({ width: 256, height: 456 }),
   '1:1': Object.freeze({ width: 428, height: 428 }),
-  '4:5': Object.freeze({ width: 358, height: 448 }),
+  '4:5': Object.freeze({ width: 365, height: 456 }),
 });
 
 const PANEL_CSS: Readonly<Record<PanelId, { width: number; height: number }>> = Object.freeze({
   transcript: Object.freeze({ width: 340, height: 708 }),
-  scenes: Object.freeze({ width: 382, height: 271 }),
-  download: Object.freeze({ width: 382, height: 437 }),
+  scenes: Object.freeze({ width: 382, height: 590 }),
+  download: Object.freeze({ width: 382, height: 118 }),
   preview: Object.freeze({ width: 470, height: 708 }),
 });
 

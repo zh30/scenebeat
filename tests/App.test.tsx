@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { App, REGENERATE_DEBOUNCE_MS } from '../src/components/App';
+import { RENDERING_MESSAGE } from '../src/components/ExportPanel';
 import { buildStoryboard } from '../src/core/buildStoryboard';
 import { SAMPLE_TRANSCRIPT } from '../src/data/sampleTranscript';
 
@@ -500,7 +501,8 @@ describe('App locks controls while a video renders (Req 15.3)', () => {
     // Radios are disabled through their <fieldset>, so check the :disabled state.
     expect(radio(/^9:16/).matches(':disabled')).toBe(true);
     expect(radio('Subtitles').matches(':disabled')).toBe(true);
-    expect(button('Download video').disabled).toBe(true);
+    // The Render_Row takes the place of the Download_Button (compact-layout Req 5.1).
+    expect(screen.queryByRole('button', { name: 'Download video' })).toBeNull();
     expect(button('Play').disabled).toBe(true);
     expect(button('Previous').disabled).toBe(true);
     expect(button('Next').disabled).toBe(true);
@@ -513,6 +515,60 @@ describe('App locks controls while a video renders (Req 15.3)', () => {
     expect(templateSelect(1).disabled).toBe(false);
     expect(button('Download video').disabled).toBe(false);
     expect(button('Play').disabled).toBe(false);
+  });
+
+  it('shows the Render_Row and message in place of the Choice_Line row during a render (compact-layout Req 5.1, 5.4)', async () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    const panel = container.querySelector('.sb-panel--download') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.sb-download-bar__choice')).not.toBeNull();
+
+    fireEvent.click(button('Download video'));
+    await act(async () => {});
+
+    const row = panel.querySelector('.sb-render') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.contains(screen.getByRole('progressbar', { name: 'Video export progress' }))).toBe(true);
+    expect(row.contains(button('Cancel'))).toBe(true);
+    const meta = row.querySelector('.sb-render__meta') as HTMLElement;
+    expect(meta.getAttribute('aria-live')).toBe('polite');
+    expect(meta.textContent).toMatch(/^\d+% Scene \d+ \/ 3$/);
+    expect(panel.querySelector('.sb-download-bar__choice')).toBeNull();
+    expect(screen.getByText(RENDERING_MESSAGE)).not.toBeNull();
+
+    fireEvent.click(button('Cancel'));
+    await act(async () => {});
+    expect(panel.querySelector('.sb-render')).toBeNull();
+    expect(screen.queryByText(RENDERING_MESSAGE)).toBeNull();
+    expect(panel.querySelector('.sb-download-bar__choice')?.textContent).toMatch(/· no sound$/);
+    // A cancel by the user shows no notice.
+    expect(screen.queryByText('Video export stopped')).toBeNull();
+  });
+
+  it('brings back the Choice_Line row with the outcome notice when the tab hides (compact-layout Req 5.4)', async () => {
+    const { container } = render(<App />);
+    loadText(EDIT_TRANSCRIPT);
+    const panel = container.querySelector('.sb-panel--download') as HTMLElement;
+
+    fireEvent.click(button('Download video'));
+    await act(async () => {});
+    expect(panel.querySelector('.sb-render')).not.toBeNull();
+
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    try {
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+    } finally {
+      // Remove the own property so the Document.prototype getter applies again.
+      delete (document as unknown as { visibilityState?: unknown }).visibilityState;
+    }
+
+    expect(panel.querySelector('.sb-render')).toBeNull();
+    expect(panel.querySelector('.sb-download-bar__choice')).not.toBeNull();
+    expect(button('Download video').disabled).toBe(false);
+    expect(screen.getByText('Video export stopped')).not.toBeNull();
   });
 });
 

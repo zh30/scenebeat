@@ -19,6 +19,7 @@ inclusion: always
     scenebeat-install-showcase/ requirements.md, design.md, tasks.md (Properties 100 to 104)
     scenebeat-webmcp/       requirements.md, design.md, tasks.md (Properties 105 to 112)
     scenebeat-help-guide/   requirements.md, design.md, tasks.md (Properties 115 to 118)
+    scenebeat-compact-layout/ requirements.md, design.md, tasks.md (Properties 119 to 120)
 .github/workflows/      ci.yml (PR/main checks), deploy.yml (tag vX.Y.Z on main -> Cloudflare)
 wrangler.jsonc          Cloudflare Workers static-assets config (serves dist/)
 public/                 committed static assets (incl. _headers, og-image.png), copied verbatim by Vite
@@ -127,8 +128,11 @@ src/
                         while presenting)
     layoutMode.ts       LayoutMode (wide / medium / compact), selectLayout, width and height breakpoints
     stageFit.ts         fitStage (largest stage of the aspect ratio in a region), MIN_STAGE_HEIGHT
-    panelState.ts       PanelId, PANELS, TAB_LABELS, panelReducer, initialPanelState,
-                        downloadVisible, downloadTabBadge
+    panelState.ts       PanelId, PANELS, TAB_LABELS, SidePanelId, SIDE_PANELS, isSidePanel,
+                        PanelState (with the Side_View `side`), PanelEvent (with `side-chosen`),
+                        panelReducer, initialPanelState, visiblePanels, PanelView, panelView,
+                        focusReturnPanel, downloadVisible, downloadTabBadge
+    choiceLine.ts       choiceLine, ChoiceInput, EMPTY_CHOICE (the Choice_Line of the Download_Bar)
     viewportFit.ts      fitViewport (on-screen keyboard detection, keyboard inset, visual viewport top)
     reveal.ts           revealScrollTop (scroll offset that brings a target into its region)
     rowControls.ts      RowControlId, RowControls, listControls (controls shown and enabled per
@@ -202,7 +206,8 @@ src/
     browserDeps.ts      createBrowserPwaDeps (virtual:pwa-register); imported only by main.tsx
   layout/               App frame browser layer; viewport and frame APIs injected through LayoutDeps
     deps.ts             LayoutDeps, ViewportEnv, VisualViewportLike, FrameScheduler,
-                        defaultLayoutDeps (fixed 1024x768 viewport, no events, setTimeout frames)
+                        defaultLayoutDeps (fixed 1280x800 viewport, the wide layout, no events,
+                        setTimeout frames)
     useViewport.ts      layout mode changes, keyboard state, --sb-kb-inset and --sb-vv-top on the frame
     useRootScrollLock.ts  keeps the document root at scroll offset (0, 0), one pending frame at most
     useElementSize.ts   ResizeObserver-backed element size (stage region measurement)
@@ -232,16 +237,20 @@ src/
     useWebMcp.ts        registers on mount, unregisters on unmount
     browserDeps.ts      createBrowserWebMcpDeps (detectModelContext on document and navigator);
                         imported only by main.tsx
-  components/           App, AppBar, AppPanel, TabBar, TranscriptInput, AspectRatioPicker, Player,
+  components/           App, AppBar, AppPanel (takes a PanelView), TabBar (with Tab_Icons),
+                        SideSwitch (the medium-layout Side_Switch: Transcript or Scenes),
+                        TranscriptInput, AspectRatioPicker (cards, or buttons outside wide), Player,
                         StageCanvas (canvas stage and hidden text alternative), SceneView (the
                         Fallback_View without a 2D context), StoryboardList, SceneRow, SceneTotal, TemplateChip, SceneTextEditor,
-                        ExportPanel (optional handleRef prop receives the ExportHandle used by the
-                        WebMCP tools), InstallButton, UpdateToast, NoticeArea,
+                        ExportPanel (the Download_Bar: Format_Toggles, Subtitle_Switch, Choice_Line;
+                        optional heading slot; optional handleRef prop receives the ExportHandle
+                        used by the WebMCP tools), InstallButton, UpdateToast, NoticeArea,
                         ConfirmReplaceDialog (optional message prop, used for the
                         Agent_Confirmation), PresentationSurface (the full-screen Presenter_Mode
                         stage), PresenterControls, HelpButton (the Help_Button in the app bar),
                         HelpDialog (the Help_Dialog: contents and article), GuideContents,
-                        GuideArticle, GuideFigure; helpers download.ts, icons.tsx,
+                        GuideArticle, GuideFigure; helpers download.ts, icons.tsx (incl.
+                        FilmIcon, CaptionsIcon, BracesIcon, and PanelIcon for the tabs),
                         templateLabels.ts, stageSource.ts (StageSource, useStageSource: the scene
                         source shared by the Player and the PresentationSurface), exportActions.ts
                         (prepareExport, downloadStoryboardFile, downloadSubtitleFile, ExportHandle:
@@ -272,7 +281,9 @@ tests/
                         webmcpRepo cover WebMCP; guideCheck, helpGate, guideScroll, guideRules,
                         guideComposition, guideContent, guideAiSection, guideImages,
                         GuideArticle, HelpDialog, App.help, helpCss, helpContrast, helpRepo
-                        cover the help guide)
+                        cover the help guide; choiceLine, SideSwitch, compactLayoutContrast,
+                        with panelState, App.layout, layoutCss, ExportPanel, AspectRatioPicker,
+                        Player, and TabBar, cover the compact layout)
   __snapshots__/        scenePainter.<ratio>.txt draw-call recordings (scenePainter snapshot matrix)
   cssRules.ts           shared CSS text parser for layoutCss, sceneListCss, and sceneVisualsCss
                         (not a test file)
@@ -283,12 +294,12 @@ tests/
   manualModelContext.ts fake ModelContextLike: stores registered tools, rejects duplicates,
                         unregisters on abort, call(name, input) with a JSON round trip
                         (createManualModelContext; not a test file)
-  properties/           one fast-check property per file: pNN-<name>.property.test.ts (p01 to p118;
+  properties/           one fast-check property per file: pNN-<name>.property.test.ts (p01 to p120;
                         p113 and p114 unused)
     scenePlanHelpers.ts planFor (layout and motion plan for a generated scene; not a test file)
     arbitraries.ts      shared generators (transcripts, overrides, durations, measure functions,
                         saved work, launch queries, install events, deployment bases, save schedules,
-                        viewport and region sizes, layout modes, panel events and states,
+                        viewport and region sizes, layout modes, panel events and states, side panel ids,
                         scroll geometry, visual viewports, list control inputs, row control ids,
                         reachable row controls, speakers, timeline and keyword scenes, visual
                         scenes, prohibited line-break characters, number-unit groups, mixed text,
@@ -321,4 +332,4 @@ tests/
 - Help guide: the copy (sections, blocks, image references) in `src/content/guide.ts`, checked by `checkGuide` in `src/core/guide.ts`; the images (file names, App_States, sizes, alt texts) in `src/content/guideImages.ts`, with tile geometry in `scripts/screenshots/guideLayouts.ts` and rules in `scripts/guideImageRules.ts`. Run `pnpm build && pnpm render:screenshots --set guide`, then commit `public/guide/` together with the definition.
 - UI: a component in `src/components/`, one component per file, receiving data via props from `App`.
 - Node-only tooling: `scripts/`, never imported by `src/`.
-- New property tests: next free `pNN` number (currently P119; P113 and P114 stay unused, P115 to P118 are `scenebeat-help-guide`), matching a property in the design document of the spec that adds it.
+- New property tests: next free `pNN` number (currently P121; P113 and P114 stay unused, P115 to P118 are `scenebeat-help-guide`, P119 and P120 are `scenebeat-compact-layout`), matching a property in the design document of the spec that adds it.

@@ -156,13 +156,9 @@ input[type='text'],
   --sb-notice-h: 0px;
   --sb-pad-x: 16px;
   --sb-gap: 16px;
-  /* Preview_Need: 240 px stage + about 280 px of other Preview content (Req 4.3, 15). */
-  --sb-preview-need: calc(240px + 18rem);
-  /* Transcript_Need: 120 px textarea + about 341 px of other Transcript content (Req 4.4). */
-  --sb-transcript-need: calc(120px + 22rem);
-  /* Scenes_Minimum: the Scenes_Panel height kept below the Transcript_Panel (Req 4.4). */
+  /* Scenes_Minimum: the wide Scenes_Panel height kept above the Download row (Req 4.11). */
   --sb-scenes-min: 13rem;
-  /* Download_Minimum: the Download_Panel never gets less than this (Req 4.3). */
+  /* Download_Minimum: the Download_Panel never gets less than this (Req 4.3, compact-layout 7.4). */
   --sb-download-min: 10rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -335,23 +331,23 @@ input[type='text'],
 /*
  * Grid placement per Layout_Mode (app-layout Req 4, 5). The Layout_Selector in
  * JavaScript is the single source of the thresholds; CSS only reads
- * data-layout. The base rules are the medium layout (the jsdom default).
+ * data-layout. The base rules are the medium layout.
  *   wide:    Transcript | Preview | Scenes over Download
- *   medium:  Transcript over Scenes | Preview over Download
+ *   medium:  Side_Switch over the Side_View | Preview over Download
+ *            (compact-layout Req 7.1 to 7.4): the 340 px Side_Column border box
+ *            holds the Side_Switch and both side Panels in one area; the
+ *            Hidden_Side_Panel is inert and not painted (.sb-panel[inert]).
  *   compact: every Panel in one cell; only the Active_Panel is visible
  */
 .sb-panels {
   grid-row: 3;
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
-  /* The Transcript_Panel gets its Transcript_Need while the Scenes_Panel keeps its Scenes_Minimum (Req 4.4). */
-  grid-template-rows:
-    minmax(min(var(--sb-transcript-need), 100% - var(--sb-gap) - var(--sb-scenes-min)), 1fr)
-    minmax(0, 1fr);
+  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    'transcript centre'
-    'scenes centre';
-  gap: var(--sb-gap);
+    'switch main'
+    'side main';
+  gap: 0.5rem var(--sb-gap);
   width: 100%;
   max-width: 1600px;
   min-width: 0;
@@ -376,33 +372,43 @@ input[type='text'],
   grid-template-areas:
     'transcript preview scenes'
     'transcript preview download';
+  gap: var(--sb-gap);
 }
 
 .sb-app[data-layout='compact'] .sb-panels {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'panel';
+  gap: var(--sb-gap);
 }
 
+/* Medium: both side Panels share the Side_Column area below the Side_Switch. */
 .sb-panel--transcript {
-  grid-area: transcript;
+  grid-area: side;
 }
 
 .sb-panel--scenes {
+  grid-area: side;
+}
+
+.sb-app[data-layout='wide'] .sb-panel--transcript {
+  grid-area: transcript;
+}
+
+.sb-app[data-layout='wide'] .sb-panel--scenes {
   grid-area: scenes;
 }
 
 /*
- * Centre column (Req 4.3, 15): the Preview_Panel keeps its Preview_Need first;
- * the Download_Panel takes its content height up to what that leaves, never
- * below the Download_Minimum (10rem) or above 50% of the column. Download does
- * not flex, so the Preview gets exactly the rest whatever its content and the
- * stage fit has no size feedback loop. The limit applies only in medium; in
- * wide and compact .sb-column is display: contents and the grid places the
- * Panels (in wide the Download row has its own limit).
+ * Main_Column (medium, compact-layout Req 7.4): the Download_Panel takes its
+ * content height, at most the larger of the Download_Minimum and 40% of the
+ * column, and scrolls the rest; the Preview_Panel takes the remaining height.
+ * Download does not flex, so the stage fit has no size feedback loop. In wide
+ * and compact .sb-column is display: contents and the grid places the Panels
+ * (in wide the Download row has its own limit).
  */
 .sb-column {
-  grid-area: centre;
+  grid-area: main;
   display: flex;
   flex-direction: column;
   gap: var(--sb-gap);
@@ -420,7 +426,7 @@ input[type='text'],
 }
 
 .sb-app[data-layout='medium'] .sb-column > .sb-panel--download {
-  max-height: max(var(--sb-download-min), min(50%, 100% - var(--sb-gap) - var(--sb-preview-need)));
+  max-height: max(var(--sb-download-min), 40%);
 }
 
 .sb-app[data-layout='wide'] .sb-column {
@@ -538,6 +544,8 @@ input[type='text'],
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* The Transport_Row rules read the Player width (compact-layout Req 14.3, 14.7). */
+  container: sb-player / inline-size;
 }
 
 .sb-player > * {
@@ -591,6 +599,69 @@ input[type='text'],
   padding-bottom: 20px;
 }
 
+/* ---------- Side_Switch (medium) ---------- */
+
+/*
+ * "Transcript | Scenes" above the Side_View (compact-layout Req 7.3, 8.1, 8.8):
+ * 42 px tall with a fine pointer, 44 px options with a coarse pointer. The
+ * selection is a fill plus a ring, never animated (Req 8.7).
+ */
+.sb-side-switch {
+  grid-area: switch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: 0.125rem;
+  border: 1px solid var(--sb-line);
+  border-radius: 999px;
+  background: var(--sb-surface);
+}
+
+.sb-side-switch__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  /* --sb-muted on --sb-surface is 6.79:1. */
+  color: var(--sb-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sb-side-switch__option svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Accent on accent-soft over --sb-surface is 5.83:1. */
+.sb-side-switch__option[aria-selected='true'] {
+  background: var(--sb-accent-soft);
+  color: var(--sb-accent);
+  box-shadow: inset 0 0 0 1px var(--sb-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sb-side-switch__option:hover:not([aria-selected='true']) {
+    color: var(--sb-ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .sb-side-switch__option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* ---------- Tab_Bar (compact) ---------- */
 
 /* Four tabs at least 44x44 px, above the bottom safe-area inset (Req 5.1, 5.2). */
@@ -608,17 +679,18 @@ input[type='text'],
   gap: 4px;
 }
 
-/* State changes are colour only, never animated (Req 11.6). */
+/* State changes are colour only, never animated (Req 11.6). Tab_Icon above the label (compact-layout Req 15.1, 15.3). */
 .sb-tabbar__tab {
   position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
-  gap: 0 4px;
+  gap: 0.125rem;
   min-width: 44px;
   min-height: 48px;
-  padding: 4px 6px;
+  padding: 0.25rem 0.375rem;
   border: 0;
   border-radius: var(--sb-radius-sm);
   background: transparent;
@@ -626,6 +698,13 @@ input[type='text'],
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* The icon takes the tab colour: muted on --sb-bg 7.37:1, selected accent on soft 6.48:1 (Req 15.7). */
+.sb-tabbar__tab svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .sb-tabbar [role='tab'] {
@@ -645,19 +724,33 @@ input[type='text'],
 }
 
 .sb-tabbar__label {
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Render percentage: a badge at the top right of the Download Tab_Icon; ink on surface-2 13.95:1 (Req 15.4). */
 .sb-tabbar__percent {
+  position: absolute;
+  top: 0.125rem;
+  left: calc(50% + 0.375rem);
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--sb-surface-2);
   color: var(--sb-ink);
+  font-size: 0.6875rem;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* "New result" marker on the Download tab (Req 5.12). */
+/* "New result" marker on the Download Tab_Icon (Req 5.12, compact-layout 15.5). */
 .sb-tabbar__dot {
+  position: absolute;
+  top: 0.375rem;
+  left: calc(50% + 0.5rem);
   flex: none;
   width: 8px;
   height: 8px;
@@ -891,12 +984,32 @@ input[type='text'],
 }
 
 /*
+ * Medium and compact (compact-layout Req 13.3, 13.4): the Stage_Frame sits at
+ * the top of the Stage_Region, and the progress bar and the Transport_Row move
+ * up by the unused region height (--sb-stage-lift, set by the Player). A
+ * transform does not change layout, so the measured region, fitStage, and the
+ * scroll height stay as they are and the leftover height ends up below the
+ * Transport_Row. Wide keeps the frame centred (Req 13.5).
+ */
+.sb-app:not([data-layout='wide']) .sb-player__screen {
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.sb-app:not([data-layout='wide']) .sb-progress,
+.sb-app:not([data-layout='wide']) .sb-player__controls {
+  margin-top: 0.625rem;
+  transform: translateY(calc(-1 * var(--sb-stage-lift, 0px)));
+}
+
+/*
  * Player controls (presenter-mode Req 1.6): a 1fr auto 1fr grid. The three
  * transport buttons fill the centre (one auto track each, so the centre group
  * is `auto` wide), the equal 1fr side tracks keep it centred, and the
  * .sb-player__aside (position label and Present_Button) sits right-aligned in
- * the last track. In compact and in a Player narrower than 520 px the aside
- * takes its own centred second row, so the Present_Button fits at 320 px.
+ * the last track. This is the wide arrangement (compact-layout Req 14.7); in a
+ * wide Player narrower than 520 px the aside takes its own centred second row.
+ * In medium and compact the controls are one wrapping Transport_Row (Req 14.1).
  */
 .sb-player__controls {
   display: grid;
@@ -924,21 +1037,35 @@ input[type='text'],
   min-width: 0;
 }
 
-.sb-app[data-layout='compact'] .sb-player__aside,
-.sb-app[data-layout='compact'] .sb-player__controls > .sb-player__position {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  justify-self: center;
-}
-
-/* Below 520 px of Player width (the Panel is an inline-size container). */
-@container (max-width: 519.98px) {
-  .sb-player__aside,
-  .sb-player__controls > .sb-player__position {
+/* Below 520 px of Player width, wide only (presenter-mode Req 1.6, compact-layout Req 14.7). */
+@container sb-player (max-width: 519.98px) {
+  .sb-app[data-layout='wide'] .sb-player__aside,
+  .sb-app[data-layout='wide'] .sb-player__controls > .sb-player__position {
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: center;
   }
+}
+
+/*
+ * Transport_Row (medium and compact): Previous, Play, Next, the position, and
+ * Present on one 52 px row from a 262 px Player; the free width splits before
+ * the transport group and before the aside. Wraps instead of clipping (Req 14.2).
+ */
+.sb-app:not([data-layout='wide']) .sb-player__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sb-app:not([data-layout='wide']) .sb-player__controls > :first-child,
+.sb-app:not([data-layout='wide']) .sb-player__aside {
+  margin-left: auto;
+}
+
+.sb-app:not([data-layout='wide']) .sb-player__aside {
+  gap: 0.5rem;
 }
 
 .sb-icon-button,
@@ -963,16 +1090,17 @@ input[type='text'],
   }
 }
 
+/* 52 px in every Layout_Mode, so a one-row Transport_Row stays within 56 px (compact-layout Req 14.6). */
 .sb-play-button {
-  width: 60px;
-  height: 60px;
+  width: 52px;
+  height: 52px;
   background: var(--sb-accent);
   color: var(--sb-accent-ink);
 }
 
 .sb-play-button svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1020,6 +1148,30 @@ input[type='text'],
 @media (hover: hover) and (pointer: fine) {
   .sb-present-button:hover:not(:disabled) {
     border-color: var(--sb-faint);
+  }
+}
+
+/*
+ * A Player narrower than 22rem: the Present_Button shows only its icon
+ * (compact-layout Req 14.3). The span stays in the DOM and the name stays the
+ * aria-label. After the base rule, which has the same specificity.
+ */
+@container sb-player (width < 22rem) {
+  .sb-present-button > span {
+    display: none;
+  }
+  .sb-present-button {
+    width: 44px;
+    padding: 0;
+  }
+}
+
+/* Coarse pointer: every Transport_Row control at least 44 by 44 px (compact-layout Req 16.2). */
+@media (pointer: coarse) {
+  .sb-icon-button,
+  .sb-present-button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -1125,10 +1277,6 @@ input[type='text'],
 
 /* ---------- Step 3: export ---------- */
 
-.sb-panel--download .sb-step {
-  margin-bottom: 14px;
-}
-
 .sb-export__problem {
   flex-basis: 100%;
   padding: 12px 14px;
@@ -1158,14 +1306,46 @@ input[type='text'],
   overflow-wrap: anywhere;
 }
 
-/* ---------- Step 3: export panel (ExportPanel) ---------- */
+/* ---------- Step 3: Download_Bar (ExportPanel) ---------- */
+
+/*
+ * Download_Bar (compact-layout Req 2 to 6), the same in every Layout_Mode:
+ * the step heading, the three icon Format_Toggles, and the SRT | VTT
+ * Subtitle_Switch on the top row; the Choice_Line and the Download_Button on
+ * the second row, or the Render_Row during a render; then the message, the
+ * unsupported note, the notices, and the validation errors. Every row wraps
+ * instead of clipping (Req 2.4); the Download_Panel scrolls the rest (Req 6.7).
+ * Sizes are in rem so they follow the browser text size (Req 16.7).
+ */
+.sb-panel--download.sb-scroll {
+  padding: 1rem 1rem calc(1rem + var(--sb-notice-h));
+}
 
 .sb-export-panel {
   display: grid;
-  gap: 16px;
+  gap: 1rem;
+  min-width: 0;
 }
 
-/* Format choice: three large radio cards. */
+.sb-download-bar {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.sb-download-bar__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  min-width: 0;
+}
+
+.sb-download-bar__top > .sb-step {
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/* Format_Toggles: one single-choice group of three icon buttons (Req 3.1, 3.2). */
 .sb-format {
   min-width: 0;
   margin: 0;
@@ -1173,44 +1353,45 @@ input[type='text'],
   border: 0;
 }
 
-.sb-format__legend {
-  margin-bottom: 10px;
+.sb-format__legend,
+.sb-format__sub-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
-  color: var(--sb-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .sb-format__options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  gap: 0.25rem;
 }
 
 .sb-format__option {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-height: 64px;
-  padding: 14px 16px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
   border: 1px solid var(--sb-line);
   border-radius: var(--sb-radius-sm);
   background: var(--sb-surface-2);
+  /* Ink on --sb-surface-2 is 13.95:1. */
+  color: var(--sb-ink);
   cursor: pointer;
   transition: background-color 160ms var(--sb-ease), border-color 160ms var(--sb-ease);
 }
 
-/* Visible radio dot, so the choice reads as "pick one". */
-.sb-format__option::before {
-  content: '';
+.sb-format__option svg {
   flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  border: 2px solid var(--sb-faint);
-  border-radius: 50%;
-  transition: border-color 160ms var(--sb-ease), box-shadow 160ms var(--sb-ease);
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1219,14 +1400,11 @@ input[type='text'],
   }
 }
 
+/* Checked: a fill plus a thicker border, not colour alone (Req 3.4); accent on soft over surface 5.83:1. */
 .sb-format__option--checked {
-  border-color: var(--sb-accent);
+  border: 2px solid var(--sb-accent);
   background: var(--sb-accent-soft);
-}
-
-.sb-format__option--checked::before {
-  border-color: var(--sb-accent);
-  box-shadow: inset 0 0 0 3px var(--sb-surface-2), inset 0 0 0 9px var(--sb-accent);
+  color: var(--sb-accent);
 }
 
 .sb-format__option:has(.sb-format__input:focus-visible) {
@@ -1240,61 +1418,41 @@ input[type='text'],
   cursor: not-allowed;
 }
 
-.sb-format__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.sb-format__label {
-  font-weight: 650;
-}
-
-.sb-format__desc {
-  color: var(--sb-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-/* Subtitle sub-choice: SRT / WebVTT pills. */
+/* Subtitle_Switch: "SRT | VTT" segments on the top row (Req 3.7, 3.8). */
 .sb-format__sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  display: inline-flex;
+  flex: none;
+  gap: 0;
   min-width: 0;
   margin: 0;
-  padding: 12px 14px;
+  padding: 1px;
   border: 1px solid var(--sb-line);
-  border-radius: var(--sb-radius-sm);
+  border-radius: 999px;
   background: var(--sb-bg);
-}
-
-.sb-format__sub-legend {
-  float: left;
-  margin-right: 4px;
-  padding: 0;
-  color: var(--sb-muted);
-  font-size: 0.875rem;
 }
 
 .sb-format__sub-option {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--sb-line);
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border: 0;
   border-radius: 999px;
-  background: var(--sb-surface-2);
-  font-size: 0.875rem;
+  background: transparent;
+  /* --sb-muted on --sb-bg is 7.37:1. */
+  color: var(--sb-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
+/* Checked: a fill plus a ring, not colour alone. */
 .sb-format__sub-option--checked {
-  border-color: var(--sb-accent);
   background: var(--sb-accent-soft);
   color: var(--sb-ink);
+  box-shadow: inset 0 0 0 1px var(--sb-accent);
 }
 
 .sb-format__sub-option:has(.sb-format__sub-input:focus-visible) {
@@ -1307,7 +1465,15 @@ input[type='text'],
   cursor: not-allowed;
 }
 
-/* "16:9 · 42.5 seconds" */
+/* Second row: the Choice_Line and the Download_Button (Req 2.3, 4). */
+.sb-download-bar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
 .sb-export-panel__info {
   margin: 0;
   color: var(--sb-muted);
@@ -1315,33 +1481,43 @@ input[type='text'],
   font-variant-numeric: tabular-nums;
 }
 
-.sb-export-panel__info strong {
-  color: var(--sb-ink);
-  font-weight: 600;
+/* Wraps between words, never truncates; muted on --sb-surface is 6.79:1 (Req 4.6). */
+.sb-download-bar__choice {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--sb-muted);
+  overflow-wrap: break-word;
 }
 
+.sb-download-bar .sb-export-panel__download {
+  flex: none;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+
+.sb-download-bar .sb-export-panel__download svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Shown below the Choice_Line row while video export is unsupported (Req 3.6). */
 .sb-export-panel__unsupported {
   margin: 0;
-  padding: 10px 14px;
+  padding: 0.625rem 0.875rem;
   border-left: 3px solid var(--sb-faint);
   border-radius: 0 var(--sb-radius-sm) var(--sb-radius-sm) 0;
   background: var(--sb-surface-2);
   color: var(--sb-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
 }
 
-.sb-export-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 16px;
-}
-
-.sb-export-panel__download {
-  min-width: 200px;
-}
-
-/* Render progress: bar, "37%", "Scene 4 / 12", keep-tab-open note, Cancel. */
+/* Render progress: bar, "37%", "Scene 4 / 12", Cancel; the keep-tab-open message below. */
 .sb-render {
   display: grid;
   gap: 10px;
@@ -1408,6 +1584,69 @@ input[type='text'],
   justify-self: start;
 }
 
+/* Render_Row: one row in place of the Choice_Line row (Req 5.1). */
+.sb-download-bar .sb-render {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.sb-download-bar .sb-render__bar {
+  flex: 1 1 5rem;
+  width: auto;
+  min-width: 5rem;
+  height: 0.5rem;
+}
+
+.sb-download-bar .sb-render__meta {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem 0.5rem;
+}
+
+.sb-download-bar .sb-render__percent {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.sb-download-bar .sb-render__scene {
+  font-size: 0.8125rem;
+}
+
+.sb-download-bar .sb-render__cancel {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+
+.sb-download-bar .sb-render__message {
+  margin: -0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* Coarse pointer: every Download_Bar control at least 44 by 44 px (Req 6.2, 16.2). */
+@media (pointer: coarse) {
+  .sb-format__option {
+    width: max(44px, 2.125rem);
+    height: max(44px, 2.125rem);
+  }
+  .sb-format__sub-option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .sb-download-bar .sb-export-panel__download,
+  .sb-download-bar .sb-render__cancel {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 /* Outcome notices after a job. */
 .sb-notice {
   margin: 0;
@@ -1441,13 +1680,6 @@ input[type='text'],
   border-color: rgba(255, 122, 144, 0.4);
   border-left-color: var(--sb-c-quote);
   background: rgba(255, 122, 144, 0.08);
-}
-
-/* Narrow Panels (the wide right column, a medium side column, or a phone): one format card per row (Req 4.10). */
-@container (max-width: 520px) {
-  .sb-format__options {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ---------- Step 2: video shape (AspectRatioPicker) ---------- */
@@ -1564,27 +1796,27 @@ input[type='text'],
   }
 }
 
-/* Narrow Preview_Panel: two rows of cards with the Ratio_Platforms shown and wrapping (Req 16.2, 16.5). */
+/* Narrow Preview_Panel: two rows of cards with the Ratio_Platforms shown and wrapping (Req 16.2, 16.5); cards only. */
 @container (width < 26rem) {
-  .sb-ratio__options {
+  .sb-ratio[data-variant='cards'] .sb-ratio__options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .sb-ratio__option {
+  .sb-ratio[data-variant='cards'] .sb-ratio__option {
     display: flex;
     gap: 10px;
     min-height: 56px;
     padding: 8px 12px;
   }
-  .sb-ratio__text {
+  .sb-ratio[data-variant='cards'] .sb-ratio__text {
     display: grid;
     min-width: 0;
   }
   /* Stack the label above the hint: the one-row grid-area names do not exist in this grid. */
-  .sb-ratio__label,
-  .sb-ratio__hint {
+  .sb-ratio[data-variant='cards'] .sb-ratio__label,
+  .sb-ratio[data-variant='cards'] .sb-ratio__hint {
     grid-area: auto;
   }
-  .sb-ratio__platforms {
+  .sb-ratio[data-variant='cards'] .sb-ratio__platforms {
     position: static;
     width: auto;
     height: auto;
@@ -1592,6 +1824,95 @@ input[type='text'],
     overflow: visible;
     clip: auto;
     white-space: normal;
+  }
+}
+
+/*
+ * Compact_Ratio_Picker (medium and compact, compact-layout Req 12): one row of
+ * four Ratio_Buttons, the shape and the ratio label visible; the legend and the
+ * Ratio_Kind stay in the accessible name only. The checked button keeps the
+ * accent border, the soft fill, and the filled shape (not colour alone). 36 px
+ * tall with a fine pointer, 44 px with a coarse one; wraps at 320 px (Req 12.4).
+ */
+.sb-ratio[data-variant='buttons'] .sb-ratio__legend,
+.sb-ratio[data-variant='buttons'] .sb-ratio__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sb-ratio[data-variant='buttons'] .sb-ratio__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.sb-ratio[data-variant='buttons'] .sb-ratio__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.3125rem;
+}
+
+/* The shape is the Ratio_Button icon: --sb-faint on --sb-surface-2 is only 2.95:1, muted is 6.19:1 (Req 16.5). */
+.sb-ratio[data-variant='buttons'] .sb-ratio__option:not(.sb-ratio__option--checked) .sb-ratio__shape {
+  border-color: var(--sb-muted);
+}
+
+.sb-ratio[data-variant='buttons'] .sb-ratio__label {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .sb-ratio[data-variant='buttons'] .sb-ratio__option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/*
+ * Preview_Header (medium and compact, compact-layout Req 13.1 to 13.3): the
+ * step heading and the Compact_Ratio_Picker on one row, 12 px above the
+ * Stage_Frame. In wide the wrapper is a plain block and the spacing is as before.
+ */
+.sb-app:not([data-layout='wide']) .sb-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.sb-app:not([data-layout='wide']) .sb-preview-head > .sb-step {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.sb-app:not([data-layout='wide']) .sb-preview-head > .sb-ratio {
+  flex: none;
+  margin: 0;
+}
+
+/* A Preview_Panel content box below 34rem: the Ratio_Buttons take the next row, sharing its width (Req 13.2). */
+@container (width < 34rem) {
+  .sb-app:not([data-layout='wide']) .sb-preview-head > .sb-ratio {
+    flex: 1 1 100%;
+  }
+  .sb-app:not([data-layout='wide']) .sb-preview-head > .sb-ratio .sb-ratio__option {
+    flex: 1 1 0;
   }
 }
 
@@ -2040,20 +2361,15 @@ input[type='text'],
     position: static;
     margin-left: 4px;
   }
-  .sb-export .sb-button {
-    width: 100%;
-  }
-  .sb-export-panel__actions .sb-button,
-  .sb-render__cancel {
-    width: 100%;
-  }
   .sb-ratio__option {
     padding: 8px 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb-format__option::before {
+  .sb-format__option,
+  .sb-ratio__option,
+  .sb-ratio__shape {
     transition: none;
   }
   .sb-render__bar::-webkit-progress-value {

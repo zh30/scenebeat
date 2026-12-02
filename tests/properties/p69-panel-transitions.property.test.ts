@@ -21,6 +21,7 @@ describe('Property 69: Panel transitions', () => {
       fc.property(panelStateArb, panelEventArb, (state, event) => {
         const next = panelReducer(state, event);
         switch (event.type) {
+          case 'side-chosen':
           case 'tab-activated':
           case 'focus-entered':
             expect(next.active).toBe(event.panel);

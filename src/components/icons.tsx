@@ -1,4 +1,6 @@
 /** Small inline icons (no network, no icon library). */
+import type { PanelId } from '../core/panelState.ts';
+
 const base = { width: 20, height: 20, viewBox: '0 0 24 24', 'aria-hidden': true, focusable: false } as const;
 
 export const PlayIcon = () => (
@@ -79,3 +81,58 @@ export const LockIcon = () => (
     <rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
   </svg>
 );
+/** Film frame with sprocket marks: the video format. */
+export const FilmIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 4v16M17 4v16" />
+    <path d="M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4" />
+  </svg>
+);
+/** Rounded rectangle with two caption lines: the subtitle format. */
+export const CaptionsIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M7 12h4M13 12h4M7 15.5h7M16 15.5h1" />
+  </svg>
+);
+/** Curly braces: the storyboard JSON format. */
+export const BracesIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M8 4H7a2 2 0 0 0-2 2v3.5a2.5 2.5 0 0 1-2 2.5 2.5 2.5 0 0 1 2 2.5V18a2 2 0 0 0 2 2h1" />
+    <path d="M16 4h1a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 0 2 2.5 2.5 2.5 0 0 0-2 2.5V18a2 2 0 0 1-2 2h-1" />
+  </svg>
+);
+/** Three text lines: the Transcript panel. */
+export const TranscriptIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 6h16M4 12h16M4 18h10" />
+  </svg>
+);
+/** Rounded rectangle with a play triangle: the Preview panel. */
+export const PreviewIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="5" width="18" height="14" rx="2.5" />
+    <path d="M10 9.2v5.6l4.6-2.8L10 9.2Z" fill="currentColor" />
+  </svg>
+);
+/** Three bullets with lines: the Scenes panel. */
+export const ScenesIcon = () => (
+  <svg {...base} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
+  </svg>
+);
+/** The icon of a panel: Tab_Bar tabs and Side_Switch options. */
+export const PanelIcon = ({ panel }: { panel: PanelId }) => {
+  switch (panel) {
+    case 'transcript':
+      return <TranscriptIcon />;
+    case 'preview':
+      return <PreviewIcon />;
+    case 'scenes':
+      return <ScenesIcon />;
+    case 'download':
+      return <DownloadIcon />;
+  }
+};

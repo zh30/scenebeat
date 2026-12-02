@@ -132,7 +132,7 @@ export const SHOWCASE: readonly ShowcaseEntry[] = Object.freeze([
     id: 'W4',
     name: 'wide-4-export',
     formFactor: 'wide',
-    label: 'The Download panel on desktop with video, subtitle, and storyboard JSON options beside the scene list',
+    label: 'The Download panel on desktop: video, subtitle, and storyboard JSON buttons below the scene list',
     headline: 'Export video, subtitles, and JSON',
     subline: 'MP4 or WebM, SRT or WebVTT, and the storyboard. Made on your device.',
     template: 'wide.html',
@@ -165,12 +165,13 @@ export const SHOWCASE: readonly ShowcaseEntry[] = Object.freeze([
     id: 'N3',
     name: 'narrow-3-offline',
     formFactor: 'narrow',
-    label: 'The Download tab on a phone: video, subtitle, and storyboard downloads made on the device, offline',
+    label:
+      'The Scenes tab on a phone with a quote scene selected; transcript and scene edits stay on this device and work offline',
     headline: 'Works offline. Nothing uploaded.',
     subline: 'Install it, and your transcript never leaves your phone.',
     template: 'narrow.html',
     layout: 'narrow-phone',
-    captures: [{ layout: 'compact', ratio: '9:16', panel: 'download', capture: 'frame' }],
+    captures: [{ layout: 'compact', ratio: '9:16', panel: 'scenes', select: 'quote', capture: 'frame' }],
   },
 ] satisfies ShowcaseEntry[]);
 
